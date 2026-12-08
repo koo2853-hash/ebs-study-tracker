@@ -6,84 +6,303 @@
   <title>EBS 오디오 어학당 진도 체크 & 학습 루틴</title>
   <style>
     :root {
-      --bg: #f6f7fb; --card: #ffffff; --text: #1f2430; --muted: #646c7a; --border: #e6e8f0;
-      --zh: #e05252; --zh-soft: #fdeeee; --en: #3b6ef6; --en-soft: #eef3ff;
-      --jp: #1f9d78; --jp-soft: #e9f8f3; --ballet: #8b5cf6; --ballet-soft: #f3eeff;
-      --accent: #1f2430; --radius: 14px; --shadow: 0 4px 16px rgba(17, 24, 39, 0.05);
+      --bg: #eef1f7;
+      --bg-grad: radial-gradient(circle at top left, #e5ebfa 0%, #f1f3f9 45%, #f6eff5 100%);
+      --card: #ffffff;
+      --card-muted: #f8f9fd;
+      --text: #181d27;
+      --muted: #5c6578;
+      --border: #dfe4f0;
+      --header-bg: linear-gradient(135deg, #1b2238 0%, #2b3556 60%, #3a2d5c 100%);
+      --zh: #e04848;
+      --zh-soft: #ffecec;
+      --zh-card: linear-gradient(135deg, #fff5f5 0%, #ffe8e8 100%);
+      --en: #3461f2;
+      --en-soft: #eaf0ff;
+      --en-card: linear-gradient(135deg, #f3f7ff 0%, #e6eeff 100%);
+      --jp: #149670;
+      --jp-soft: #e6f8f2;
+      --jp-card: linear-gradient(135deg, #f0fbf7 0%, #e2f6ee 100%);
+      --all-card: linear-gradient(135deg, #222a45 0%, #333e66 100%);
+      --ballet: #7c4dff;
+      --ballet-soft: #f1ebff;
+      --accent: #222a45;
+      --radius: 16px;
+      --shadow: 0 6px 20px rgba(24, 34, 68, 0.07);
+    }
+    body.dark {
+      --bg: #111521;
+      --bg-grad: radial-gradient(circle at top left, #192038 0%, #111521 55%, #191426 100%);
+      --card: #1a2032;
+      --card-muted: #21283d;
+      --text: #eef2ff;
+      --muted: #98a2bd;
+      --border: #2a334d;
+      --header-bg: linear-gradient(135deg, #0d111d 0%, #1c2440 60%, #2a1e47 100%);
+      --zh-soft: rgba(224, 72, 72, 0.18);
+      --zh-card: linear-gradient(135deg, #2a1c24 0%, #241921 100%);
+      --en-soft: rgba(52, 97, 242, 0.2);
+      --en-card: linear-gradient(135deg, #1a233d 0%, #171e35 100%);
+      --jp-soft: rgba(20, 150, 112, 0.2);
+      --jp-card: linear-gradient(135deg, #162b29 0%, #142423 100%);
+      --all-card: linear-gradient(135deg, #283357 0%, #3a2d63 100%);
+      --ballet-soft: rgba(124, 77, 255, 0.2);
+      --accent: #6382ff;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; padding-bottom: 64px; }
-    header { background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
-    .header-inner { max-width: 1120px; margin: 0 auto; padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand h1 { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
-    .brand p { font-size: 0.82rem; color: var(--muted); }
-    .tabs { display: flex; gap: 6px; background: var(--bg); padding: 4px; border-radius: 10px; }
-    .tab-btn { border: none; background: transparent; padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: 0.15s; }
-    .tab-btn.active { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-    main { max-width: 1120px; margin: 24px auto 0; padding: 0 20px; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 64px;
+      min-height: 100vh;
+    }
+    header {
+      background: var(--header-bg);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.2);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+    .brand p { font-size: 0.8rem; color: rgba(255,255,255,0.75); margin-top: 2px; }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: rgba(255,255,255,0.12);
+      padding: 4px;
+      border-radius: 11px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.78);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #181d27;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
+    .theme-btn {
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    main { max-width: 1120px; margin: 22px auto 0; padding: 0 18px; }
     .panel { display: none; }
     .panel.active { display: block; }
-    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 22px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
-    .stat-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .stat-card-all { background: var(--all-card); color: #fff; border-color: transparent; }
+    .stat-card-all .stat-label, .stat-card-all .stat-sub { color: rgba(255,255,255,0.8); }
+    .stat-card-all .progress-bar { background: rgba(255,255,255,0.2); }
+    .stat-card-all .progress-fill { background: #7dd3fc; }
+    .stat-card-zh { background: var(--zh-card); border-color: rgba(224,72,72,0.2); }
+    .stat-card-en { background: var(--en-card); border-color: rgba(52,97,242,0.2); }
+    .stat-card-jp { background: var(--jp-card); border-color: rgba(20,150,112,0.2); }
+
+    .stat-label { font-size: 0.82rem; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
     .badge.zh { background: var(--zh-soft); color: var(--zh); }
     .badge.en { background: var(--en-soft); color: var(--en); }
     .badge.jp { background: var(--jp-soft); color: var(--jp); }
     .badge.ballet { background: var(--ballet-soft); color: var(--ballet); }
+    .badge.book { background: #fef3c7; color: #b45309; }
+    body.dark .badge.book { background: rgba(245,158,11,0.22); color: #fbbf24; }
+    .badge.pdf { background: #e5e7eb; color: #374151; }
+    body.dark .badge.pdf { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+
     .stat-value { font-size: 1.7rem; font-weight: 800; margin: 6px 0 10px; letter-spacing: -0.02em; }
     .stat-sub { font-size: 0.82rem; color: var(--muted); font-weight: 500; }
-    .progress-bar { height: 8px; background: #eceef5; border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 8px; background: rgba(100,116,139,0.18); border-radius: 999px; overflow: hidden; }
     .progress-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
-    .fill-all { background: var(--accent); } .fill-zh { background: var(--zh); } .fill-en { background: var(--en); } .fill-jp { background: var(--jp); }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-    .filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
-    .pill { border: 1px solid var(--border); background: var(--card); color: var(--muted); padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .fill-zh { background: var(--zh); }
+    .fill-en { background: var(--en); }
+    .fill-jp { background: var(--jp); }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--card-muted);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
     .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .btn-ghost { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-    .btn-ghost:hover { background: #f0f2f7; }
-    .course-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; box-shadow: var(--shadow); }
-    .course-header { padding: 16px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; user-select: none; border-bottom: 1px solid transparent; }
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--card-muted);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Course Cards */
+    .course-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .course-card.current-month {
+      border-left: 5px solid var(--zh);
+    }
+    .course-header {
+      padding: 15px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      border-bottom: 1px solid transparent;
+    }
     .course-card.open .course-header { border-bottom-color: var(--border); }
-    .course-title-wrap { display: flex; align-items: center; gap: 10px; }
-    .course-title { font-size: 1rem; font-weight: 700; }
-    .course-meta { font-size: 0.8rem; color: var(--muted); }
-    .course-right { display: flex; align-items: center; gap: 12px; min-width: 180px; justify-content: flex-end; }
-    .mini-bar { width: 90px; height: 6px; background: #eceef5; border-radius: 999px; overflow: hidden; }
-    .course-body { display: none; padding: 14px 18px 18px; }
+    .course-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .course-title { font-size: 0.98rem; font-weight: 700; }
+    .course-meta { font-size: 0.78rem; color: var(--muted); }
+    .course-right { display: flex; align-items: center; gap: 12px; min-width: 170px; justify-content: flex-end; }
+    .mini-bar { width: 84px; height: 6px; background: rgba(100,116,139,0.18); border-radius: 999px; overflow: hidden; }
+    .course-body { display: none; padding: 14px 18px 18px; background: var(--card-muted); }
     .course-card.open .course-body { display: block; }
-    .lesson-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
-    .lesson-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; transition: 0.15s; background: #fff; }
-    .lesson-item.done { background: #f9fafc; border-color: #d6dbe6; }
+
+    .lesson-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .lesson-item {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--card);
+      transition: 0.15s;
+    }
+    .lesson-item.done { opacity: 0.82; }
     .lesson-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .lesson-name { font-size: 0.86rem; font-weight: 700; }
+    .lesson-name { font-size: 0.85rem; font-weight: 700; }
     .lesson-item.done .lesson-name { text-decoration: line-through; color: var(--muted); }
-    .checks { display: flex; gap: 6px; }
-    .chk-btn { border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 3px 8px; font-size: 0.74rem; font-weight: 600; color: var(--muted); cursor: pointer; }
-    .chk-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .chk-btn.on.zh { background: var(--zh); border-color: var(--zh); }
-    .chk-btn.on.en { background: var(--en); border-color: var(--en); }
-    .chk-btn.on.jp { background: var(--jp); border-color: var(--jp); }
-    .memo-input { width: 100%; border: 1px solid #eceef5; border-radius: 6px; padding: 5px 8px; font-size: 0.76rem; color: var(--text); background: #fafbfe; }
-    .memo-input:focus { outline: none; border-color: #9aa4b8; background: #fff; }
+    .checks { display: flex; gap: 5px; }
+    .chk-btn {
+      border: 1px solid var(--border);
+      background: var(--card-muted);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chk-btn.on.zh { background: var(--zh); border-color: var(--zh); color: #fff; }
+    .chk-btn.on.en { background: var(--en); border-color: var(--en); color: #fff; }
+    .chk-btn.on.jp { background: var(--jp); border-color: var(--jp); color: #fff; }
+    .memo-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 0.76rem;
+      color: var(--text);
+      background: var(--card-muted);
+    }
+    .memo-input:focus { outline: none; border-color: var(--accent); background: var(--card); }
+
+    /* Schedule */
     .schedule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
     .day-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
     .day-card.today { border: 2px solid var(--accent); }
     .day-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
     .day-title { font-size: 1rem; font-weight: 800; }
-    .slot { display: flex; gap: 10px; padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; font-size: 0.84rem; align-items: flex-start; }
+    .slot { display: flex; gap: 10px; padding: 8px 10px; border-radius: 9px; margin-bottom: 8px; font-size: 0.84rem; align-items: flex-start; }
     .slot:last-child { margin-bottom: 0; }
     .slot-time { font-weight: 700; min-width: 86px; font-size: 0.8rem; white-space: nowrap; }
-    .slot.zh { background: var(--zh-soft); color: #8c2323; }
-    .slot.en { background: var(--en-soft); color: #1d409e; }
-    .slot.jp { background: var(--jp-soft); color: #115e47; }
+    .slot.zh { background: var(--zh-soft); color: #991b1b; }
+    .slot.en { background: var(--en-soft); color: #1e3a8a; }
+    .slot.jp { background: var(--jp-soft); color: #065f46; }
     .slot.ballet { background: var(--ballet-soft); color: #5b21b6; }
-    .slot-desc { font-size: 0.78rem; opacity: 0.85; margin-top: 2px; }
+    body.dark .slot.zh { color: #fca5a5; }
+    body.dark .slot.en { color: #93c5fd; }
+    body.dark .slot.jp { color: #6ee7b7; }
+    body.dark .slot.ballet { color: #c4b5fd; }
+    .slot-desc { font-size: 0.77rem; opacity: 0.85; margin-top: 2px; }
+
+    /* Guide */
     .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
     .guide-card h3 { font-size: 1rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-    .guide-card ul { padding-left: 18px; font-size: 0.88rem; color: #374151; }
+    .guide-card ul { padding-left: 18px; font-size: 0.88rem; color: var(--muted); }
     .guide-card li { margin-bottom: 6px; }
-    .tip-box { margin-top: 16px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 14px 16px; border-radius: 12px; font-size: 0.86rem; }
+    .guide-card strong { color: var(--text); }
+    .tip-box {
+      margin-bottom: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ballet);
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      box-shadow: var(--shadow);
+    }
   </style>
 </head>
 <body>
@@ -91,51 +310,64 @@
     <div class="header-inner">
       <div class="brand">
         <h1>EBS 오디오 어학당 진도 체크</h1>
-        <p>2026년 6월호 (126강) · 우선순위: 중국어 &gt; 영어 &gt; 일본어</p>
+        <p>당월호(26년 12월 · 교재) + 과월호(26년 6월 · PDF) · 우선순위: 중국어 &gt; 영어 &gt; 일본어</p>
       </div>
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="progress">진도 체크</button>
-        <button class="tab-btn" data-tab="schedule">주간 루틴 &amp; 발레</button>
-        <button class="tab-btn" data-tab="guide">공부 가이드</button>
+      <div class="header-right">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="progress">진도 체크</button>
+          <button class="tab-btn" data-tab="schedule">주간 루틴</button>
+          <button class="tab-btn" data-tab="guide">공부 가이드</button>
+        </div>
+        <button class="theme-btn" id="btn-theme">🌙 다크</button>
       </div>
     </div>
   </header>
+
   <main>
     <section id="tab-progress" class="panel active">
       <div class="summary-grid" id="summary-grid"></div>
+
       <div class="toolbar">
+        <div class="filter-group" id="issue-filters">
+          <button class="pill active" data-issue="all">전체 호수</button>
+          <button class="pill" data-issue="2612">📖 26년 12월호 (당월·교재)</button>
+          <button class="pill" data-issue="2606">📄 26년 6월호 (과월·PDF)</button>
+        </div>
         <div class="filter-group" id="lang-filters">
-          <button class="pill active" data-lang="all">전체 (7과정)</button>
+          <button class="pill active" data-lang="all">전체 언어</button>
           <button class="pill" data-lang="zh">1순위 중국어</button>
           <button class="pill" data-lang="en">2순위 영어</button>
           <button class="pill" data-lang="jp">3순위 일본어</button>
         </div>
         <div class="filter-group">
-          <button class="btn-ghost" id="btn-export">백업 저장(JSON)</button>
+          <button class="btn-ghost" id="btn-export">백업(JSON)</button>
           <button class="btn-ghost" id="btn-import">불러오기</button>
           <input type="file" id="file-import" accept=".json" style="display:none" />
         </div>
       </div>
+
       <div id="course-list"></div>
     </section>
+
     <section id="tab-schedule" class="panel">
-      <div class="tip-box" style="margin-top:0; margin-bottom:16px;">
-        <strong>루틴 설계 기준:</strong> 구글 캘린더의 <strong>발레 일정</strong>(월 11:00, 화 12:30/21:00, 수 21:00, 토 13:30, 일 12:00)을 피해 <strong>오전 09:00~11:00</strong>과 <strong>오후/저녁 17:00~20:00</strong> 반디·FM 재방 시간대에 우선순위(중국어 &gt; 영어 &gt; 일본어)로 배치했습니다.
+      <div class="tip-box">
+        <strong>루틴 설계 기준:</strong> 구글 캘린더 <strong>발레 일정</strong>(월 11:00, 화 12:30/21:00, 수 21:00, 토 13:30, 일 12:00)을 피해 <strong>오전 09:00~11:00</strong>과 <strong>오후/저녁 반디·FM 재방</strong>에 배치했습니다.
       </div>
       <div class="schedule-grid" id="schedule-grid"></div>
     </section>
+
     <section id="tab-guide" class="panel">
       <div class="guide-grid">
         <div class="card guide-card">
-          <h3><span class="badge zh">1순위</span> 중국어 (초급 14강 · 중급 12강)</h3>
+          <h3><span class="badge zh">1순위</span> 중국어 (당월 12월 교재 + 과월 6월 PDF)</h3>
           <ul>
-            <li><strong>요일 배분:</strong> 월·화·수는 <strong>초급 중국어</strong>, 목·금·토는 <strong>중급 중국어</strong></li>
-            <li><strong>20분 방송 + 10분 PDF 복습:</strong> 성조 따라 읽기에 집중 후 핵심 문형 2개만 3번 반복</li>
-            <li><strong>월요일 팁:</strong> 11:00 발레 전 10:40 반디가 빠듯하면 <strong>17:20 반디 당일 재방</strong> 활용</li>
+            <li><strong>당월호(12월 · 책):</strong> 본방/반디 당일 재방(월·화·수 10:40 또는 17:20)에 맞춰 교재 보며 따라 읽기</li>
+            <li><strong>과월호(6월 · PDF):</strong> 여유 있는 날이나 목~토(중급)에 복습/보충용으로 병행</li>
+            <li><strong>30분 공식:</strong> 방송 전 3분 단어 훑기 → 20분 성조 따라 말하기 → 7분 핵심 문형 2개 반복</li>
           </ul>
         </div>
         <div class="card guide-card">
-          <h3><span class="badge en">2순위</span> 영어 (4개 과정 · 총 86강)</h3>
+          <h3><span class="badge en">2순위</span> 영어 (4개 과정 · 26년 6월 PDF)</h3>
           <ul>
             <li><strong>과부하 방지:</strong> 메인 2개(Power English + 입트영) 매일, 귀트영/EW는 격일 배치</li>
             <li><strong>입트영 PDF:</strong> 한국어 지문 보고 영작 시도 → 영어 본문 비교 → Pattern Practice 빈칸</li>
@@ -143,7 +375,7 @@
           </ul>
         </div>
         <div class="card guide-card">
-          <h3><span class="badge jp">3순위</span> 일본어 (초급 14강)</h3>
+          <h3><span class="badge jp">3순위</span> 일본어 (초급 · 26년 6월 PDF)</h3>
           <ul>
             <li><strong>가벼운 리듬:</strong> 월·화·수 오전 <strong>10:20~10:40 반디 당일 재방</strong></li>
             <li><strong>PDF 활용:</strong> 핵심단어 8개 → 오늘의 집중 코어 문장 확장 → 대화문 2회 따라 읽기</li>
@@ -152,65 +384,280 @@
       </div>
     </section>
   </main>
+
   <script>
     const COURSES = [
-      { id: "ch1", lang: "zh", langLabel: "1순위 중국어", name: "라디오 초급 중국어", schedule: "월·화·수 · 반디 10:40 / 17:20", files: [1,2,3,4,5,6,7,8,9,10,11,12,13,14].map(n => `Ch1202606_${String(n).padStart(2,'0')}.pdf`) },
-      { id: "ch2", lang: "zh", langLabel: "1순위 중국어", name: "라디오 중급 중국어", schedule: "목·금·토 · 반디 10:40 / 17:20", files: [1,2,3,4,5,6,7,8,9,10,11,12].map(n => `Ch2202606_${String(n).padStart(2,'0')}.pdf`) },
-      { id: "pe", lang: "en", langLabel: "2순위 영어", name: "Power English (레벨3)", schedule: "월~토 · FM 07:40 / 반디 15:40 / FM 19:40", files: [8,9,10,11,12,13,15,16,17,18,19,20,22,23,24,25,26,27,29,30].map(n => `Pe202606_${String(n).padStart(2,'0')}.pdf`) },
-      { id: "spk", lang: "en", langLabel: "2순위 영어", name: "입이 트이는 영어", schedule: "월~토 · 반디 09:40 / 19:40", files: [1,2,3,4,5,8,9,10,11,12,15,16,17,18,19,22,23,24,25,26,29,30].map(n => `Spk202606_${String(n).padStart(2,'0')}.pdf`) },
-      { id: "lc", lang: "en", langLabel: "2순위 영어", name: "귀가 트이는 영어", schedule: "월~토 · 반디 09:20 / 19:20", files: [1,2,3,4,5,8,9,10,11,12,15,16,17,18,19,22,23,24,25,26,29,30].map(n => `Lc202606_${String(n).padStart(2,'0')}.pdf`) },
-      { id: "ew", lang: "en", langLabel: "2순위 영어", name: "Easy Writing", schedule: "월~토 · 반디 09:00 / 19:00", files: [1,2,3,4,5,8,9,10,11,12,15,16,17,18,19,22,23,24,25,26,29,30].map(n => `Ew202606_${String(n).padStart(2,'0')}.pdf`) },
-      { id: "jp1", lang: "jp", langLabel: "3순위 일본어", name: "라디오 초급 일본어", schedule: "월·화·수 · 반디 10:20 / 17:00", files: [1,2,3,4,5,6,7,8,9,10,11,12,13,14].map(n => `Jp1202606_${String(n).padStart(2,'0')}.pdf`) }
+      {
+        id: "ch1_2612",
+        issue: "2612",
+        format: "book",
+        formatLabel: "📖 12월호 · 교재",
+        secondBtn: "교재",
+        lang: "zh",
+        langLabel: "1순위 중국어",
+        name: "라디오 초급 중국어 (26년 12월 · 당월호)",
+        schedule: "월·화·수 · 반디 10:40 / 17:20 (책으로 학습)",
+        files: Array.from({length: 14}, (_, i) => `12월_${String(i+1).padStart(2,'0')}강`)
+      },
+      {
+        id: "ch1",
+        issue: "2606",
+        format: "pdf",
+        formatLabel: "📄 6월호 · PDF",
+        secondBtn: "PDF",
+        lang: "zh",
+        langLabel: "1순위 중국어",
+        name: "라디오 초급 중국어 (26년 6월 · 과월호)",
+        schedule: "월·화·수 · PDF 복습",
+        files: [1,2,3,4,5,6,7,8,9,10,11,12,13,14].map(n => `Ch1202606_${String(n).padStart(2,'0')}.pdf`)
+      },
+      {
+        id: "ch2",
+        issue: "2606",
+        format: "pdf",
+        formatLabel: "📄 6월호 · PDF",
+        secondBtn: "PDF",
+        lang: "zh",
+        langLabel: "1순위 중국어",
+        name: "라디오 중급 중국어 (26년 6월 · 과월호)",
+        schedule: "목·금·토 · 반디 10:40 / 17:20",
+        files: [1,2,3,4,5,6,7,8,9,10,11,12].map(n => `Ch2202606_${String(n).padStart(2,'0')}.pdf`)
+      },
+      {
+        id: "pe",
+        issue: "2606",
+        format: "pdf",
+        formatLabel: "📄 6월호 · PDF",
+        secondBtn: "PDF",
+        lang: "en",
+        langLabel: "2순위 영어",
+        name: "Power English (레벨3)",
+        schedule: "월~토 · FM 07:40 / 반디 15:40 / FM 19:40",
+        files: [8,9,10,11,12,13,15,16,17,18,19,20,22,23,24,25,26,27,29,30].map(n => `Pe202606_${String(n).padStart(2,'0')}.pdf`)
+      },
+      {
+        id: "spk",
+        issue: "2606",
+        format: "pdf",
+        formatLabel: "📄 6월호 · PDF",
+        secondBtn: "PDF",
+        lang: "en",
+        langLabel: "2순위 영어",
+        name: "입이 트이는 영어",
+        schedule: "월~토 · 반디 09:40 / 19:40",
+        files: [1,2,3,4,5,8,9,10,11,12,15,16,17,18,19,22,23,24,25,26,29,30].map(n => `Spk202606_${String(n).padStart(2,'0')}.pdf`)
+      },
+      {
+        id: "lc",
+        issue: "2606",
+        format: "pdf",
+        formatLabel: "📄 6월호 · PDF",
+        secondBtn: "PDF",
+        lang: "en",
+        langLabel: "2순위 영어",
+        name: "귀가 트이는 영어",
+        schedule: "월~토 · 반디 09:20 / 19:20",
+        files: [1,2,3,4,5,8,9,10,11,12,15,16,17,18,19,22,23,24,25,26,29,30].map(n => `Lc202606_${String(n).padStart(2,'0')}.pdf`)
+      },
+      {
+        id: "ew",
+        issue: "2606",
+        format: "pdf",
+        formatLabel: "📄 6월호 · PDF",
+        secondBtn: "PDF",
+        lang: "en",
+        langLabel: "2순위 영어",
+        name: "Easy Writing",
+        schedule: "월~토 · 반디 09:00 / 19:00",
+        files: [1,2,3,4,5,8,9,10,11,12,15,16,17,18,19,22,23,24,25,26,29,30].map(n => `Ew202606_${String(n).padStart(2,'0')}.pdf`)
+      },
+      {
+        id: "jp1",
+        issue: "2606",
+        format: "pdf",
+        formatLabel: "📄 6월호 · PDF",
+        secondBtn: "PDF",
+        lang: "jp",
+        langLabel: "3순위 일본어",
+        name: "라디오 초급 일본어",
+        schedule: "월·화·수 · 반디 10:20 / 17:00",
+        files: [1,2,3,4,5,6,7,8,9,10,11,12,13,14].map(n => `Jp1202606_${String(n).padStart(2,'0')}.pdf`)
+      }
     ];
+
     const WEEKLY_SCHEDULE = [
-      { dayIndex: 1, title: "월요일", slots: [{ time: "09:20~10:00", type: "en", title: "귀트영 + 입트영 (반디)", desc: "오전 영어 워밍업" }, { time: "10:20~10:40", type: "jp", title: "초급 일본어 (반디)", desc: "3순위 · 20분" }, { time: "11:00~12:30", type: "ballet", title: "발레 (승주T)", desc: "고정 일정" }, { time: "15:40~16:00", type: "en", title: "Power English (반디)", desc: "오후 리프레시" }, { time: "17:20~17:40", type: "zh", title: "초급 중국어 (반디)", desc: "1순위 메인" }] },
-      { dayIndex: 2, title: "화요일", slots: [{ time: "09:00~09:40", type: "en", title: "Easy Writing + 입트영", desc: "오전 영어" }, { time: "10:20~11:00", type: "zh", title: "초급 일본어 → 초급 중국어", desc: "발레 전 핵심 블록" }, { time: "12:30~14:00", type: "ballet", title: "발레 (인규T)", desc: "고정 일정" }, { time: "19:40~20:00", type: "en", title: "Power English (FM 재방)", desc: "저녁 발레 전" }, { time: "21:00~22:30", type: "ballet", title: "발레 (성욱T)", desc: "고정 일정" }] },
-      { dayIndex: 3, title: "수요일", slots: [{ time: "09:20~10:00", type: "en", title: "귀트영 + 입트영 (반디)", desc: "오전 영어" }, { time: "10:20~10:40", type: "jp", title: "초급 일본어 (반디)", desc: "주 3회차 마무리" }, { time: "10:40~11:00", type: "zh", title: "초급 중국어 (반디)", desc: "1순위 메인" }, { time: "19:40~20:00", type: "en", title: "Power English (FM 재방)", desc: "저녁 발레 전" }, { time: "21:00~22:30", type: "ballet", title: "발레 (진성T)", desc: "고정 일정" }] },
+      { dayIndex: 1, title: "월요일", slots: [{ time: "09:20~10:00", type: "en", title: "귀트영 + 입트영 (반디)", desc: "오전 영어 워밍업" }, { time: "10:20~10:40", type: "jp", title: "초급 일본어 (반디)", desc: "3순위 · 20분" }, { time: "11:00~12:30", type: "ballet", title: "발레 (승주T)", desc: "고정 일정" }, { time: "15:40~16:00", type: "en", title: "Power English (반디)", desc: "오후 리프레시" }, { time: "17:20~17:40", type: "zh", title: "초급 중국어 12월호 (반디)", desc: "1순위 당월 교재 메인" }] },
+      { dayIndex: 2, title: "화요일", slots: [{ time: "09:00~09:40", type: "en", title: "Easy Writing + 입트영", desc: "오전 영어" }, { time: "10:20~11:00", type: "zh", title: "초급 일본어 → 초급 중국어(12월)", desc: "발레 전 핵심 블록" }, { time: "12:30~14:00", type: "ballet", title: "발레 (인규T)", desc: "고정 일정" }, { time: "19:40~20:00", type: "en", title: "Power English (FM 재방)", desc: "저녁 발레 전" }, { time: "21:00~22:30", type: "ballet", title: "발레 (성욱T)", desc: "고정 일정" }] },
+      { dayIndex: 3, title: "수요일", slots: [{ time: "09:20~10:00", type: "en", title: "귀트영 + 입트영 (반디)", desc: "오전 영어" }, { time: "10:20~10:40", type: "jp", title: "초급 일본어 (반디)", desc: "주 3회차 마무리" }, { time: "10:40~11:00", type: "zh", title: "초급 중국어 12월호 (반디)", desc: "1순위 당월 교재 메인" }, { time: "19:40~20:00", type: "en", title: "Power English (FM 재방)", desc: "저녁 발레 전" }, { time: "21:00~22:30", type: "ballet", title: "발레 (진성T)", desc: "고정 일정" }] },
       { dayIndex: 4, title: "목요일 (발레 없음)", slots: [{ time: "09:00~10:00", type: "en", title: "Easy Writing / 입트영", desc: "여유롭게 영어 집중" }, { time: "10:40~11:00", type: "zh", title: "중급 중국어 (반디)", desc: "1순위 · 중급 시작" }, { time: "15:40~16:00", type: "en", title: "Power English (반디)", desc: "오후 영어 회화" }] },
       { dayIndex: 5, title: "금요일 (발레 없음)", slots: [{ time: "09:20~10:00", type: "en", title: "귀트영 + 입트영 (반디)", desc: "평일 영어 마무리" }, { time: "10:40~11:00", type: "zh", title: "중급 중국어 (반디)", desc: "1순위 핵심" }, { time: "19:40~20:00", type: "en", title: "Power English (FM 재방)", desc: "저녁 가볍게" }] },
       { dayIndex: 6, title: "토요일", slots: [{ time: "10:40~11:00", type: "zh", title: "중급 중국어 (반디)", desc: "주간 진도 완료" }, { time: "13:30~15:00", type: "ballet", title: "발레 (인규T)", desc: "고정 일정" }, { time: "15:40~16:00", type: "en", title: "Power English (반디)", desc: "발레 후 청취" }] },
       { dayIndex: 0, title: "일요일 (주간 복습)", slots: [{ time: "05:00~07:00", type: "zh", title: "중국어 종합 재방 (반디)", desc: "밀린 중국어 복습" }, { time: "12:00~13:30", type: "ballet", title: "발레 (승주T)", desc: "고정 일정" }, { time: "15:00~21:00", type: "en", title: "영어 종합 재방 (반디)", desc: "밀린 영어 선택 청취" }] }
     ];
+
     const STORAGE_KEY = "ebs_study_tracker_v1";
+    const THEME_KEY = "ebs_theme_v1";
     let state = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; } })();
     let activeLang = "all";
-    let openCourses = new Set(["ch1", "ch2"]);
+    let activeIssue = "all";
+    let openCourses = new Set(["ch1_2612", "ch1"]);
+
+    if (localStorage.getItem(THEME_KEY) === "dark") {
+      document.body.classList.add("dark");
+      document.getElementById("btn-theme").textContent = "☀️ 라이트";
+    }
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark");
+      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+      document.getElementById("btn-theme").textContent = isDark ? "☀️ 라이트" : "🌙 다크";
+    });
+
     const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     const getItemState = k => state[k] || { audio: false, pdf: false, memo: "" };
     const isComplete = k => { const s = getItemState(k); return s.audio || s.pdf; };
+
     function renderSummary() {
       const counts = { all: { total: 0, done: 0 }, zh: { total: 0, done: 0 }, en: { total: 0, done: 0 }, jp: { total: 0, done: 0 } };
-      COURSES.forEach(c => c.files.forEach(f => { const k = `${c.id}:${f}`; counts.all.total++; counts[c.lang].total++; if (isComplete(k)) { counts.all.done++; counts[c.lang].done++; } }));
+      COURSES.forEach(c => c.files.forEach(f => {
+        const k = `${c.id}:${f}`;
+        counts.all.total++; counts[c.lang].total++;
+        if (isComplete(k)) { counts.all.done++; counts[c.lang].done++; }
+      }));
       const pct = (d, t) => t ? Math.round((d / t) * 100) : 0;
       const cards = [
-        { label: "전체 진도", badge: "총 126강", badgeCls: "", done: counts.all.done, total: counts.all.total, fill: "fill-all" },
-        { label: "중국어 (초급+중급)", badge: "1순위", badgeCls: "zh", done: counts.zh.done, total: counts.zh.total, fill: "fill-zh" },
-        { label: "영어 (4개 과정)", badge: "2순위", badgeCls: "en", done: counts.en.done, total: counts.en.total, fill: "fill-en" },
-        { label: "일본어 (초급)", badge: "3순위", badgeCls: "jp", done: counts.jp.done, total: counts.jp.total, fill: "fill-jp" }
+        { cls: "stat-card-all", label: "전체 진도", badge: `총 ${counts.all.total}강`, badgeCls: "", done: counts.all.done, total: counts.all.total, fill: "" },
+        { cls: "stat-card-zh", label: "중국어 (12월+6월)", badge: "1순위", badgeCls: "zh", done: counts.zh.done, total: counts.zh.total, fill: "fill-zh" },
+        { cls: "stat-card-en", label: "영어 (4개 과정)", badge: "2순위", badgeCls: "en", done: counts.en.done, total: counts.en.total, fill: "fill-en" },
+        { cls: "stat-card-jp", label: "일본어 (초급)", badge: "3순위", badgeCls: "jp", done: counts.jp.done, total: counts.jp.total, fill: "fill-jp" }
       ];
-      document.getElementById("summary-grid").innerHTML = cards.map(c => `<div class="card"><div class="stat-label"><span>${c.label}</span>${c.badgeCls ? `<span class="badge ${c.badgeCls}">${c.badge}</span>` : `<span class="stat-sub">${c.badge}</span>`}</div><div class="stat-value">${pct(c.done, c.total)}% <span class="stat-sub">(${c.done}/${c.total})</span></div><div class="progress-bar"><div class="progress-fill ${c.fill}" style="width:${pct(c.done, c.total)}%"></div></div></div>`).join("");
+      document.getElementById("summary-grid").innerHTML = cards.map(c => `
+        <div class="card ${c.cls}">
+          <div class="stat-label">
+            <span>${c.label}</span>
+            ${c.badgeCls ? `<span class="badge ${c.badgeCls}">${c.badge}</span>` : `<span class="stat-sub">${c.badge}</span>`}
+          </div>
+          <div class="stat-value">${pct(c.done, c.total)}% <span class="stat-sub">(${c.done}/${c.total})</span></div>
+          <div class="progress-bar"><div class="progress-fill ${c.fill}" style="width:${pct(c.done, c.total)}%"></div></div>
+        </div>
+      `).join("");
     }
+
     const escapeHtml = s => s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
     function renderCourses() {
-      const filtered = COURSES.filter(c => activeLang === "all" || c.lang === activeLang);
+      const filtered = COURSES.filter(c =>
+        (activeLang === "all" || c.lang === activeLang) &&
+        (activeIssue === "all" || c.issue === activeIssue)
+      );
       document.getElementById("course-list").innerHTML = filtered.map(c => {
-        const total = c.files.length, done = c.files.filter(f => isComplete(`${c.id}:${f}`)).length, pct = Math.round((done / total) * 100), isOpen = openCourses.has(c.id);
-        return `<div class="course-card ${isOpen ? "open" : ""}"><div class="course-header" onclick="toggleCourse('${c.id}')"><div class="course-title-wrap"><span class="badge ${c.lang}">${c.langLabel}</span><div><div class="course-title">${c.name}</div><div class="course-meta">${c.schedule}</div></div></div><div class="course-right"><span class="course-meta"><strong>${done}</strong> / ${total} (${pct}%)</span><div class="mini-bar"><div class="progress-fill fill-${c.lang}" style="width:${pct}%"></div></div></div></div><div class="course-body"><div class="lesson-grid">${c.files.map((f, idx) => { const k = `${c.id}:${f}`, item = getItemState(k), dayNum = f.match(/_(\d+)\.pdf$/)?.[1] || (idx + 1); return `<div class="lesson-item ${(item.audio||item.pdf) ? "done" : ""}"><div class="lesson-top"><span class="lesson-name">${dayNum}일차 <span style="font-weight:400;color:#8891a4;font-size:0.74rem;">(${f})</span></span><div class="checks"><button class="chk-btn ${item.audio ? "on " + c.lang : ""}" onclick="toggleCheck('${k}','audio')">방송</button><button class="chk-btn ${item.pdf ? "on " + c.lang : ""}" onclick="toggleCheck('${k}','pdf')">PDF</button></div></div><input class="memo-input" type="text" placeholder="오늘의 핵심 표현 메모..." value="${escapeHtml(item.memo || "")}" onchange="updateMemo('${k}', this.value)" /></div>`; }).join("")}</div></div></div>`;
+        const total = c.files.length;
+        const done = c.files.filter(f => isComplete(`${c.id}:${f}`)).length;
+        const pct = Math.round((done / total) * 100);
+        const isOpen = openCourses.has(c.id);
+        return `
+          <div class="course-card ${isOpen ? "open" : ""} ${c.issue === "2612" ? "current-month" : ""}">
+            <div class="course-header" onclick="toggleCourse('${c.id}')">
+              <div class="course-title-wrap">
+                <span class="badge ${c.lang}">${c.langLabel}</span>
+                <span class="badge ${c.format}">${c.formatLabel}</span>
+                <div>
+                  <div class="course-title">${c.name}</div>
+                  <div class="course-meta">${c.schedule}</div>
+                </div>
+              </div>
+              <div class="course-right">
+                <span class="course-meta"><strong>${done}</strong> / ${total} (${pct}%)</span>
+                <div class="mini-bar"><div class="progress-fill fill-${c.lang}" style="width:${pct}%"></div></div>
+              </div>
+            </div>
+            <div class="course-body">
+              <div class="lesson-grid">
+                ${c.files.map((f, idx) => {
+                  const k = `${c.id}:${f}`;
+                  const item = getItemState(k);
+                  const dayNum = f.match(/_(\d+)/)?.[1] || (idx + 1);
+                  const subLabel = c.format === "pdf" ? `(${f})` : "(교재)";
+                  return `
+                    <div class="lesson-item ${(item.audio||item.pdf) ? "done" : ""}">
+                      <div class="lesson-top">
+                        <span class="lesson-name">${dayNum}일차 <span style="font-weight:400;color:var(--muted);font-size:0.73rem;">${subLabel}</span></span>
+                        <div class="checks">
+                          <button class="chk-btn ${item.audio ? "on " + c.lang : ""}" onclick="toggleCheck('${k}','audio')">방송</button>
+                          <button class="chk-btn ${item.pdf ? "on " + c.lang : ""}" onclick="toggleCheck('${k}','pdf')">${c.secondBtn}</button>
+                        </div>
+                      </div>
+                      <input class="memo-input" type="text" placeholder="오늘의 핵심 표현 메모..." value="${escapeHtml(item.memo || "")}" onchange="updateMemo('${k}', this.value)" />
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `;
       }).join("");
     }
+
     window.toggleCourse = id => { openCourses.has(id) ? openCourses.delete(id) : openCourses.add(id); renderCourses(); };
     window.toggleCheck = (k, field) => { const cur = getItemState(k); state[k] = { ...cur, [field]: !cur[field] }; saveState(); renderSummary(); renderCourses(); };
     window.updateMemo = (k, val) => { const cur = getItemState(k); state[k] = { ...cur, memo: val }; saveState(); };
+
     function renderSchedule() {
       const todayIdx = new Date().getDay();
-      document.getElementById("schedule-grid").innerHTML = WEEKLY_SCHEDULE.map(d => `<div class="day-card ${d.dayIndex === todayIdx ? "today" : ""}"><div class="day-head"><span class="day-title">${d.title}</span>${d.dayIndex === todayIdx ? `<span class="badge en">오늘</span>` : ""}</div>${d.slots.map(s => `<div class="slot ${s.type}"><div class="slot-time">${s.time}</div><div><div style="font-weight:700;">${s.title}</div><div class="slot-desc">${s.desc}</div></div></div>`).join("")}</div>`).join("");
+      document.getElementById("schedule-grid").innerHTML = WEEKLY_SCHEDULE.map(d => `
+        <div class="day-card ${d.dayIndex === todayIdx ? "today" : ""}">
+          <div class="day-head">
+            <span class="day-title">${d.title}</span>
+            ${d.dayIndex === todayIdx ? `<span class="badge en">오늘</span>` : ""}
+          </div>
+          ${d.slots.map(s => `
+            <div class="slot ${s.type}">
+              <div class="slot-time">${s.time}</div>
+              <div>
+                <div style="font-weight:700;">${s.title}</div>
+                <div class="slot-desc">${s.desc}</div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
     }
-    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => { document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active")); document.querySelectorAll(".panel").forEach(p => p.classList.remove("active")); btn.classList.add("active"); document.getElementById("tab-" + btn.dataset.tab).classList.add("active"); }));
-    document.querySelectorAll("#lang-filters .pill").forEach(btn => btn.addEventListener("click", () => { document.querySelectorAll("#lang-filters .pill").forEach(b => b.classList.remove("active")); btn.classList.add("active"); activeLang = btn.dataset.lang; renderCourses(); }));
-    document.getElementById("btn-export").addEventListener("click", () => { const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `ebs-study-backup-${new Date().toISOString().slice(0,10)}.json`; a.click(); });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    }));
+    document.querySelectorAll("#lang-filters .pill").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll("#lang-filters .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeLang = btn.dataset.lang;
+      renderCourses();
+    }));
+    document.querySelectorAll("#issue-filters .pill").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll("#issue-filters .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeIssue = btn.dataset.issue;
+      renderCourses();
+    }));
+    document.getElementById("btn-export").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `ebs-study-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    });
     document.getElementById("btn-import").addEventListener("click", () => document.getElementById("file-import").click());
-    document.getElementById("file-import").addEventListener("change", e => { const file = e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = () => { try { state = JSON.parse(r.result); saveState(); renderSummary(); renderCourses(); alert("백업을 불러왔습니다!"); } catch { alert("올바른 JSON 파일이 아닙니다."); } }; r.readAsText(file); });
-    renderSummary(); renderCourses(); renderSchedule();
+    document.getElementById("file-import").addEventListener("change", e => {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => { try { state = JSON.parse(r.result); saveState(); renderSummary(); renderCourses(); alert("백업을 불러왔습니다!"); } catch { alert("올바른 JSON 파일이 아닙니다."); } };
+      r.readAsText(file);
+    });
+
+    renderSummary();
+    renderCourses();
+    renderSchedule();
   </script>
 </body>
 </html>
