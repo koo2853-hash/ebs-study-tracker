@@ -1221,20 +1221,20 @@
 
     // --- Study Notes & Auto-Translate (Full 01~14강 PDF Data + Main Topics) ---
     const DEFAULT_TOPIC_NOTES = [
-      { id: 10, lesson: "초급 중국어 6월 01강", section: "오늘의 주제", keyword: "现在几点", zh: "现在几点?", pinyin: "Xiànzài jǐ diǎn?", source: "지금 몇 시야?", example: "학습 목표: …死了(~해 죽겠다) · …以后(~후에) · 시간(点/分/刻/半)", createdAt: "2026-06-01" },
-      { id: 20, lesson: "초급 중국어 6월 02강", section: "오늘의 주제", keyword: "有空", zh: "明天你有空吗?", pinyin: "Míngtiān nǐ yǒu kòng ma?", source: "내일 시간 있니?", example: "학습 목표: 要(~하려고 하다) · 好像(~인 것 같다) · 시간명사의 위치", createdAt: "2026-06-02" },
-      { id: 30, lesson: "초급 중국어 6월 03강", section: "오늘의 주제", keyword: "干嘛", zh: "你周末一般都干嘛?", pinyin: "Nǐ zhōumò yìbān dōu gànmá?", source: "너 주말에 보통 뭐 해?", example: "학습 목표: 干嘛?(뭐 해?) · 一般(보통) · 有时候(어떨 때는)", createdAt: "2026-06-03" },
-      { id: 40, lesson: "초급 중국어 6월 04강", section: "오늘의 주제", keyword: "属", zh: "你属什么?", pinyin: "Nǐ shǔ shénme?", source: "너 무슨 띠야?", example: "학습 목표: …吧?(추측 질문) · 厉害(대단하다) · 십이간지 띠 표현", createdAt: "2026-06-08" },
-      { id: 50, lesson: "초급 중국어 6월 05강", section: "오늘의 주제", keyword: "还没", zh: "我们的菜还没上", pinyin: "Wǒmen de cài hái méi shàng", source: "우리 요리가 아직 안 나왔어요", example: "학습 목표: 多+형용사(얼마나~) · 不好意思(미안합니다) · 帮(돕다/대신 해주다)", createdAt: "2026-06-09" },
-      { id: 60, lesson: "초급 중국어 6월 06강", section: "오늘의 주제", keyword: "一号", zh: "有没有大一号的?", pinyin: "Yǒu méiyǒu dà yí hào de?", source: "더 큰 사이즈 있나요?", example: "학습 목표: 一下(한번~) · 可以(~해도 된다) · 拿(들다/가져오다)", createdAt: "2026-06-10" },
-      { id: 70, lesson: "초급 중국어 6월 07강", section: "오늘의 주제", keyword: "不见了", zh: "我的钱包不见了", pinyin: "Wǒ de qiánbāo bú jiàn le", source: "내 지갑이 없어졌어", example: "학습 목표: 不见了(안 보여) · 别(~하지 마) · 결과보어 到(목적 달성)", createdAt: "2026-06-15" },
-      { id: 80, lesson: "초급 중국어 6월 08강", section: "오늘의 주제", keyword: "怎么了", zh: "你膝盖怎么了?", pinyin: "Nǐ xīgài zěnme le?", source: "너 무릎 왜 그래?", example: "학습 목표: 怎么了(왜 그래) · 要不要(할래 말래?) · 不怎么(별로)", createdAt: "2026-06-16" },
-      { id: 90, lesson: "초급 중국어 6월 09강", section: "오늘의 주제", keyword: "出什么事", zh: "出什么事了吗?", pinyin: "Chū shénme shì le ma?", source: "무슨 일 생겼어?", example: "학습 목표: 才(이제야) · 睡着 vs 睡觉 · 전치사 在(~에서)", createdAt: "2026-06-17" },
-      { id: 10001, lesson: "초급 중국어 6월 10강", section: "오늘의 주제", keyword: "运动", zh: "你平时喜欢运动吗?", pinyin: "Nǐ píngshí xǐhuan yùndòng ma?", source: "너 평소에 운동하는 거 좋아하니?", example: "학습 목표: 每…都(매번) · 难怪(어쩐지) · 特别(매우 vs 특별하다)", createdAt: "2026-06-22" },
-      { id: 11001, lesson: "초급 중국어 6월 11강", section: "오늘의 주제", keyword: "贵姓", zh: "请问，您贵姓?", pinyin: "Qǐngwèn, nín guìxìng?", source: "실례지만 성함이 어떻게 되시나요?", example: "학습 목표: 请问(예의 바른 질문) · 您贵姓?(성함 묻기) · 跟(따라가다)", createdAt: "2026-06-23" },
-      { id: 12001, lesson: "초급 중국어 6월 12강", section: "오늘의 주제", keyword: "减肥", zh: "你怎么减的?", pinyin: "Nǐ zěnme jiǎn de?", source: "어떻게 뺀 거야?", example: "학습 목표: 형용사+了(상태 변화) · 在(진행) · 快…了(곧 일어날 일)", createdAt: "2026-06-24" },
-      { id: 13001, lesson: "초급 중국어 6월 13강", section: "오늘의 주제", keyword: "机场", zh: "到机场要多久?", pinyin: "Dào jīchǎng yào duō jiǔ?", source: "공항까지 얼마나 걸리나요?", example: "학습 목표: 师傅(기사님) · …的话(만약~라면) · 麻烦您(번거로우시겠지만)", createdAt: "2026-06-29" },
-      { id: 14001, lesson: "초급 중국어 6월 14강", section: "오늘의 주제", keyword: "今晚", zh: "今晚有空吗?", pinyin: "Jīnwǎn yǒu kòng ma?", source: "오늘 밤에 시간 있니?", example: "학습 목표: 空(틈/시간) · 啊(부드러운 어감) · 正好(때마침/딱 좋다)", createdAt: "2026-06-30" }
+      { id: 10, lesson: "초급 중국어 6월 01강", section: "오늘의 주제", keyword: "现在几点", zh: "现在几点?  💬 现在两点一刻", pinyin: "Xiànzài jǐ diǎn?", source: "지금 몇 시야?", example: "[학습 목표]\n▶ …死了: ~해 죽을 지경이다 [정도의 극심함을 강조]\n▶ …以后: ~후에 [사건 이후의 시간]\n▶ 시간: 시(时), 분(分), 15분(刻), 30분(半)", createdAt: "2026-06-01" },
+      { id: 20, lesson: "초급 중국어 6월 02강", section: "오늘의 주제", keyword: "有空", zh: "明天你有空吗?  💬 我要去医院。", pinyin: "Míngtiān nǐ yǒu kòng ma?", source: "내일 시간 있니?", example: "[학습 목표]\n▶ 要: ~하려고 하다, ~해야 한다 [의지·필요]\n▶ 好像: 마치 ~인 것 같다 [추측·짐작]\n▶ 시간명사의 위치", createdAt: "2026-06-02" },
+      { id: 30, lesson: "초급 중국어 6월 03강", section: "오늘의 주제", keyword: "干嘛", zh: "你周末一般都干嘛?  💬 我一般在家看看电影。", pinyin: "Nǐ zhōumò yìbān dōu gànmá?", source: "너 주말에 보통 뭐 해?", example: "[학습 목표]\n▶ 干嘛?: 뭐 해? [구어체, 목적·이유 묻기]\n▶ 一般: 보통, 일반적으로 [평소 습관이나 일반적인 상황]\n▶ 有时候: 상황에 따른 빈도 표현", createdAt: "2026-06-03" },
+      { id: 40, lesson: "초급 중국어 6월 04강", section: "오늘의 주제", keyword: "属", zh: "你属什么?  💬 我属狗", pinyin: "Nǐ shǔ shénme?", source: "너 무슨 띠야?", example: "[학습 목표]\n▶ …吧?: 확신을 가진 추측성 질문\n▶ 厉害: 대단하다 [칭찬과 감탄의 구어 표현]\n▶ 띠 묻고 답하기: 십이간지 활용법", createdAt: "2026-06-08" },
+      { id: 50, lesson: "초급 중국어 6월 05강", section: "오늘의 주제", keyword: "还没", zh: "我们的菜还没上  💬 不好意思", pinyin: "Wǒmen de cài hái méi shàng", source: "우리 요리가 아직 안 나왔어요", example: "[학습 목표]\n▶ 多+형용사: 정도나 수량 묻기\n▶ 不好意思: 미안합니다, 실례합니다\n▶ 帮: 돕다, 거들다, 대신 ~해 주다", createdAt: "2026-06-09" },
+      { id: 60, lesson: "초급 중국어 6월 06강", section: "오늘의 주제", keyword: "一号", zh: "有没有大一号的?  💬 有啊", pinyin: "Yǒu méiyǒu dà yí hào de?", source: "더 큰 사이즈 있나요?", example: "[학습 목표]\n▶ 一下: 한번, 좀 (~하다) [동작의 가벼운 시도]\n▶ 可以: ~할 수 있다, ~해도 된다 [가능·허가]\n▶ 拿: (손으로) 쥐다, 잡다, 들다, 가져가다, 꺼내다", createdAt: "2026-06-10" },
+      { id: 70, lesson: "초급 중국어 6월 07강", section: "오늘의 주제", keyword: "不见了", zh: "我的钱包不见了  💬 别着急", pinyin: "Wǒ de qiánbāo bú jiàn le", source: "내 지갑이 없어졌어", example: "[학습 목표]\n▶ 不见了: 안 보여 [사라진 상태의 변화]\n▶ 别: ~하지 마 [금지·충고]\n▶ 到: 결과보어 [목적의 달성]", createdAt: "2026-06-15" },
+      { id: 80, lesson: "초급 중국어 6월 08강", section: "오늘의 주제", keyword: "怎么了", zh: "你膝盖怎么了?  💬 刚才摔了一下。", pinyin: "Nǐ xīgài zěnme le?", source: "너 무릎 왜 그래?", example: "[학습 목표]\n▶ 怎么了: 왜 그래 [상황이나 원인 묻기]\n▶ 要不要: 할래 말래? [제안과 선택의 의문문]\n▶ 不怎么: 별로, 그다지 [정도의 부정과 빈도 표현]", createdAt: "2026-06-16" },
+      { id: 90, lesson: "초급 중국어 6월 09강", section: "오늘의 주제", keyword: "出什么事", zh: "出什么事了吗?  💬 没有", pinyin: "Chū shénme shì le ma?", source: "무슨 일 생겼어?", example: "[학습 목표]\n▶ 才: 이제야 [동작이 늦음을 강조]\n▶ 睡着 vs 睡觉: 상태의 차이\n▶ 在: ~에서 [장소를 나타내는 전치사]", createdAt: "2026-06-17" },
+      { id: 10001, lesson: "초급 중국어 6월 10강", section: "오늘의 주제", keyword: "运动", zh: "你平时喜欢运动吗?  💬 喜欢", pinyin: "Nǐ píngshí xǐhuan yùndòng ma?", source: "너 평소에 운동하는 거 좋아하니?", example: "[학습 목표]\n▶ 每…都: 매번\n▶ 难怪: 어쩐지 [이유를 깨달았을 때]\n▶ 特别: 매우 vs 특별하다", createdAt: "2026-06-22" },
+      { id: 11001, lesson: "초급 중국어 6월 11강", section: "오늘의 주제", keyword: "贵姓", zh: "请问，您贵姓?  💬 我姓王", pinyin: "Qǐngwèn, nín guìxìng?", source: "실례지만 성함이 어떻게 되시나요?", example: "[학습 목표]\n▶ 请问: 예의 바른 질문\n▶ 您贵姓?: 성함 묻기\n▶ 跟: 따라가다, ~을 따라서", createdAt: "2026-06-23" },
+      { id: 12001, lesson: "초급 중국어 6월 12강", section: "오늘의 주제", keyword: "减肥", zh: "你怎么减的?  💬 晚上不吃饭", pinyin: "Nǐ zěnme jiǎn de?", source: "어떻게 뺀 거야?", example: "[학습 목표]\n▶ 형용사+了: 상태 변화\n▶ 在: (부사) ~하고 있다 [동작의 진행]\n▶ 快…了: 곧 일어날 일", createdAt: "2026-06-24" },
+      { id: 13001, lesson: "초급 중국어 6월 13강", section: "오늘의 주제", keyword: "机场", zh: "到机场要多久?  💬 四十分钟吧。", pinyin: "Dào jīchǎng yào duō jiǔ?", source: "공항까지 얼마나 걸리나요?", example: "[학습 목표]\n▶ 师傅: 기사, 전문가 [호칭]\n▶ …的话: 만약 ~라면 [가정]\n▶ 麻烦您: 죄송한데, 실례지만 [정중하게 부탁할 때]", createdAt: "2026-06-29" },
+      { id: 14001, lesson: "초급 중국어 6월 14강", section: "오늘의 주제", keyword: "今晚", zh: "今晚有空吗?  💬 怎么了?", pinyin: "Jīnwǎn yǒu kòng ma?", source: "오늘 밤에 시간 있니?", example: "[학습 목표]\n▶ 空: (kòng) 틈, 시간\n▶ 啊: 부드러운 어감 전달\n▶ 正好: ①때마침 ②딱 좋다", createdAt: "2026-06-30" }
     ];
 
     const DEFAULT_STUDY_NOTES = [
@@ -1337,14 +1337,15 @@
       { id: 1404, lesson: "초급 중국어 6월 14강", section: "표현 한 걸음 더", keyword: "正好", zh: "下个星期六你有空吗？ / 我正好也没带钱。 / 你来得正好。", pinyin: "Wǒ zhènghǎo yě méi dài qián. / Nǐ lái de zhènghǎo.", source: "다음 주 토요일 시간 있니? / 나도 마침 돈 안 가져왔어. / 마침 잘 왔다.", example: "你找我有什么事啊？(무슨 일로 찾니?) · 你要不要喝咖啡啊？(커피 마실래?)", createdAt: "2026-06-30" }
     ];
 
-    const NOTES_KEY = "ebs_study_notes_v3";
+    const NOTES_KEY = "ebs_study_notes_v4";
     let studyNotes = (() => {
       try {
         const saved = JSON.parse(localStorage.getItem(NOTES_KEY));
         if (Array.isArray(saved) && saved.length > 0) return saved;
+        const oldV3 = JSON.parse(localStorage.getItem("ebs_study_notes_v3"));
         const oldV2 = JSON.parse(localStorage.getItem("ebs_study_notes_v2"));
         const oldV1 = JSON.parse(localStorage.getItem("ebs_study_notes_v1"));
-        const old = Array.isArray(oldV2) ? oldV2 : (Array.isArray(oldV1) ? oldV1 : []);
+        const old = Array.isArray(oldV3) ? oldV3 : (Array.isArray(oldV2) ? oldV2 : (Array.isArray(oldV1) ? oldV1 : []));
         const customOld = old.filter(n => n.id > 100000);
         return [...customOld, ...DEFAULT_TOPIC_NOTES, ...DEFAULT_STUDY_NOTES];
       } catch {}
