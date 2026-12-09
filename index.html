@@ -1003,21 +1003,10 @@
                           <button class="chk-btn ${item.missed ? "on missed" : ""}" onclick="toggleCheck('${k}','missed')" title="못한 회차 회색 처리">⏸ 못함</button>
                         </div>
                       </div>
-                      ${c.lang === "zh" ? `
-                        <div class="memo-row">
-                          <input class="memo-input" id="memozh-${escapeHtml(k)}" type="text" placeholder="중문 (예: 快到年底了)" value="${escapeHtml(item.memoZh || "")}" onchange="updateMemoZh('${k}', this.value)" />
-                          ${item.memoZh ? `<button class="memo-save-btn" onclick="speakZh('${escapeHtml(item.memoZh).replace(/'/g, "\\'")}')" title="발음 듣기">🔊</button>` : ""}
-                        </div>
-                        <div class="memo-row">
-                          <input class="memo-input" id="memo-${escapeHtml(k)}" type="text" placeholder="병음 / 뜻 (예: kuài dào niándǐ le)" value="${escapeHtml(item.memo || "")}" onchange="updateMemo('${k}', this.value)" />
-                          <button class="memo-save-btn" onclick="saveMemoBtn('${k}', this)">저장</button>
-                        </div>
-                      ` : `
-                        <div class="memo-row">
-                          <input class="memo-input" id="memo-${escapeHtml(k)}" type="text" placeholder="핵심 표현 / 못한 이유 메모..." value="${escapeHtml(item.memo || "")}" onchange="updateMemo('${k}', this.value)" />
-                          <button class="memo-save-btn" onclick="saveMemoBtn('${k}', this)">저장</button>
-                        </div>
-                      `}
+                      <div class="memo-row">
+                        <input class="memo-input" id="memo-${escapeHtml(k)}" type="text" placeholder="짧은 학습 후기 / 못한 이유..." value="${escapeHtml(item.memo || "")}" onchange="updateMemo('${k}', this.value)" />
+                        <button class="memo-save-btn" onclick="saveMemoBtn('${k}', this)">저장</button>
+                      </div>
                     </div>
                   `;
                 }).join("")}
@@ -1047,20 +1036,12 @@
       renderCourses();
     };
     window.updateMemo = (k, val) => { const cur = getItemState(k); state[k] = { ...cur, memo: val }; saveState(); };
-    window.updateMemoZh = (k, val) => { const cur = getItemState(k); state[k] = { ...cur, memoZh: val }; saveState(); };
     window.saveMemoBtn = (k, btn) => {
       const input = document.getElementById("memo-" + k);
-      const inputZh = document.getElementById("memozh-" + k);
-      const cur = getItemState(k);
-      state[k] = {
-        ...cur,
-        memo: input ? input.value : cur.memo,
-        memoZh: inputZh ? inputZh.value : (cur.memoZh || "")
-      };
-      saveState();
+      if (input) updateMemo(k, input.value);
       btn.textContent = "✓ 저장됨";
       btn.classList.add("saved");
-      setTimeout(() => { btn.textContent = "저장"; btn.classList.remove("saved"); renderCourses(); }, 900);
+      setTimeout(() => { btn.textContent = "저장"; btn.classList.remove("saved"); }, 900);
     };
 
     const SLOT_STATUS_KEY = "ebs_slot_status_v2";
