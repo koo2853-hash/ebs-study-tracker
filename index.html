@@ -754,6 +754,7 @@
               <option value="어법 포인트">어법 포인트</option>
               <option value="고수가 되는 지름길">고수가 되는 지름길</option>
               <option value="표현 한 걸음 더">표현 한 걸음 더</option>
+              <option value="나만의 팁">💡 나만의 팁 / 찾아본 내용</option>
             </select>
           </div>
         </div>
@@ -802,6 +803,7 @@
           <button class="pill" data-sec="어법 포인트">어법</button>
           <button class="pill" data-sec="고수가 되는 지름길">지름길</button>
           <button class="pill" data-sec="표현 한 걸음 더">한걸음더</button>
+          <button class="pill" data-sec="나만의 팁">💡 나만의 팁</button>
         </div>
         <div class="filter-group">
           <select class="form-select" id="note-lesson-filter" style="width:165px; padding:5px 8px; font-size:0.8rem;">
@@ -1587,7 +1589,7 @@
           <div class="note-card">
             <div class="note-card-head">
               <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                <span class="badge zh">${escapeHtml(n.section)}</span>
+                <span class="badge ${n.section === "나만의 팁" ? "book" : "zh"}">${n.section === "나만의 팁" ? "💡 나만의 팁" : escapeHtml(n.section)}</span>
                 <span class="badge pdf">${escapeHtml(n.lesson)}</span>
               </div>
               <span class="course-meta">${n.createdAt || ""}</span>
