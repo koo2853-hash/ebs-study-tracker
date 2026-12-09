@@ -954,6 +954,40 @@
 
     const escapeHtml = s => s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
+    function getNoteLessonName(course, dayNum) {
+      if (course.id === "ch1_2612") return `초급 중국어 12월 ${dayNum}강`;
+      if (course.id === "ch1") return `초급 중국어 6월 ${dayNum}강`;
+      if (course.id === "ch2") return `중급 중국어 6월 ${dayNum}강`;
+      return `${course.name} ${dayNum}강`;
+    }
+
+    window.jumpToLessonNotes = (lessonName, hasNotes) => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      const notesBtn = document.querySelector('.tab-btn[data-tab="notes"]');
+      if (notesBtn) notesBtn.classList.add("active");
+      document.getElementById("tab-notes").classList.add("active");
+
+      const inputSel = document.getElementById("note-lesson");
+      if (inputSel && [...inputSel.options].some(o => o.value === lessonName)) {
+        inputSel.value = lessonName;
+      }
+
+      if (hasNotes) {
+        activeNoteSec = "all";
+        activeNoteLesson = lessonName;
+        noteSearchQuery = "";
+        const searchEl = document.getElementById("note-search");
+        if (searchEl) searchEl.value = "";
+        document.querySelectorAll("#note-section-filters .pill").forEach(b => b.classList.toggle("active", b.dataset.sec === "all"));
+        renderNotes();
+        const listEl = document.getElementById("note-list");
+        if (listEl) listEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
+
     function renderCourses() {
       const filtered = COURSES.filter(c => {
         const matchIssue = activeIssue === "all" || c.issue === activeIssue;
@@ -994,10 +1028,17 @@
                   const dayNum = f.match(/_(\d+)/)?.[1] || String(idx + 1).padStart(2, "0");
                   const isDone = (item.audio || item.pdf) && !item.missed;
                   const statusCls = item.missed ? "missed" : (isDone ? "done" : "");
+                  const noteLessonName = getNoteLessonName(c, dayNum);
+                  const noteCount = studyNotes.filter(n => n.lesson === noteLessonName).length;
                   return `
                     <div class="lesson-item ${statusCls}">
                       <div class="lesson-top">
-                        <span class="lesson-name">${dayNum}일차</span>
+                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap;">
+                          <span class="lesson-name">${dayNum}일차</span>
+                          <button class="chk-btn" style="padding:3px 7px; font-size:0.71rem; ${noteCount > 0 ? "background:var(--en-bg); color:var(--en-text); border-color:var(--en-border);" : ""}" onclick="jumpToLessonNotes('${escapeHtml(noteLessonName)}', ${noteCount > 0})" title="연관 학습 노트로 이동">
+                            ${noteCount > 0 ? `📝 노트(${noteCount})` : "+ 노트"}
+                          </button>
+                        </div>
                         <div class="checks">
                           <button class="chk-btn ${isDone ? "on " + c.lang : ""}" onclick="toggleCheck('${k}','audio')">✓ 완료</button>
                           <button class="chk-btn ${item.missed ? "on missed" : ""}" onclick="toggleCheck('${k}','missed')" title="못한 회차 회색 처리">⏸ 못함</button>
@@ -1450,6 +1491,7 @@
       saveNotes();
       resetNoteForm();
       renderNotes();
+      renderCourses();
     });
 
     window.speakZh = (text) => {
