@@ -635,6 +635,31 @@
     }
     .link-btn.yg { border-color: var(--zh-border); color: var(--zh-text); background: var(--zh-bg); }
     .link-btn.nv { border-color: var(--jp-border); color: var(--jp-text); background: var(--jp-bg); }
+    .related-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+    .rel-chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rel-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .rel-tag {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -1134,7 +1159,44 @@
     };
 
     const SLOT_STATUS_KEY = "ebs_slot_status_v2";
+    const GCAL_URL_KEY = "ebs_gcal_script_url_v1";
+    const GCAL_EVENTS_KEY = "ebs_gcal_synced_events_v1";
     let slotStatus = (() => { try { return JSON.parse(localStorage.getItem(SLOT_STATUS_KEY)) || {}; } catch { return {}; } })();
+    let gcalEvents = (() => { try { return JSON.parse(localStorage.getItem(GCAL_EVENTS_KEY)) || []; } catch { return []; } })();
+
+    window.setGcalUrl = () => {
+      const cur = localStorage.getItem(GCAL_URL_KEY) || "";
+      const url = prompt("Google Apps Script 웹 앱 URL을 붙여넣어 주세요:", cur);
+      if (url === null) return;
+      localStorage.setItem(GCAL_URL_KEY, url.trim());
+      if (url.trim()) window.syncGoogleCalendar();
+    };
+
+    window.syncGoogleCalendar = async () => {
+      const url = localStorage.getItem(GCAL_URL_KEY);
+      if (!url) {
+        window.setGcalUrl();
+        return;
+      }
+      const statusEl = document.getElementById("gcal-sync-status");
+      if (statusEl) statusEl.textContent = "⏳ 구글 캘린더 불러오는 중...";
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          gcalEvents = data;
+          localStorage.setItem(GCAL_EVENTS_KEY, JSON.stringify(gcalEvents));
+          renderSchedule();
+          const st2 = document.getElementById("gcal-sync-status");
+          if (st2) st2.textContent = `✅ 동기화 완료 (${data.length}개 일정 · ${new Date().toLocaleTimeString("ko-KR", {hour:"2-digit", minute:"2-digit"})})`;
+        } else {
+          if (statusEl) statusEl.textContent = "⚠️ 응답 형식이 올바르지 않습니다.";
+        }
+      } catch (e) {
+        if (statusEl) statusEl.textContent = "⚠️ 불러오기 실패: Apps Script 배포 설정(모든 사용자)을 확인해 주세요.";
+      }
+    };
+
     window.cycleSlotStatus = (slotKey) => {
       const cur = slotStatus[slotKey] || "todo";
       const next = cur === "todo" ? "done" : (cur === "done" ? "missed" : "todo");
@@ -1169,13 +1231,15 @@
         <div class="weekly-review-head">
           <div>
             <div style="font-size:1rem; font-weight:800;">📊 주간 점검표</div>
-            <div class="course-meta">발레 일정 제외 · 총 ${totalStudy}개 학습 블록 기준</div>
+            <div class="course-meta" id="gcal-sync-status">발레 일정 제외 · 총 ${totalStudy}개 학습 블록 기준</div>
           </div>
           <div class="weekly-stats">
             <span class="badge en">달성률 ${rate}%</span>
             <span class="badge jp">✓ 완료 ${doneStudy}</span>
             <span class="badge pdf">⏸ 못함 ${missedStudy}</span>
             <span class="badge book">남음 ${totalStudy - doneStudy - missedStudy}</span>
+            <button class="btn-secondary" style="padding:5px 10px; font-size:0.76rem;" onclick="syncGoogleCalendar()">🔄 캘린더 동기화</button>
+            <button class="btn-ghost" onclick="setGcalUrl()" title="Apps Script URL 설정">⚙️ URL</button>
             <button class="btn-ghost" onclick="resetWeeklySlots()">주간 초기화</button>
           </div>
         </div>
@@ -1201,30 +1265,46 @@
         </div>
       `;
 
-      document.getElementById("schedule-grid").innerHTML = WEEKLY_SCHEDULE.map(d => `
+      document.getElementById("schedule-grid").innerHTML = WEEKLY_SCHEDULE.map(d => {
+        const syncedForDay = gcalEvents.filter(ev => ev.dayIndex === d.dayIndex);
+        const baseSlots = syncedForDay.length > 0
+          ? d.slots.filter(s => s.type !== "ballet")
+          : d.slots;
+        const mergedSlots = [
+          ...baseSlots.map((s, idx) => ({ ...s, _sk: `${d.dayIndex}:${idx}`, _isCal: s.type === "ballet" })),
+          ...syncedForDay.map((ev, idx) => ({
+            time: ev.time,
+            type: "ballet",
+            title: ev.title,
+            desc: ev.desc || "구글 캘린더 동기화 일정",
+            _sk: `gcal:${d.dayIndex}:${idx}`,
+            _isCal: true
+          }))
+        ].sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+        return `
         <div class="day-card ${d.dayIndex === todayIdx ? "today" : ""}">
           <div class="day-head">
             <span class="day-title">${d.title}</span>
             ${d.dayIndex === todayIdx ? `<span class="badge en">오늘</span>` : ""}
           </div>
-          ${d.slots.map((s, idx) => {
-            const sk = `${d.dayIndex}:${idx}`;
-            const st = s.type === "ballet" ? "ballet" : (slotStatus[sk] || "todo");
+          ${mergedSlots.map(s => {
+            const st = s._isCal ? "ballet" : (slotStatus[s._sk] || "todo");
             const cls = st === "missed" ? "missed-slot" : (st === "done" ? "done-slot" : "");
             const prefix = st === "done" ? "✓ " : (st === "missed" ? "⏸ [못함] " : "");
-            const clickAttr = s.type === "ballet" ? "" : `onclick="cycleSlotStatus('${sk}')" title="클릭: 예정 → 완료 → 못함"`;
+            const clickAttr = s._isCal ? "" : `onclick="cycleSlotStatus('${s._sk}')" title="클릭: 예정 → 완료 → 못함"`;
             return `
               <div class="slot ${s.type} ${cls}" ${clickAttr}>
                 <div class="slot-time">${s.time}</div>
                 <div>
-                  <div style="font-weight:800;">${prefix}${s.title}</div>
-                  <div class="slot-desc">${s.desc}</div>
+                  <div style="font-weight:800;">${prefix}${escapeHtml(s.title)}</div>
+                  <div class="slot-desc">${escapeHtml(s.desc)}</div>
                 </div>
               </div>
             `;
           }).join("")}
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => {
@@ -1558,6 +1638,64 @@
       renderNotes();
     };
 
+    const RELATED_LINKS = [
+      { match: "不好意思", query: "不好意思", lessons: ["02강", "05강", "09강"], note: "유의어: 抱歉 · 对不起" },
+      { match: "有空", query: "空", lessons: ["02강", "14강"], note: "반대어: 没空(시간 없다)" },
+      { match: "没空", query: "空", lessons: ["02강", "14강"], note: "반대어: 有空(시간 있다)" },
+      { match: "一下", query: "一下", lessons: ["04강", "06강", "08강"], note: "" },
+      { match: "跟", query: "跟", lessons: ["03강", "04강", "11강"], note: "함께(03) · ~에게(04) · 따라가다(11)" },
+      { match: "快", query: "快", lessons: ["12강", "13강"], note: "임박태(곧 ~하다)" },
+      { match: "干嘛", query: "干嘛", lessons: ["03강"], note: "유의어: 做什么(뭐 해?)" },
+      { match: "难怪", query: "难怪", lessons: ["10강"], note: "유의어: 怪不得(어쩐지)" },
+      { match: "怪不得", query: "难怪", lessons: ["10강"], note: "유의어: 难怪(어쩐지)" },
+      { match: "不怎么", query: "不怎么", lessons: ["08강"], note: "유의어: 不太(그다지 ~않다)" },
+      { match: "要不要", query: "要不要", lessons: ["08강", "14강"], note: "" },
+      { match: "睡着", query: "睡着", lessons: ["09강"], note: "비교: 睡觉(자는 동작) · 반대어: 晚↔早" },
+      { match: "有点儿", query: "有点儿", lessons: ["02강", "05강", "06강"], note: "" }
+    ];
+
+    function getRelatedHtml(n) {
+      const text = `${n.keyword || ""} ${n.zh || ""}`;
+      const curNum = (n.lesson || "").match(/(\d+강)/)?.[1] || "";
+      const hit = RELATED_LINKS.find(r => text.includes(r.match));
+      if (!hit) return "";
+      const otherLessons = hit.lessons.filter(l => l !== curNum);
+      if (!otherLessons.length && !hit.note) return "";
+      const chips = otherLessons.map(l =>
+        `<button class="rel-chip" onclick="filterNoteByLessonNum('${l}')" title="${l} 노트로 이동">${l}</button>`
+      ).join("");
+      const compareBtn = otherLessons.length > 0
+        ? `<button class="rel-chip" onclick="searchNoteKeyword('${escapeHtml(hit.query)}')" title="'${escapeHtml(hit.query)}' 포함 카드 모아보기">모아보기</button>`
+        : "";
+      const noteSpan = hit.note ? `<span class="rel-tag">${escapeHtml(hit.note)}</span>` : "";
+      return `<div class="related-bar"><span>🔗</span>${chips}${compareBtn}${noteSpan}</div>`;
+    }
+
+    window.filterNoteByLessonNum = (numStr) => {
+      const target = `초급 중국어 6월 ${numStr}`;
+      activeNoteSec = "all";
+      activeNoteLesson = target;
+      noteSearchQuery = "";
+      const searchEl = document.getElementById("note-search");
+      if (searchEl) searchEl.value = "";
+      document.querySelectorAll("#note-section-filters .pill").forEach(b => b.classList.toggle("active", b.dataset.sec === "all"));
+      renderNotes();
+      const listEl = document.getElementById("note-list");
+      if (listEl) listEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    window.searchNoteKeyword = (kw) => {
+      activeNoteSec = "all";
+      activeNoteLesson = "all";
+      noteSearchQuery = kw;
+      const searchEl = document.getElementById("note-search");
+      if (searchEl) searchEl.value = kw;
+      document.querySelectorAll("#note-section-filters .pill").forEach(b => b.classList.toggle("active", b.dataset.sec === "all"));
+      renderNotes();
+      const listEl = document.getElementById("note-list");
+      if (listEl) listEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
     function extractShortKeyword(n) {
       if (n.keyword) return n.keyword;
       const raw = (n.zh || n.source || "").replace(/[()（）\[\]·。！？?!,，/]/g, " ").trim();
@@ -1597,6 +1735,7 @@
             ${n.zh ? `<div class="note-zh ${hideZh ? "blur-hide" : ""}" onclick="this.classList.toggle('revealed')">${escapeHtml(n.zh)} ${n.pinyin ? `<span style="font-size:0.78rem; font-weight:600; opacity:0.85;">[${escapeHtml(n.pinyin)}]</span>` : ""}</div>` : ""}
             ${n.source ? `<div class="note-ko ${hideKo ? "blur-hide" : ""}" onclick="this.classList.toggle('revealed')">${escapeHtml(n.source)}</div>` : ""}
             ${exText ? `<div class="note-extra">${escapeHtml(exText)}</div>` : ""}
+            ${getRelatedHtml(n)}
             <div class="note-actions">
               ${n.zh ? `<button class="link-btn" onclick="speakZh('${escapeHtml(n.zh).replace(/'/g, "\\'")}')">🔊 발음</button>` : ""}
               <a class="link-btn yg" href="${ygUrl}" target="_blank" rel="noopener">▶ YouGlish(${escapeHtml(kw)})</a>
