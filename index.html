@@ -294,12 +294,56 @@
       border-color: #6b7280;
       color: #fff;
     }
+    .slot.done-slot {
+      opacity: 0.78;
+      border-style: solid;
+    }
     .slot.missed-slot {
       background: #d5d2cc !important;
       border-color: #9e9a92 !important;
       color: #57534e !important;
       opacity: 0.72;
       text-decoration: line-through;
+    }
+    .weekly-review-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .weekly-review-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .weekly-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .weekly-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .weekly-table th, .weekly-table td {
+      border: 1px solid var(--border);
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .weekly-table th {
+      background: var(--surface-2);
+      font-weight: 800;
+    }
+    .weekly-table td.today-col {
+      background: var(--en-bg);
+      font-weight: 800;
     }
     body.dark .slot.missed-slot {
       background: #23272e !important;
@@ -650,8 +694,9 @@
     </section>
 
     <section id="tab-schedule" class="panel">
+      <div class="weekly-review-card" id="weekly-review-card"></div>
       <div class="tip-box">
-        <strong>유연한 루틴 기준:</strong> EBS 구독 중이므로 방송 시간에 억지로 맞추지 않고, <strong>발레 일정만 피해서</strong> 아침(07:20~) · 오전(10:20~) · 오후(16:40~) 또는 <strong>구독 다시듣기</strong>로 편한 시간에 들으면 됩니다!
+        <strong>사용법:</strong> 아래 요일별 학습 슬롯을 클릭하면 <strong>예정 → ✓ 완료 → ⏸ 못함(회색)</strong> 순서로 바뀝니다. 위 주간 점검표에 실시간 집계됩니다!
       </div>
       <div class="schedule-grid" id="schedule-grid"></div>
     </section>
@@ -910,34 +955,91 @@
     };
     window.updateMemo = (k, val) => { const cur = getItemState(k); state[k] = { ...cur, memo: val }; saveState(); };
 
-    const MISSED_SLOTS_KEY = "ebs_missed_slots_v1";
-    let missedSlots = (() => { try { return JSON.parse(localStorage.getItem(MISSED_SLOTS_KEY)) || {}; } catch { return {}; } })();
-    window.toggleSlotMissed = (slotKey) => {
-      missedSlots[slotKey] = !missedSlots[slotKey];
-      localStorage.setItem(MISSED_SLOTS_KEY, JSON.stringify(missedSlots));
+    const SLOT_STATUS_KEY = "ebs_slot_status_v2";
+    let slotStatus = (() => { try { return JSON.parse(localStorage.getItem(SLOT_STATUS_KEY)) || {}; } catch { return {}; } })();
+    window.cycleSlotStatus = (slotKey) => {
+      const cur = slotStatus[slotKey] || "todo";
+      const next = cur === "todo" ? "done" : (cur === "done" ? "missed" : "todo");
+      slotStatus[slotKey] = next;
+      localStorage.setItem(SLOT_STATUS_KEY, JSON.stringify(slotStatus));
+      renderSchedule();
+    };
+    window.resetWeeklySlots = () => {
+      if (!confirm("이번 주 주간 점검표를 모두 초기화할까요?")) return;
+      slotStatus = {};
+      localStorage.setItem(SLOT_STATUS_KEY, JSON.stringify(slotStatus));
       renderSchedule();
     };
 
     function renderSchedule() {
       const todayIdx = new Date().getDay();
-      const missedCount = Object.values(missedSlots).filter(Boolean).length;
+      let totalStudy = 0, doneStudy = 0, missedStudy = 0;
+      const daySummaries = WEEKLY_SCHEDULE.map(d => {
+        let dt = 0, dd = 0, dm = 0;
+        d.slots.forEach((s, idx) => {
+          if (s.type === "ballet") return;
+          dt++; totalStudy++;
+          const st = slotStatus[`${d.dayIndex}:${idx}`] || "todo";
+          if (st === "done") { dd++; doneStudy++; }
+          else if (st === "missed") { dm++; missedStudy++; }
+        });
+        return { dayIndex: d.dayIndex, label: d.title.slice(0, 1), total: dt, done: dd, missed: dm };
+      });
+      const rate = totalStudy ? Math.round((doneStudy / totalStudy) * 100) : 0;
+
+      document.getElementById("weekly-review-card").innerHTML = `
+        <div class="weekly-review-head">
+          <div>
+            <div style="font-size:1rem; font-weight:800;">📊 주간 점검표</div>
+            <div class="course-meta">발레 일정 제외 · 총 ${totalStudy}개 학습 블록 기준</div>
+          </div>
+          <div class="weekly-stats">
+            <span class="badge en">달성률 ${rate}%</span>
+            <span class="badge jp">✓ 완료 ${doneStudy}</span>
+            <span class="badge pdf">⏸ 못함 ${missedStudy}</span>
+            <span class="badge book">남음 ${totalStudy - doneStudy - missedStudy}</span>
+            <button class="btn-ghost" onclick="resetWeeklySlots()">주간 초기화</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="weekly-table">
+            <thead>
+              <tr>
+                <th>구분</th>
+                ${daySummaries.map(ds => `<th class="${ds.dayIndex === todayIdx ? "today-col" : ""}">${ds.label}${ds.dayIndex === todayIdx ? "(오늘)" : ""}</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:700;">✓ 완료</td>
+                ${daySummaries.map(ds => `<td class="${ds.dayIndex === todayIdx ? "today-col" : ""}">${ds.done} / ${ds.total}</td>`).join("")}
+              </tr>
+              <tr>
+                <td style="font-weight:700;">⏸ 못함</td>
+                ${daySummaries.map(ds => `<td class="${ds.dayIndex === todayIdx ? "today-col" : ""}" style="color:${ds.missed ? "var(--zh)" : "var(--muted)"}; font-weight:${ds.missed ? "800" : "500"};">${ds.missed}</td>`).join("")}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+
       document.getElementById("schedule-grid").innerHTML = WEEKLY_SCHEDULE.map(d => `
         <div class="day-card ${d.dayIndex === todayIdx ? "today" : ""}">
           <div class="day-head">
             <span class="day-title">${d.title}</span>
-            <div style="display:flex; gap:6px; align-items:center;">
-              ${d.dayIndex === todayIdx ? `<span class="badge en">오늘</span>` : ""}
-              ${d.dayIndex === todayIdx && missedCount > 0 ? `<span class="badge pdf">⏸ 못함 ${missedCount}</span>` : ""}
-            </div>
+            ${d.dayIndex === todayIdx ? `<span class="badge en">오늘</span>` : ""}
           </div>
           ${d.slots.map((s, idx) => {
             const sk = `${d.dayIndex}:${idx}`;
-            const isMissed = !!missedSlots[sk];
+            const st = s.type === "ballet" ? "ballet" : (slotStatus[sk] || "todo");
+            const cls = st === "missed" ? "missed-slot" : (st === "done" ? "done-slot" : "");
+            const prefix = st === "done" ? "✓ " : (st === "missed" ? "⏸ [못함] " : "");
+            const clickAttr = s.type === "ballet" ? "" : `onclick="cycleSlotStatus('${sk}')" title="클릭: 예정 → 완료 → 못함"`;
             return `
-              <div class="slot ${s.type} ${isMissed ? "missed-slot" : ""}" onclick="toggleSlotMissed('${sk}')" title="클릭하면 못함(회색) 처리됩니다">
+              <div class="slot ${s.type} ${cls}" ${clickAttr}>
                 <div class="slot-time">${s.time}</div>
                 <div>
-                  <div style="font-weight:800;">${isMissed ? "⏸ [못함] " : ""}${s.title}</div>
+                  <div style="font-weight:800;">${prefix}${s.title}</div>
                   <div class="slot-desc">${s.desc}</div>
                 </div>
               </div>
