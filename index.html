@@ -267,16 +267,59 @@
     .course-body { display: none; padding: 14px 16px 16px; background: var(--surface-2); }
     .course-card.open .course-body { display: block; }
 
-    .lesson-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
-    .lesson-item {
-      border: 1.5px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 8px 10px;
-      display: flex;
+    .lesson-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .lesson-pill {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 9px;
       background: var(--surface);
+      overflow: hidden;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .lesson-pill-main {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .lesson-pill.done.zh { background: var(--zh); border-color: var(--zh); }
+    .lesson-pill.done.en { background: var(--en); border-color: var(--en); }
+    .lesson-pill.done.jp { background: var(--jp); border-color: var(--jp); }
+    .lesson-pill.done .lesson-pill-main { color: #fff; }
+    .lesson-pill.missed {
+      background: #c8c4bc;
+      border-style: dashed;
+      border-color: #8c8880;
+    }
+    body.dark .lesson-pill.missed {
+      background: #23272e;
+      border-color: #555e6e;
+    }
+    .lesson-pill.missed .lesson-pill-main {
+      color: #57534e;
+      text-decoration: line-through;
+    }
+    body.dark .lesson-pill.missed .lesson-pill-main { color: #8b949e; }
+    .lesson-pill-note {
+      border: none;
+      border-left: 1px solid rgba(0,0,0,0.12);
+      background: rgba(0,0,0,0.05);
+      color: var(--muted);
+      padding: 6px 7px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lesson-pill.done .lesson-pill-note {
+      color: rgba(255,255,255,0.9);
+      border-left-color: rgba(255,255,255,0.25);
+      background: rgba(0,0,0,0.12);
     }
     .lesson-item.done { background: var(--surface-3); }
     .lesson-item.missed {
@@ -1028,21 +1071,14 @@
                   const item = getItemState(k);
                   const dayNum = f.match(/_(\d+)/)?.[1] || String(idx + 1).padStart(2, "0");
                   const isDone = (item.audio || item.pdf) && !item.missed;
-                  const statusCls = item.missed ? "missed" : (isDone ? "done" : "");
+                  const statusCls = item.missed ? "missed" : (isDone ? `done ${c.lang}` : "");
+                  const icon = isDone ? "✓ " : (item.missed ? "⏸ " : "");
                   const noteLessonName = getNoteLessonName(c, dayNum);
                   const noteCount = studyNotes.filter(n => n.lesson === noteLessonName).length;
                   return `
-                    <div class="lesson-item ${statusCls}">
-                      <div style="display:flex; align-items:center; gap:5px; flex-wrap:nowrap;">
-                        <span class="lesson-name" style="font-size:0.84rem;">${dayNum}일차</span>
-                        <button class="chk-btn" style="padding:2px 6px; font-size:0.7rem; ${noteCount > 0 ? "background:var(--en-bg); color:var(--en-text); border-color:var(--en-border);" : ""}" onclick="jumpToLessonNotes('${escapeHtml(noteLessonName)}', ${noteCount > 0})" title="${noteCount > 0 ? "연관 학습 노트로 이동" : "학습 노트 작성"}">
-                          ${noteCount > 0 ? `📝${noteCount}` : "+"}
-                        </button>
-                      </div>
-                      <div class="checks" style="gap:4px;">
-                        <button class="chk-btn ${isDone ? "on " + c.lang : ""}" style="padding:4px 8px;" onclick="toggleCheck('${k}','audio')" title="완료">✓</button>
-                        <button class="chk-btn ${item.missed ? "on missed" : ""}" style="padding:4px 7px;" onclick="toggleCheck('${k}','missed')" title="못함(회색)">⏸</button>
-                      </div>
+                    <div class="lesson-pill ${statusCls}">
+                      <button class="lesson-pill-main" onclick="cycleLesson('${k}')" title="클릭: 미완료 → ✓완료 → ⏸못함">${icon}${dayNum}</button>
+                      ${noteCount > 0 ? `<button class="lesson-pill-note" onclick="jumpToLessonNotes('${escapeHtml(noteLessonName)}', true)" title="학습 노트(${noteCount}개) 보기">📝</button>` : ""}
                     </div>
                   `;
                 }).join("")}
@@ -1054,6 +1090,20 @@
     }
 
     window.toggleCourse = id => { openCourses.has(id) ? openCourses.delete(id) : openCourses.add(id); renderCourses(); };
+    window.cycleLesson = (k) => {
+      const cur = getItemState(k);
+      const wasDone = (cur.audio || cur.pdf) && !cur.missed;
+      if (!wasDone && !cur.missed) {
+        state[k] = { ...cur, audio: true, pdf: false, missed: false };
+      } else if (wasDone) {
+        state[k] = { ...cur, audio: false, pdf: false, missed: true };
+      } else {
+        state[k] = { ...cur, audio: false, pdf: false, missed: false };
+      }
+      saveState();
+      renderSummary();
+      renderCourses();
+    };
     window.toggleCheck = (k, field) => {
       const cur = getItemState(k);
       const next = { ...cur };
