@@ -347,6 +347,155 @@
       font-size: 0.86rem;
       box-shadow: var(--shadow);
     }
+
+    /* Study Notes & Review Tab */
+    .note-form-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-left: 6px solid var(--zh);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .note-form-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .field-label {
+      display: block;
+      font-size: 0.77rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      color: var(--text);
+      background: var(--surface-2);
+      font-family: inherit;
+    }
+    .form-textarea { min-height: 58px; resize: vertical; }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+    .translate-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .btn-primary {
+      border: none;
+      background: var(--zh);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-secondary {
+      border: 1.5px solid var(--en);
+      background: var(--en-bg);
+      color: var(--en-text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .note-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 12px;
+    }
+    .note-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .note-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .note-zh {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--zh-text);
+      background: var(--zh-bg);
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--zh-border);
+      cursor: pointer;
+    }
+    .note-ko {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .note-extra {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 6px 9px;
+      border-radius: 7px;
+      white-space: pre-wrap;
+    }
+    .blur-hide {
+      filter: blur(6px);
+      user-select: none;
+    }
+    .blur-hide.revealed {
+      filter: none;
+    }
+    .note-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .link-btn {
+      text-decoration: none;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .link-btn.yg { border-color: var(--zh-border); color: var(--zh-text); background: var(--zh-bg); }
+    .link-btn.nv { border-color: var(--jp-border); color: var(--jp-text); background: var(--jp-bg); }
   </style>
 </head>
 <body>
@@ -359,6 +508,7 @@
       <div class="header-right">
         <div class="tabs">
           <button class="tab-btn active" data-tab="progress">진도 체크</button>
+          <button class="tab-btn" data-tab="notes">📝 학습 노트</button>
           <button class="tab-btn" data-tab="schedule">주간 루틴</button>
           <button class="tab-btn" data-tab="guide">공부 가이드</button>
         </div>
@@ -391,6 +541,77 @@
       </div>
 
       <div id="course-list"></div>
+    </section>
+
+    <section id="tab-notes" class="panel">
+      <div class="note-form-card">
+        <div class="note-form-title">
+          <span>📝 중국어 학습 데이터 입력 (한글/영어 입력 → 중국어 자동 변환 &amp; 저장)</span>
+          <span class="course-meta" id="translate-status"></span>
+        </div>
+        <div class="form-row">
+          <div>
+            <label class="field-label">과목 / 회차</label>
+            <input class="form-input" id="note-lesson" type="text" placeholder="예: 초급 중국어 12월 03강" value="초급 중국어 12월 03강" />
+          </div>
+          <div>
+            <label class="field-label">교재 섹션</label>
+            <select class="form-select" id="note-section">
+              <option value="못 외운 단어">못 외운/처음 보는 단어</option>
+              <option value="오늘의 대화">오늘의 대화</option>
+              <option value="어법 포인트">어법 포인트</option>
+              <option value="고수가 되는 지름길">고수가 되는 지름길</option>
+              <option value="표현 한 걸음 더">표현 한 걸음 더</option>
+              <option value="실력 다지기">실력 다지기</option>
+              <option value="재미있는 중국어">재미있는 중국어</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="field-label">한글 또는 영어 뜻/문장</label>
+          <div class="translate-row">
+            <input class="form-input" id="note-source" type="text" placeholder="예: 피곤해 죽겠어 / 지금 몇 시야? / I'm exhausted" />
+            <button class="btn-secondary" id="btn-translate" type="button">🔄 중국어 자동 변환</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label class="field-label">중국어 (자동 변환 또는 직접 수정)</label>
+            <input class="form-input" id="note-zh" type="text" placeholder="예: 累死了！" />
+          </div>
+          <div>
+            <label class="field-label">병음 / 발음 메모 (선택)</label>
+            <input class="form-input" id="note-pinyin" type="text" placeholder="예: lèi sǐ le" />
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="field-label">응용 예문 / 실사용 메모 (선택)</label>
+          <textarea class="form-textarea" id="note-example" placeholder="예: 饿死了(배고파 죽겠어), 忙死了(바빠 죽겠어) 등 응용 표현 기록"></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button class="btn-primary" id="btn-add-note" type="button">+ 노트에 저장</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-group" id="note-section-filters">
+          <button class="pill active" data-sec="all">전체</button>
+          <button class="pill" data-sec="못 외운 단어">단어</button>
+          <button class="pill" data-sec="오늘의 대화">대화</button>
+          <button class="pill" data-sec="어법 포인트">어법</button>
+          <button class="pill" data-sec="고수가 되는 지름길">지름길</button>
+          <button class="pill" data-sec="표현 한 걸음 더">한걸음더</button>
+          <button class="pill" data-sec="실력 다지기">실력다지기</button>
+          <button class="pill" data-sec="재미있는 중국어">재미있는중국어</button>
+        </div>
+        <div class="filter-group">
+          <input class="form-input" id="note-search" type="text" placeholder="검색 (단어/뜻/회차)..." style="width:170px; padding:5px 9px; font-size:0.8rem;" />
+          <button class="btn-ghost" id="btn-hide-zh">🙈 중국어 가리기</button>
+          <button class="btn-ghost" id="btn-hide-ko">🙈 뜻 가리기</button>
+        </div>
+      </div>
+
+      <div class="note-list" id="note-list"></div>
     </section>
 
     <section id="tab-schedule" class="panel">
@@ -668,7 +889,8 @@
       renderCourses();
     }));
     document.getElementById("btn-export").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const payload = { progress: state, notes: studyNotes };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `ebs-study-backup-${new Date().toISOString().slice(0,10)}.json`;
@@ -678,13 +900,163 @@
     document.getElementById("file-import").addEventListener("change", e => {
       const file = e.target.files[0]; if (!file) return;
       const r = new FileReader();
-      r.onload = () => { try { state = JSON.parse(r.result); saveState(); renderSummary(); renderCourses(); alert("백업을 불러왔습니다!"); } catch { alert("올바른 JSON 파일이 아닙니다."); } };
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (parsed.progress) {
+            state = parsed.progress;
+            studyNotes = parsed.notes || [];
+          } else {
+            state = parsed;
+          }
+          saveState();
+          saveNotes();
+          renderSummary();
+          renderCourses();
+          renderNotes();
+          alert("진도와 학습 노트를 모두 불러왔습니다!");
+        } catch {
+          alert("올바른 JSON 파일이 아닙니다.");
+        }
+      };
       r.readAsText(file);
+    });
+
+    // --- Study Notes & Auto-Translate ---
+    const NOTES_KEY = "ebs_study_notes_v1";
+    let studyNotes = (() => { try { return JSON.parse(localStorage.getItem(NOTES_KEY)) || []; } catch { return []; } })();
+    let activeNoteSec = "all";
+    let noteSearchQuery = "";
+    let hideZh = false;
+    let hideKo = false;
+    const saveNotes = () => localStorage.setItem(NOTES_KEY, JSON.stringify(studyNotes));
+
+    async function translateToChinese() {
+      const src = document.getElementById("note-source").value.trim();
+      const statusEl = document.getElementById("translate-status");
+      if (!src) { statusEl.textContent = "먼저 한글 또는 영어를 입력해 주세요."; return; }
+      const isKorean = /[가-힣]/.test(src);
+      const langpair = isKorean ? "ko|zh-CN" : "en|zh-CN";
+      statusEl.textContent = "중국어로 변환 중...";
+      try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(src)}&langpair=${langpair}`);
+        const data = await res.json();
+        const translated = data?.responseData?.translatedText;
+        if (translated) {
+          document.getElementById("note-zh").value = translated;
+          statusEl.textContent = "✅ 변환 완료! (필요하면 수정 후 저장하세요)";
+        } else {
+          statusEl.textContent = "변환 결과가 비어 있습니다. 직접 입력해 주세요.";
+        }
+      } catch {
+        statusEl.textContent = "네트워크 오류: 중국어를 직접 입력해 주세요.";
+      }
+    }
+
+    document.getElementById("btn-translate").addEventListener("click", translateToChinese);
+
+    document.getElementById("btn-add-note").addEventListener("click", () => {
+      const lesson = document.getElementById("note-lesson").value.trim() || "기타";
+      const section = document.getElementById("note-section").value;
+      const source = document.getElementById("note-source").value.trim();
+      const zh = document.getElementById("note-zh").value.trim();
+      const pinyin = document.getElementById("note-pinyin").value.trim();
+      const example = document.getElementById("note-example").value.trim();
+      if (!source && !zh) { alert("뜻(한글/영어) 또는 중국어를 입력해 주세요!"); return; }
+      studyNotes.unshift({
+        id: Date.now(),
+        lesson, section, source, zh, pinyin, example,
+        createdAt: new Date().toISOString().slice(0, 10)
+      });
+      saveNotes();
+      document.getElementById("note-source").value = "";
+      document.getElementById("note-zh").value = "";
+      document.getElementById("note-pinyin").value = "";
+      document.getElementById("note-example").value = "";
+      document.getElementById("translate-status").textContent = "✅ 저장되었습니다!";
+      renderNotes();
+    });
+
+    window.speakZh = (text) => {
+      if (!text || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-CN";
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    };
+
+    window.deleteNote = (id) => {
+      if (!confirm("이 학습 노트를 삭제할까요?")) return;
+      studyNotes = studyNotes.filter(n => n.id !== id);
+      saveNotes();
+      renderNotes();
+    };
+
+    function renderNotes() {
+      const list = document.getElementById("note-list");
+      const filtered = studyNotes.filter(n => {
+        const matchSec = activeNoteSec === "all" || n.section === activeNoteSec;
+        const q = noteSearchQuery.toLowerCase();
+        const matchQ = !q || [n.lesson, n.section, n.source, n.zh, n.pinyin, n.example].some(v => (v || "").toLowerCase().includes(q));
+        return matchSec && matchQ;
+      });
+      if (!filtered.length) {
+        list.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted); padding:28px;">아직 저장된 학습 노트가 없습니다. 위에서 한글/영어를 입력하고 <strong>🔄 중국어 자동 변환 → + 노트에 저장</strong>을 눌러보세요!</div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(n => {
+        const qZh = encodeURIComponent(n.zh || n.source);
+        const ygUrl = `https://youglish.com/pronounce/${qZh}/chinese`;
+        const naverUrl = `https://zh.dict.naver.com/#/search?query=${qZh}`;
+        return `
+          <div class="note-card">
+            <div class="note-card-head">
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <span class="badge zh">${escapeHtml(n.section)}</span>
+                <span class="badge pdf">${escapeHtml(n.lesson)}</span>
+              </div>
+              <span class="course-meta">${n.createdAt || ""}</span>
+            </div>
+            ${n.zh ? `<div class="note-zh ${hideZh ? "blur-hide" : ""}" onclick="this.classList.toggle('revealed')">${escapeHtml(n.zh)} ${n.pinyin ? `<span style="font-size:0.78rem; font-weight:600; opacity:0.85;">[${escapeHtml(n.pinyin)}]</span>` : ""}</div>` : ""}
+            ${n.source ? `<div class="note-ko ${hideKo ? "blur-hide" : ""}" onclick="this.classList.toggle('revealed')">${escapeHtml(n.source)}</div>` : ""}
+            ${n.example ? `<div class="note-extra">${escapeHtml(n.example)}</div>` : ""}
+            <div class="note-actions">
+              ${n.zh ? `<button class="link-btn" onclick="speakZh('${escapeHtml(n.zh).replace(/'/g, "\\'")}')">🔊 발음 듣기</button>` : ""}
+              <a class="link-btn yg" href="${ygUrl}" target="_blank" rel="noopener">▶ YouGlish 실사용</a>
+              <a class="link-btn nv" href="${naverUrl}" target="_blank" rel="noopener">📖 네이버 예문</a>
+              <button class="link-btn" style="margin-left:auto;" onclick="deleteNote(${n.id})">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll("#note-section-filters .pill").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll("#note-section-filters .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeNoteSec = btn.dataset.sec;
+      renderNotes();
+    }));
+    document.getElementById("note-search").addEventListener("input", e => {
+      noteSearchQuery = e.target.value.trim();
+      renderNotes();
+    });
+    document.getElementById("btn-hide-zh").addEventListener("click", (e) => {
+      hideZh = !hideZh;
+      e.target.textContent = hideZh ? "👀 중국어 보이기" : "🙈 중국어 가리기";
+      renderNotes();
+    });
+    document.getElementById("btn-hide-ko").addEventListener("click", (e) => {
+      hideKo = !hideKo;
+      e.target.textContent = hideKo ? "👀 뜻 보이기" : "🙈 뜻 가리기";
+      renderNotes();
     });
 
     renderSummary();
     renderCourses();
     renderSchedule();
+    renderNotes();
   </script>
 </body>
 </html>
