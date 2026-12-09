@@ -733,9 +733,15 @@
             <input class="form-input" id="note-pinyin" type="text" placeholder="예: lèi sǐ le" />
           </div>
         </div>
-        <div style="margin-bottom:12px;">
-          <label class="field-label">응용 예문 / 실사용 메모 (선택)</label>
-          <textarea class="form-textarea" id="note-example" placeholder="예: 饿死了(배고파 죽겠어), 忙死了(바빠 죽겠어) 등 응용 표현 기록"></textarea>
+        <div class="form-row" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label">응용 예문 — 중문 (선택)</label>
+            <input class="form-input" id="note-example-zh" type="text" placeholder="예: 太阳快落山了。" />
+          </div>
+          <div>
+            <label class="field-label">응용 예문 — 병음 / 뜻 (선택)</label>
+            <input class="form-input" id="note-example" type="text" placeholder="예: Tàiyáng kuài luòshān le. (해가 곧 지려고 해)" />
+          </div>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
           <button class="btn-ghost" id="btn-cancel-edit" type="button" style="display:none;">수정 취소</button>
@@ -913,7 +919,7 @@
     });
 
     const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    const getItemState = k => state[k] || { audio: false, pdf: false, missed: false, memo: "" };
+    const getItemState = k => state[k] || { audio: false, pdf: false, missed: false, memo: "", memoZh: "" };
     const isComplete = k => { const s = getItemState(k); return (s.audio || s.pdf) && !s.missed; };
 
     function renderSummary() {
@@ -997,10 +1003,21 @@
                           <button class="chk-btn ${item.missed ? "on missed" : ""}" onclick="toggleCheck('${k}','missed')" title="못한 회차 회색 처리">⏸ 못함</button>
                         </div>
                       </div>
-                      <div class="memo-row">
-                        <input class="memo-input" id="memo-${escapeHtml(k)}" type="text" placeholder="핵심 표현 / 못한 이유 메모..." value="${escapeHtml(item.memo || "")}" onchange="updateMemo('${k}', this.value)" />
-                        <button class="memo-save-btn" onclick="saveMemoBtn('${k}', this)">저장</button>
-                      </div>
+                      ${c.lang === "zh" ? `
+                        <div class="memo-row">
+                          <input class="memo-input" id="memozh-${escapeHtml(k)}" type="text" placeholder="중문 (예: 快到年底了)" value="${escapeHtml(item.memoZh || "")}" onchange="updateMemoZh('${k}', this.value)" />
+                          ${item.memoZh ? `<button class="memo-save-btn" onclick="speakZh('${escapeHtml(item.memoZh).replace(/'/g, "\\'")}')" title="발음 듣기">🔊</button>` : ""}
+                        </div>
+                        <div class="memo-row">
+                          <input class="memo-input" id="memo-${escapeHtml(k)}" type="text" placeholder="병음 / 뜻 (예: kuài dào niándǐ le)" value="${escapeHtml(item.memo || "")}" onchange="updateMemo('${k}', this.value)" />
+                          <button class="memo-save-btn" onclick="saveMemoBtn('${k}', this)">저장</button>
+                        </div>
+                      ` : `
+                        <div class="memo-row">
+                          <input class="memo-input" id="memo-${escapeHtml(k)}" type="text" placeholder="핵심 표현 / 못한 이유 메모..." value="${escapeHtml(item.memo || "")}" onchange="updateMemo('${k}', this.value)" />
+                          <button class="memo-save-btn" onclick="saveMemoBtn('${k}', this)">저장</button>
+                        </div>
+                      `}
                     </div>
                   `;
                 }).join("")}
@@ -1030,12 +1047,20 @@
       renderCourses();
     };
     window.updateMemo = (k, val) => { const cur = getItemState(k); state[k] = { ...cur, memo: val }; saveState(); };
+    window.updateMemoZh = (k, val) => { const cur = getItemState(k); state[k] = { ...cur, memoZh: val }; saveState(); };
     window.saveMemoBtn = (k, btn) => {
       const input = document.getElementById("memo-" + k);
-      if (input) updateMemo(k, input.value);
+      const inputZh = document.getElementById("memozh-" + k);
+      const cur = getItemState(k);
+      state[k] = {
+        ...cur,
+        memo: input ? input.value : cur.memo,
+        memoZh: inputZh ? inputZh.value : (cur.memoZh || "")
+      };
+      saveState();
       btn.textContent = "✓ 저장됨";
       btn.classList.add("saved");
-      setTimeout(() => { btn.textContent = "저장"; btn.classList.remove("saved"); }, 1200);
+      setTimeout(() => { btn.textContent = "저장"; btn.classList.remove("saved"); renderCourses(); }, 900);
     };
 
     const SLOT_STATUS_KEY = "ebs_slot_status_v2";
@@ -1397,6 +1422,7 @@
       document.getElementById("note-source").value = n.source || "";
       document.getElementById("note-zh").value = n.zh || "";
       document.getElementById("note-pinyin").value = n.pinyin || "";
+      document.getElementById("note-example-zh").value = n.exampleZh || "";
       document.getElementById("note-example").value = n.example || "";
       document.getElementById("btn-add-note").textContent = "✓ 수정 저장";
       document.getElementById("btn-cancel-edit").style.display = "inline-block";
@@ -1409,6 +1435,7 @@
       document.getElementById("note-source").value = "";
       document.getElementById("note-zh").value = "";
       document.getElementById("note-pinyin").value = "";
+      document.getElementById("note-example-zh").value = "";
       document.getElementById("note-example").value = "";
       document.getElementById("btn-add-note").textContent = "+ 노트에 저장";
       document.getElementById("btn-cancel-edit").style.display = "none";
@@ -1424,15 +1451,16 @@
       const source = document.getElementById("note-source").value.trim();
       const zh = document.getElementById("note-zh").value.trim();
       const pinyin = document.getElementById("note-pinyin").value.trim();
+      const exampleZh = document.getElementById("note-example-zh").value.trim();
       const example = document.getElementById("note-example").value.trim();
       if (!source && !zh) { alert("뜻(한글/영어) 또는 중국어를 입력해 주세요!"); return; }
       if (editingNoteId !== null) {
-        studyNotes = studyNotes.map(n => n.id === editingNoteId ? { ...n, lesson, section, source, zh, pinyin, example } : n);
+        studyNotes = studyNotes.map(n => n.id === editingNoteId ? { ...n, lesson, section, source, zh, pinyin, exampleZh, example } : n);
         document.getElementById("translate-status").textContent = "✅ 수정 완료!";
       } else {
         studyNotes.unshift({
           id: Date.now(),
-          lesson, section, source, zh, pinyin, example,
+          lesson, section, source, zh, pinyin, exampleZh, example,
           createdAt: new Date().toISOString().slice(0, 10)
         });
         document.getElementById("translate-status").textContent = "✅ 저장되었습니다!";
@@ -1483,6 +1511,8 @@
         const qKw = encodeURIComponent(kw);
         const ygUrl = `https://youglish.com/pronounce/${qKw}/chinese/cn`;
         const naverUrl = `https://zh.dict.naver.com/#/search?range=example&query=${qKw}`;
+        const etyUrl = `https://hanja.dict.naver.com/#/search?query=${qKw}`;
+        const exText = [n.exampleZh, n.example].filter(Boolean).join("\n");
         return `
           <div class="note-card">
             <div class="note-card-head">
@@ -1494,11 +1524,12 @@
             </div>
             ${n.zh ? `<div class="note-zh ${hideZh ? "blur-hide" : ""}" onclick="this.classList.toggle('revealed')">${escapeHtml(n.zh)} ${n.pinyin ? `<span style="font-size:0.78rem; font-weight:600; opacity:0.85;">[${escapeHtml(n.pinyin)}]</span>` : ""}</div>` : ""}
             ${n.source ? `<div class="note-ko ${hideKo ? "blur-hide" : ""}" onclick="this.classList.toggle('revealed')">${escapeHtml(n.source)}</div>` : ""}
-            ${n.example ? `<div class="note-extra">${escapeHtml(n.example)}</div>` : ""}
+            ${exText ? `<div class="note-extra">${escapeHtml(exText)}</div>` : ""}
             <div class="note-actions">
               ${n.zh ? `<button class="link-btn" onclick="speakZh('${escapeHtml(n.zh).replace(/'/g, "\\'")}')">🔊 발음</button>` : ""}
               <a class="link-btn yg" href="${ygUrl}" target="_blank" rel="noopener">▶ YouGlish(${escapeHtml(kw)})</a>
               <a class="link-btn nv" href="${naverUrl}" target="_blank" rel="noopener">📖 네이버 예문(${escapeHtml(kw)})</a>
+              ${n.section === "못 외운 단어" ? `<a class="link-btn" href="${etyUrl}" target="_blank" rel="noopener">🔎 한자 어원(${escapeHtml(kw)})</a>` : ""}
               <button class="link-btn" style="margin-left:auto;" onclick="editNote(${n.id})">✏️ 수정</button>
               <button class="link-btn" onclick="deleteNote(${n.id})">삭제</button>
             </div>
