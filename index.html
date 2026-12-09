@@ -379,7 +379,28 @@
       background: var(--surface-2);
     }
     .memo-input::placeholder { color: var(--muted); }
-    .memo-input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+    .memo-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .memo-save-btn {
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .memo-save-btn.saved {
+      background: var(--jp);
+      border-color: var(--jp);
+      color: #fff;
+    }
 
     /* Schedule */
     .schedule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
@@ -630,8 +651,55 @@
         </div>
         <div class="form-row">
           <div>
-            <label class="field-label">과목 / 회차</label>
-            <input class="form-input" id="note-lesson" type="text" placeholder="예: 초급 중국어 12월 03강" value="초급 중국어 12월 03강" />
+            <label class="field-label">과목 / 회차 선택</label>
+            <select class="form-select" id="note-lesson">
+              <optgroup label="📖 초급 중국어 12월호 (당월 · 교재)">
+                <option value="초급 중국어 12월 01강">초급 중국어 12월 01강</option>
+                <option value="초급 중국어 12월 02강">초급 중국어 12월 02강</option>
+                <option value="초급 중국어 12월 03강">초급 중국어 12월 03강</option>
+                <option value="초급 중국어 12월 04강">초급 중국어 12월 04강</option>
+                <option value="초급 중국어 12월 05강">초급 중국어 12월 05강</option>
+                <option value="초급 중국어 12월 06강">초급 중국어 12월 06강</option>
+                <option value="초급 중국어 12월 07강">초급 중국어 12월 07강</option>
+                <option value="초급 중국어 12월 08강">초급 중국어 12월 08강</option>
+                <option value="초급 중국어 12월 09강">초급 중국어 12월 09강</option>
+                <option value="초급 중국어 12월 10강">초급 중국어 12월 10강</option>
+                <option value="초급 중국어 12월 11강">초급 중국어 12월 11강</option>
+                <option value="초급 중국어 12월 12강">초급 중국어 12월 12강</option>
+                <option value="초급 중국어 12월 13강">초급 중국어 12월 13강</option>
+                <option value="초급 중국어 12월 14강">초급 중국어 12월 14강</option>
+              </optgroup>
+              <optgroup label="📄 초급 중국어 6월호 (과월 · PDF)">
+                <option value="초급 중국어 6월 01강">초급 중국어 6월 01강</option>
+                <option value="초급 중국어 6월 02강">초급 중국어 6월 02강</option>
+                <option value="초급 중국어 6월 03강">초급 중국어 6월 03강</option>
+                <option value="초급 중국어 6월 04강">초급 중국어 6월 04강</option>
+                <option value="초급 중국어 6월 05강">초급 중국어 6월 05강</option>
+                <option value="초급 중국어 6월 06강">초급 중국어 6월 06강</option>
+                <option value="초급 중국어 6월 07강">초급 중국어 6월 07강</option>
+                <option value="초급 중국어 6월 08강">초급 중국어 6월 08강</option>
+                <option value="초급 중국어 6월 09강">초급 중국어 6월 09강</option>
+                <option value="초급 중국어 6월 10강">초급 중국어 6월 10강</option>
+                <option value="초급 중국어 6월 11강">초급 중국어 6월 11강</option>
+                <option value="초급 중국어 6월 12강">초급 중국어 6월 12강</option>
+                <option value="초급 중국어 6월 13강">초급 중국어 6월 13강</option>
+                <option value="초급 중국어 6월 14강">초급 중국어 6월 14강</option>
+              </optgroup>
+              <optgroup label="📄 중급 중국어 6월호 (과월 · PDF)">
+                <option value="중급 중국어 6월 01강">중급 중국어 6월 01강</option>
+                <option value="중급 중국어 6월 02강">중급 중국어 6월 02강</option>
+                <option value="중급 중국어 6월 03강">중급 중국어 6월 03강</option>
+                <option value="중급 중국어 6월 04강">중급 중국어 6월 04강</option>
+                <option value="중급 중국어 6월 05강">중급 중국어 6월 05강</option>
+                <option value="중급 중국어 6월 06강">중급 중국어 6월 06강</option>
+                <option value="중급 중국어 6월 07강">중급 중국어 6월 07강</option>
+                <option value="중급 중국어 6월 08강">중급 중국어 6월 08강</option>
+                <option value="중급 중국어 6월 09강">중급 중국어 6월 09강</option>
+                <option value="중급 중국어 6월 10강">중급 중국어 6월 10강</option>
+                <option value="중급 중국어 6월 11강">중급 중국어 6월 11강</option>
+                <option value="중급 중국어 6월 12강">중급 중국어 6월 12강</option>
+              </optgroup>
+            </select>
           </div>
           <div>
             <label class="field-label">교재 섹션</label>
@@ -927,7 +995,10 @@
                           <button class="chk-btn ${item.missed ? "on missed" : ""}" onclick="toggleCheck('${k}','missed')" title="못한 회차 회색 처리">⏸ 못함</button>
                         </div>
                       </div>
-                      <input class="memo-input" type="text" placeholder="핵심 표현 / 못한 이유 메모..." value="${escapeHtml(item.memo || "")}" onchange="updateMemo('${k}', this.value)" />
+                      <div class="memo-row">
+                        <input class="memo-input" id="memo-${escapeHtml(k)}" type="text" placeholder="핵심 표현 / 못한 이유 메모..." value="${escapeHtml(item.memo || "")}" onchange="updateMemo('${k}', this.value)" />
+                        <button class="memo-save-btn" onclick="saveMemoBtn('${k}', this)">저장</button>
+                      </div>
                     </div>
                   `;
                 }).join("")}
@@ -957,6 +1028,13 @@
       renderCourses();
     };
     window.updateMemo = (k, val) => { const cur = getItemState(k); state[k] = { ...cur, memo: val }; saveState(); };
+    window.saveMemoBtn = (k, btn) => {
+      const input = document.getElementById("memo-" + k);
+      if (input) updateMemo(k, input.value);
+      btn.textContent = "✓ 저장됨";
+      btn.classList.add("saved");
+      setTimeout(() => { btn.textContent = "저장"; btn.classList.remove("saved"); }, 1200);
+    };
 
     const SLOT_STATUS_KEY = "ebs_slot_status_v2";
     let slotStatus = (() => { try { return JSON.parse(localStorage.getItem(SLOT_STATUS_KEY)) || {}; } catch { return {}; } })();
