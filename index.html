@@ -307,19 +307,20 @@
       color: #8b949e !important;
     }
     .slot { cursor: pointer; }
-    .lesson-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .lesson-name { font-size: 0.85rem; font-weight: 800; }
+    .lesson-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
+    .lesson-name { font-size: 0.9rem; font-weight: 800; white-space: nowrap; }
     .lesson-item.done .lesson-name { text-decoration: line-through; color: var(--muted); }
-    .checks { display: flex; gap: 5px; }
+    .checks { display: flex; gap: 6px; flex-shrink: 0; }
     .chk-btn {
       border: 1.5px solid var(--border-strong);
       background: var(--surface-2);
-      border-radius: 6px;
-      padding: 4px 9px;
-      font-size: 0.74rem;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
       font-weight: 800;
       color: var(--text);
       cursor: pointer;
+      white-space: nowrap;
     }
     .chk-btn.on.zh { background: var(--zh); border-color: var(--zh); color: #fff; }
     .chk-btn.on.en { background: var(--en); border-color: var(--en); color: #fff; }
@@ -866,20 +867,19 @@
                 ${filesToShow.map((f, idx) => {
                   const k = `${c.id}:${f}`;
                   const item = getItemState(k);
-                  const dayNum = f.match(/_(\d+)/)?.[1] || (idx + 1);
-                  const subLabel = c.format === "pdf" ? `(${f})` : "(교재)";
-                  const statusCls = item.missed ? "missed" : ((item.audio || item.pdf) ? "done" : "");
+                  const dayNum = f.match(/_(\d+)/)?.[1] || String(idx + 1).padStart(2, "0");
+                  const isDone = (item.audio || item.pdf) && !item.missed;
+                  const statusCls = item.missed ? "missed" : (isDone ? "done" : "");
                   return `
                     <div class="lesson-item ${statusCls}">
                       <div class="lesson-top">
-                        <span class="lesson-name">${dayNum}일차 <span style="font-weight:500;color:var(--muted);font-size:0.73rem;">${subLabel}</span></span>
+                        <span class="lesson-name">${dayNum}일차</span>
                         <div class="checks">
-                          <button class="chk-btn ${item.audio ? "on " + c.lang : ""}" onclick="toggleCheck('${k}','audio')">방송</button>
-                          <button class="chk-btn ${item.pdf ? "on " + c.lang : ""}" onclick="toggleCheck('${k}','pdf')">${c.secondBtn}</button>
-                          <button class="chk-btn ${item.missed ? "on missed" : ""}" onclick="toggleCheck('${k}','missed')" title="못한 회차 회색 처리">못함</button>
+                          <button class="chk-btn ${isDone ? "on " + c.lang : ""}" onclick="toggleCheck('${k}','audio')">✓ 완료</button>
+                          <button class="chk-btn ${item.missed ? "on missed" : ""}" onclick="toggleCheck('${k}','missed')" title="못한 회차 회색 처리">⏸ 못함</button>
                         </div>
                       </div>
-                      <input class="memo-input" type="text" placeholder="오늘의 핵심 표현 / 못한 이유 메모..." value="${escapeHtml(item.memo || "")}" onchange="updateMemo('${k}', this.value)" />
+                      <input class="memo-input" type="text" placeholder="핵심 표현 / 못한 이유 메모..." value="${escapeHtml(item.memo || "")}" onchange="updateMemo('${k}', this.value)" />
                     </div>
                   `;
                 }).join("")}
@@ -893,9 +893,16 @@
     window.toggleCourse = id => { openCourses.has(id) ? openCourses.delete(id) : openCourses.add(id); renderCourses(); };
     window.toggleCheck = (k, field) => {
       const cur = getItemState(k);
-      const next = { ...cur, [field]: !cur[field] };
-      if (field === "missed" && next.missed) { next.audio = false; next.pdf = false; }
-      if ((field === "audio" || field === "pdf") && next[field]) { next.missed = false; }
+      const next = { ...cur };
+      if (field === "missed") {
+        next.missed = !cur.missed;
+        if (next.missed) { next.audio = false; next.pdf = false; }
+      } else {
+        const wasDone = (cur.audio || cur.pdf) && !cur.missed;
+        next.audio = !wasDone;
+        next.pdf = false;
+        next.missed = false;
+      }
       state[k] = next;
       saveState();
       renderSummary();
