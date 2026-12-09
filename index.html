@@ -704,6 +704,7 @@
           <div>
             <label class="field-label">교재 섹션</label>
             <select class="form-select" id="note-section">
+              <option value="오늘의 주제">⭐ 오늘의 주제 (메인 문장)</option>
               <option value="못 외운 단어">못 외운/처음 보는 단어</option>
               <option value="오늘의 대화">오늘의 대화</option>
               <option value="어법 포인트">어법 포인트</option>
@@ -723,8 +724,11 @@
         </div>
         <div class="form-row">
           <div>
-            <label class="field-label">중국어 (자동 변환 또는 직접 수정)</label>
-            <input class="form-input" id="note-zh" type="text" placeholder="예: 累死了！" />
+            <label class="field-label">중국어 (자동 변환 또는 직접 입력)</label>
+            <div class="translate-row">
+              <input class="form-input" id="note-zh" type="text" placeholder="예: 累死了！" />
+              <button class="btn-secondary" id="btn-translate-ko" type="button">🔄 한글 뜻 채우기</button>
+            </div>
           </div>
           <div>
             <label class="field-label">병음 / 발음 메모 (선택)</label>
@@ -736,6 +740,7 @@
           <textarea class="form-textarea" id="note-example" placeholder="예: 饿死了(배고파 죽겠어), 忙死了(바빠 죽겠어) 등 응용 표현 기록"></textarea>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button class="btn-ghost" id="btn-cancel-edit" type="button" style="display:none;">수정 취소</button>
           <button class="btn-primary" id="btn-add-note" type="button">+ 노트에 저장</button>
         </div>
       </div>
@@ -743,6 +748,7 @@
       <div class="toolbar">
         <div class="filter-group" id="note-section-filters">
           <button class="pill active" data-sec="all">전체</button>
+          <button class="pill" data-sec="오늘의 주제">⭐ 메인주제</button>
           <button class="pill" data-sec="못 외운 단어">어휘/단어</button>
           <button class="pill" data-sec="오늘의 대화">대화</button>
           <button class="pill" data-sec="어법 포인트">어법</button>
@@ -1192,7 +1198,24 @@
       r.readAsText(file);
     });
 
-    // --- Study Notes & Auto-Translate (Full 01~14강 PDF Data) ---
+    // --- Study Notes & Auto-Translate (Full 01~14강 PDF Data + Main Topics) ---
+    const DEFAULT_TOPIC_NOTES = [
+      { id: 10, lesson: "초급 중국어 6월 01강", section: "오늘의 주제", keyword: "现在几点", zh: "现在几点?", pinyin: "Xiànzài jǐ diǎn?", source: "지금 몇 시야?", example: "학습 목표: …死了(~해 죽겠다) · …以后(~후에) · 시간(点/分/刻/半)", createdAt: "2026-06-01" },
+      { id: 20, lesson: "초급 중국어 6월 02강", section: "오늘의 주제", keyword: "有空", zh: "明天你有空吗?", pinyin: "Míngtiān nǐ yǒu kòng ma?", source: "내일 시간 있니?", example: "학습 목표: 要(~하려고 하다) · 好像(~인 것 같다) · 시간명사의 위치", createdAt: "2026-06-02" },
+      { id: 30, lesson: "초급 중국어 6월 03강", section: "오늘의 주제", keyword: "干嘛", zh: "你周末一般都干嘛?", pinyin: "Nǐ zhōumò yìbān dōu gànmá?", source: "너 주말에 보통 뭐 해?", example: "학습 목표: 干嘛?(뭐 해?) · 一般(보통) · 有时候(어떨 때는)", createdAt: "2026-06-03" },
+      { id: 40, lesson: "초급 중국어 6월 04강", section: "오늘의 주제", keyword: "属", zh: "你属什么?", pinyin: "Nǐ shǔ shénme?", source: "너 무슨 띠야?", example: "학습 목표: …吧?(추측 질문) · 厉害(대단하다) · 십이간지 띠 표현", createdAt: "2026-06-08" },
+      { id: 50, lesson: "초급 중국어 6월 05강", section: "오늘의 주제", keyword: "还没", zh: "我们的菜还没上", pinyin: "Wǒmen de cài hái méi shàng", source: "우리 요리가 아직 안 나왔어요", example: "학습 목표: 多+형용사(얼마나~) · 不好意思(미안합니다) · 帮(돕다/대신 해주다)", createdAt: "2026-06-09" },
+      { id: 60, lesson: "초급 중국어 6월 06강", section: "오늘의 주제", keyword: "一号", zh: "有没有大一号的?", pinyin: "Yǒu méiyǒu dà yí hào de?", source: "더 큰 사이즈 있나요?", example: "학습 목표: 一下(한번~) · 可以(~해도 된다) · 拿(들다/가져오다)", createdAt: "2026-06-10" },
+      { id: 70, lesson: "초급 중국어 6월 07강", section: "오늘의 주제", keyword: "不见了", zh: "我的钱包不见了", pinyin: "Wǒ de qiánbāo bú jiàn le", source: "내 지갑이 없어졌어", example: "학습 목표: 不见了(안 보여) · 别(~하지 마) · 결과보어 到(목적 달성)", createdAt: "2026-06-15" },
+      { id: 80, lesson: "초급 중국어 6월 08강", section: "오늘의 주제", keyword: "怎么了", zh: "你膝盖怎么了?", pinyin: "Nǐ xīgài zěnme le?", source: "너 무릎 왜 그래?", example: "학습 목표: 怎么了(왜 그래) · 要不要(할래 말래?) · 不怎么(별로)", createdAt: "2026-06-16" },
+      { id: 90, lesson: "초급 중국어 6월 09강", section: "오늘의 주제", keyword: "出什么事", zh: "出什么事了吗?", pinyin: "Chū shénme shì le ma?", source: "무슨 일 생겼어?", example: "학습 목표: 才(이제야) · 睡着 vs 睡觉 · 전치사 在(~에서)", createdAt: "2026-06-17" },
+      { id: 10001, lesson: "초급 중국어 6월 10강", section: "오늘의 주제", keyword: "运动", zh: "你平时喜欢运动吗?", pinyin: "Nǐ píngshí xǐhuan yùndòng ma?", source: "너 평소에 운동하는 거 좋아하니?", example: "학습 목표: 每…都(매번) · 难怪(어쩐지) · 特别(매우 vs 특별하다)", createdAt: "2026-06-22" },
+      { id: 11001, lesson: "초급 중국어 6월 11강", section: "오늘의 주제", keyword: "贵姓", zh: "请问，您贵姓?", pinyin: "Qǐngwèn, nín guìxìng?", source: "실례지만 성함이 어떻게 되시나요?", example: "학습 목표: 请问(예의 바른 질문) · 您贵姓?(성함 묻기) · 跟(따라가다)", createdAt: "2026-06-23" },
+      { id: 12001, lesson: "초급 중국어 6월 12강", section: "오늘의 주제", keyword: "减肥", zh: "你怎么减的?", pinyin: "Nǐ zěnme jiǎn de?", source: "어떻게 뺀 거야?", example: "학습 목표: 형용사+了(상태 변화) · 在(진행) · 快…了(곧 일어날 일)", createdAt: "2026-06-24" },
+      { id: 13001, lesson: "초급 중국어 6월 13강", section: "오늘의 주제", keyword: "机场", zh: "到机场要多久?", pinyin: "Dào jīchǎng yào duō jiǔ?", source: "공항까지 얼마나 걸리나요?", example: "학습 목표: 师傅(기사님) · …的话(만약~라면) · 麻烦您(번거로우시겠지만)", createdAt: "2026-06-29" },
+      { id: 14001, lesson: "초급 중국어 6월 14강", section: "오늘의 주제", keyword: "今晚", zh: "今晚有空吗?", pinyin: "Jīnwǎn yǒu kòng ma?", source: "오늘 밤에 시간 있니?", example: "학습 목표: 空(틈/시간) · 啊(부드러운 어감) · 正好(때마침/딱 좋다)", createdAt: "2026-06-30" }
+    ];
+
     const DEFAULT_STUDY_NOTES = [
       // 01강 (6/1)
       { id: 100, lesson: "초급 중국어 6월 01강", section: "못 외운 단어", keyword: "下班", zh: "累(lèi) · 下班(xiàbān) · 刻(kè) · 半(bàn) · 啤酒(píjiǔ)", pinyin: "핵심 어휘", source: "피곤하다 · 퇴근하다 · 15분 · 반 · 맥주", example: "现在(지금) · 几(몇) · 点(시) · 以后(~후에) · 一起(같이) · 喝(마시다) · 杯(잔)", createdAt: "2026-06-01" },
@@ -1293,17 +1316,20 @@
       { id: 1404, lesson: "초급 중국어 6월 14강", section: "표현 한 걸음 더", keyword: "正好", zh: "下个星期六你有空吗？ / 我正好也没带钱。 / 你来得正好。", pinyin: "Wǒ zhènghǎo yě méi dài qián. / Nǐ lái de zhènghǎo.", source: "다음 주 토요일 시간 있니? / 나도 마침 돈 안 가져왔어. / 마침 잘 왔다.", example: "你找我有什么事啊？(무슨 일로 찾니?) · 你要不要喝咖啡啊？(커피 마실래?)", createdAt: "2026-06-30" }
     ];
 
-    const NOTES_KEY = "ebs_study_notes_v2";
+    const NOTES_KEY = "ebs_study_notes_v3";
     let studyNotes = (() => {
       try {
         const saved = JSON.parse(localStorage.getItem(NOTES_KEY));
         if (Array.isArray(saved) && saved.length > 0) return saved;
-        const old = JSON.parse(localStorage.getItem("ebs_study_notes_v1"));
-        const customOld = Array.isArray(old) ? old.filter(n => n.id > 100000) : [];
-        return [...customOld, ...DEFAULT_STUDY_NOTES];
+        const oldV2 = JSON.parse(localStorage.getItem("ebs_study_notes_v2"));
+        const oldV1 = JSON.parse(localStorage.getItem("ebs_study_notes_v1"));
+        const old = Array.isArray(oldV2) ? oldV2 : (Array.isArray(oldV1) ? oldV1 : []);
+        const customOld = old.filter(n => n.id > 100000);
+        return [...customOld, ...DEFAULT_TOPIC_NOTES, ...DEFAULT_STUDY_NOTES];
       } catch {}
-      return DEFAULT_STUDY_NOTES;
+      return [...DEFAULT_TOPIC_NOTES, ...DEFAULT_STUDY_NOTES];
     })();
+    let editingNoteId = null;
     let activeNoteSec = "all";
     let activeNoteLesson = "all";
     let noteSearchQuery = "";
@@ -1342,7 +1368,59 @@
       }
     }
 
+    async function translateToKorean() {
+      const zh = document.getElementById("note-zh").value.trim();
+      const statusEl = document.getElementById("translate-status");
+      if (!zh) { statusEl.textContent = "먼저 중국어를 입력해 주세요."; return; }
+      statusEl.textContent = "한국어 뜻으로 변환 중...";
+      try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(zh)}&langpair=zh-CN|ko`);
+        const data = await res.json();
+        const translated = data?.responseData?.translatedText;
+        if (translated) {
+          document.getElementById("note-source").value = translated;
+          statusEl.textContent = "✅ 한국어 뜻 변환 완료!";
+        } else {
+          statusEl.textContent = "변환 결과가 비어 있습니다. 직접 입력해 주세요.";
+        }
+      } catch {
+        statusEl.textContent = "네트워크 오류: 뜻을 직접 입력해 주세요.";
+      }
+    }
+
     document.getElementById("btn-translate").addEventListener("click", translateToChinese);
+    document.getElementById("btn-translate-ko").addEventListener("click", translateToKorean);
+
+    window.editNote = (id) => {
+      const n = studyNotes.find(x => x.id === id);
+      if (!n) return;
+      editingNoteId = id;
+      const sel = document.getElementById("note-lesson");
+      if ([...sel.options].some(o => o.value === n.lesson)) sel.value = n.lesson;
+      document.getElementById("note-section").value = n.section || "오늘의 주제";
+      document.getElementById("note-source").value = n.source || "";
+      document.getElementById("note-zh").value = n.zh || "";
+      document.getElementById("note-pinyin").value = n.pinyin || "";
+      document.getElementById("note-example").value = n.example || "";
+      document.getElementById("btn-add-note").textContent = "✓ 수정 저장";
+      document.getElementById("btn-cancel-edit").style.display = "inline-block";
+      document.getElementById("translate-status").textContent = "✏️ 수정 모드입니다. 수정 후 '✓ 수정 저장'을 눌러주세요.";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    function resetNoteForm() {
+      editingNoteId = null;
+      document.getElementById("note-source").value = "";
+      document.getElementById("note-zh").value = "";
+      document.getElementById("note-pinyin").value = "";
+      document.getElementById("note-example").value = "";
+      document.getElementById("btn-add-note").textContent = "+ 노트에 저장";
+      document.getElementById("btn-cancel-edit").style.display = "none";
+    }
+    document.getElementById("btn-cancel-edit").addEventListener("click", () => {
+      resetNoteForm();
+      document.getElementById("translate-status").textContent = "";
+    });
 
     document.getElementById("btn-add-note").addEventListener("click", () => {
       const lesson = document.getElementById("note-lesson").value.trim() || "기타";
@@ -1352,17 +1430,19 @@
       const pinyin = document.getElementById("note-pinyin").value.trim();
       const example = document.getElementById("note-example").value.trim();
       if (!source && !zh) { alert("뜻(한글/영어) 또는 중국어를 입력해 주세요!"); return; }
-      studyNotes.unshift({
-        id: Date.now(),
-        lesson, section, source, zh, pinyin, example,
-        createdAt: new Date().toISOString().slice(0, 10)
-      });
+      if (editingNoteId !== null) {
+        studyNotes = studyNotes.map(n => n.id === editingNoteId ? { ...n, lesson, section, source, zh, pinyin, example } : n);
+        document.getElementById("translate-status").textContent = "✅ 수정 완료!";
+      } else {
+        studyNotes.unshift({
+          id: Date.now(),
+          lesson, section, source, zh, pinyin, example,
+          createdAt: new Date().toISOString().slice(0, 10)
+        });
+        document.getElementById("translate-status").textContent = "✅ 저장되었습니다!";
+      }
       saveNotes();
-      document.getElementById("note-source").value = "";
-      document.getElementById("note-zh").value = "";
-      document.getElementById("note-pinyin").value = "";
-      document.getElementById("note-example").value = "";
-      document.getElementById("translate-status").textContent = "✅ 저장되었습니다!";
+      resetNoteForm();
       renderNotes();
     });
 
@@ -1423,7 +1503,8 @@
               ${n.zh ? `<button class="link-btn" onclick="speakZh('${escapeHtml(n.zh).replace(/'/g, "\\'")}')">🔊 발음</button>` : ""}
               <a class="link-btn yg" href="${ygUrl}" target="_blank" rel="noopener">▶ YouGlish(${escapeHtml(kw)})</a>
               <a class="link-btn nv" href="${naverUrl}" target="_blank" rel="noopener">📖 네이버 예문(${escapeHtml(kw)})</a>
-              <button class="link-btn" style="margin-left:auto;" onclick="deleteNote(${n.id})">삭제</button>
+              <button class="link-btn" style="margin-left:auto;" onclick="editNote(${n.id})">✏️ 수정</button>
+              <button class="link-btn" onclick="deleteNote(${n.id})">삭제</button>
             </div>
           </div>
         `;
