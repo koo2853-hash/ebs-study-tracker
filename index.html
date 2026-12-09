@@ -278,6 +278,35 @@
       background: var(--surface);
     }
     .lesson-item.done { background: var(--surface-3); }
+    .lesson-item.missed {
+      background: #d5d2cc;
+      border-style: dashed;
+      border-color: #9e9a92;
+      opacity: 0.72;
+    }
+    body.dark .lesson-item.missed {
+      background: #23272e;
+      border-color: #555e6e;
+      opacity: 0.65;
+    }
+    .chk-btn.on.missed {
+      background: #6b7280;
+      border-color: #6b7280;
+      color: #fff;
+    }
+    .slot.missed-slot {
+      background: #d5d2cc !important;
+      border-color: #9e9a92 !important;
+      color: #57534e !important;
+      opacity: 0.72;
+      text-decoration: line-through;
+    }
+    body.dark .slot.missed-slot {
+      background: #23272e !important;
+      border-color: #555e6e !important;
+      color: #8b949e !important;
+    }
+    .slot { cursor: pointer; }
     .lesson-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .lesson-name { font-size: 0.85rem; font-weight: 800; }
     .lesson-item.done .lesson-name { text-decoration: line-through; color: var(--muted); }
@@ -536,6 +565,7 @@
           <button class="pill" data-lang="zh">1순위 중국어</button>
           <button class="pill" data-lang="en">2순위 영어</button>
           <button class="pill" data-lang="jp">3순위 일본어</button>
+          <button class="pill" data-lang="missed" id="pill-missed">⏸ 못함/보류 (0)</button>
         </div>
         <div class="filter-group">
           <button class="btn-ghost" id="btn-export">백업(JSON)</button>
@@ -722,8 +752,7 @@
       { dayIndex: 3, title: "수요일", slots: [
         { time: "07:20~08:00", type: "zh", title: "초급 중국어(07:20) · Power English(07:40)", desc: "아침 루틴 (또는 10:40 반디)" },
         { time: "16:20~17:40", type: "jp", title: "초급 일본어(16:20/17:00) · 중국어(17:20)", desc: "오후 집중 블록" },
-        { time: "19:00~20:00", type: "en", title: "귀트영 · 입트영 (반디 / 구독)", desc: "저녁 발레 이동 전" },
-        { time: "21:00~22:30", type: "ballet", title: "발레 (진성T)", desc: "고정 일정" }
+        { time: "19:00~20:00", type: "en", title: "귀트영 · 입트영 (반디 / 구독)", desc: "저녁 여유롭게 복습" }
       ]},
       { dayIndex: 4, title: "목요일 (발레 없음)", slots: [
         { time: "07:20~08:00", type: "zh", title: "중급 중국어(07:20) · Power English(07:40)", desc: "목~토 중급 중국어 시작" },
@@ -765,16 +794,20 @@
     });
 
     const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    const getItemState = k => state[k] || { audio: false, pdf: false, memo: "" };
-    const isComplete = k => { const s = getItemState(k); return s.audio || s.pdf; };
+    const getItemState = k => state[k] || { audio: false, pdf: false, missed: false, memo: "" };
+    const isComplete = k => { const s = getItemState(k); return (s.audio || s.pdf) && !s.missed; };
 
     function renderSummary() {
-      const counts = { all: { total: 0, done: 0 }, zh: { total: 0, done: 0 }, en: { total: 0, done: 0 }, jp: { total: 0, done: 0 } };
+      const counts = { all: { total: 0, done: 0 }, zh: { total: 0, done: 0 }, en: { total: 0, done: 0 }, jp: { total: 0, done: 0 }, missed: 0 };
       COURSES.forEach(c => c.files.forEach(f => {
         const k = `${c.id}:${f}`;
+        const s = getItemState(k);
         counts.all.total++; counts[c.lang].total++;
+        if (s.missed) counts.missed++;
         if (isComplete(k)) { counts.all.done++; counts[c.lang].done++; }
       }));
+      const missedPill = document.getElementById("pill-missed");
+      if (missedPill) missedPill.textContent = `⏸ 못함/보류 (${counts.missed})`;
       const pct = (d, t) => t ? Math.round((d / t) * 100) : 0;
       const cards = [
         { cls: "stat-card-all", label: "전체 진도", badge: `총 ${counts.all.total}강`, badgeCls: "", done: counts.all.done, total: counts.all.total, fill: "" },
@@ -797,21 +830,27 @@
     const escapeHtml = s => s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
     function renderCourses() {
-      const filtered = COURSES.filter(c =>
-        (activeLang === "all" || c.lang === activeLang) &&
-        (activeIssue === "all" || c.issue === activeIssue)
-      );
+      const filtered = COURSES.filter(c => {
+        const matchIssue = activeIssue === "all" || c.issue === activeIssue;
+        if (activeLang === "missed") {
+          return matchIssue && c.files.some(f => getItemState(`${c.id}:${f}`).missed);
+        }
+        return matchIssue && (activeLang === "all" || c.lang === activeLang);
+      });
       document.getElementById("course-list").innerHTML = filtered.map(c => {
         const total = c.files.length;
         const done = c.files.filter(f => isComplete(`${c.id}:${f}`)).length;
+        const missedCnt = c.files.filter(f => getItemState(`${c.id}:${f}`).missed).length;
         const pct = Math.round((done / total) * 100);
-        const isOpen = openCourses.has(c.id);
+        const isOpen = openCourses.has(c.id) || activeLang === "missed";
+        const filesToShow = activeLang === "missed" ? c.files.filter(f => getItemState(`${c.id}:${f}`).missed) : c.files;
         return `
           <div class="course-card lang-${c.lang} ${isOpen ? "open" : ""}">
             <div class="course-header" onclick="toggleCourse('${c.id}')">
               <div class="course-title-wrap">
                 <span class="badge ${c.lang}">${c.langLabel}</span>
                 <span class="badge ${c.format}">${c.formatLabel}</span>
+                ${missedCnt > 0 ? `<span class="badge pdf">⏸ 보류 ${missedCnt}</span>` : ""}
                 <div>
                   <div class="course-title">${c.name}</div>
                   <div class="course-meta">${c.schedule}</div>
@@ -824,21 +863,23 @@
             </div>
             <div class="course-body">
               <div class="lesson-grid">
-                ${c.files.map((f, idx) => {
+                ${filesToShow.map((f, idx) => {
                   const k = `${c.id}:${f}`;
                   const item = getItemState(k);
                   const dayNum = f.match(/_(\d+)/)?.[1] || (idx + 1);
                   const subLabel = c.format === "pdf" ? `(${f})` : "(교재)";
+                  const statusCls = item.missed ? "missed" : ((item.audio || item.pdf) ? "done" : "");
                   return `
-                    <div class="lesson-item ${(item.audio||item.pdf) ? "done" : ""}">
+                    <div class="lesson-item ${statusCls}">
                       <div class="lesson-top">
                         <span class="lesson-name">${dayNum}일차 <span style="font-weight:500;color:var(--muted);font-size:0.73rem;">${subLabel}</span></span>
                         <div class="checks">
                           <button class="chk-btn ${item.audio ? "on " + c.lang : ""}" onclick="toggleCheck('${k}','audio')">방송</button>
                           <button class="chk-btn ${item.pdf ? "on " + c.lang : ""}" onclick="toggleCheck('${k}','pdf')">${c.secondBtn}</button>
+                          <button class="chk-btn ${item.missed ? "on missed" : ""}" onclick="toggleCheck('${k}','missed')" title="못한 회차 회색 처리">못함</button>
                         </div>
                       </div>
-                      <input class="memo-input" type="text" placeholder="오늘의 핵심 표현 메모..." value="${escapeHtml(item.memo || "")}" onchange="updateMemo('${k}', this.value)" />
+                      <input class="memo-input" type="text" placeholder="오늘의 핵심 표현 / 못한 이유 메모..." value="${escapeHtml(item.memo || "")}" onchange="updateMemo('${k}', this.value)" />
                     </div>
                   `;
                 }).join("")}
@@ -850,26 +891,51 @@
     }
 
     window.toggleCourse = id => { openCourses.has(id) ? openCourses.delete(id) : openCourses.add(id); renderCourses(); };
-    window.toggleCheck = (k, field) => { const cur = getItemState(k); state[k] = { ...cur, [field]: !cur[field] }; saveState(); renderSummary(); renderCourses(); };
+    window.toggleCheck = (k, field) => {
+      const cur = getItemState(k);
+      const next = { ...cur, [field]: !cur[field] };
+      if (field === "missed" && next.missed) { next.audio = false; next.pdf = false; }
+      if ((field === "audio" || field === "pdf") && next[field]) { next.missed = false; }
+      state[k] = next;
+      saveState();
+      renderSummary();
+      renderCourses();
+    };
     window.updateMemo = (k, val) => { const cur = getItemState(k); state[k] = { ...cur, memo: val }; saveState(); };
+
+    const MISSED_SLOTS_KEY = "ebs_missed_slots_v1";
+    let missedSlots = (() => { try { return JSON.parse(localStorage.getItem(MISSED_SLOTS_KEY)) || {}; } catch { return {}; } })();
+    window.toggleSlotMissed = (slotKey) => {
+      missedSlots[slotKey] = !missedSlots[slotKey];
+      localStorage.setItem(MISSED_SLOTS_KEY, JSON.stringify(missedSlots));
+      renderSchedule();
+    };
 
     function renderSchedule() {
       const todayIdx = new Date().getDay();
+      const missedCount = Object.values(missedSlots).filter(Boolean).length;
       document.getElementById("schedule-grid").innerHTML = WEEKLY_SCHEDULE.map(d => `
         <div class="day-card ${d.dayIndex === todayIdx ? "today" : ""}">
           <div class="day-head">
             <span class="day-title">${d.title}</span>
-            ${d.dayIndex === todayIdx ? `<span class="badge en">오늘</span>` : ""}
-          </div>
-          ${d.slots.map(s => `
-            <div class="slot ${s.type}">
-              <div class="slot-time">${s.time}</div>
-              <div>
-                <div style="font-weight:800;">${s.title}</div>
-                <div class="slot-desc">${s.desc}</div>
-              </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              ${d.dayIndex === todayIdx ? `<span class="badge en">오늘</span>` : ""}
+              ${d.dayIndex === todayIdx && missedCount > 0 ? `<span class="badge pdf">⏸ 못함 ${missedCount}</span>` : ""}
             </div>
-          `).join("")}
+          </div>
+          ${d.slots.map((s, idx) => {
+            const sk = `${d.dayIndex}:${idx}`;
+            const isMissed = !!missedSlots[sk];
+            return `
+              <div class="slot ${s.type} ${isMissed ? "missed-slot" : ""}" onclick="toggleSlotMissed('${sk}')" title="클릭하면 못함(회색) 처리됩니다">
+                <div class="slot-time">${s.time}</div>
+                <div>
+                  <div style="font-weight:800;">${isMissed ? "⏸ [못함] " : ""}${s.title}</div>
+                  <div class="slot-desc">${s.desc}</div>
+                </div>
+              </div>
+            `;
+          }).join("")}
         </div>
       `).join("");
     }
