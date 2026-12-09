@@ -267,14 +267,15 @@
     .course-body { display: none; padding: 14px 16px 16px; background: var(--surface-2); }
     .course-card.open .course-body { display: block; }
 
-    .lesson-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 10px; }
+    .lesson-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
     .lesson-item {
       border: 1.5px solid var(--border-strong);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 8px 10px;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
       background: var(--surface);
     }
     .lesson-item.done { background: var(--surface-3); }
@@ -1032,21 +1033,15 @@
                   const noteCount = studyNotes.filter(n => n.lesson === noteLessonName).length;
                   return `
                     <div class="lesson-item ${statusCls}">
-                      <div class="lesson-top">
-                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap;">
-                          <span class="lesson-name">${dayNum}일차</span>
-                          <button class="chk-btn" style="padding:3px 7px; font-size:0.71rem; ${noteCount > 0 ? "background:var(--en-bg); color:var(--en-text); border-color:var(--en-border);" : ""}" onclick="jumpToLessonNotes('${escapeHtml(noteLessonName)}', ${noteCount > 0})" title="연관 학습 노트로 이동">
-                            ${noteCount > 0 ? `📝 노트(${noteCount})` : "+ 노트"}
-                          </button>
-                        </div>
-                        <div class="checks">
-                          <button class="chk-btn ${isDone ? "on " + c.lang : ""}" onclick="toggleCheck('${k}','audio')">✓ 완료</button>
-                          <button class="chk-btn ${item.missed ? "on missed" : ""}" onclick="toggleCheck('${k}','missed')" title="못한 회차 회색 처리">⏸ 못함</button>
-                        </div>
+                      <div style="display:flex; align-items:center; gap:5px; flex-wrap:nowrap;">
+                        <span class="lesson-name" style="font-size:0.84rem;">${dayNum}일차</span>
+                        <button class="chk-btn" style="padding:2px 6px; font-size:0.7rem; ${noteCount > 0 ? "background:var(--en-bg); color:var(--en-text); border-color:var(--en-border);" : ""}" onclick="jumpToLessonNotes('${escapeHtml(noteLessonName)}', ${noteCount > 0})" title="${noteCount > 0 ? "연관 학습 노트로 이동" : "학습 노트 작성"}">
+                          ${noteCount > 0 ? `📝${noteCount}` : "+"}
+                        </button>
                       </div>
-                      <div class="memo-row">
-                        <input class="memo-input" id="memo-${escapeHtml(k)}" type="text" placeholder="짧은 학습 후기 / 못한 이유..." value="${escapeHtml(item.memo || "")}" onchange="updateMemo('${k}', this.value)" />
-                        <button class="memo-save-btn" onclick="saveMemoBtn('${k}', this)">저장</button>
+                      <div class="checks" style="gap:4px;">
+                        <button class="chk-btn ${isDone ? "on " + c.lang : ""}" style="padding:4px 8px;" onclick="toggleCheck('${k}','audio')" title="완료">✓</button>
+                        <button class="chk-btn ${item.missed ? "on missed" : ""}" style="padding:4px 7px;" onclick="toggleCheck('${k}','missed')" title="못함(회색)">⏸</button>
                       </div>
                     </div>
                   `;
