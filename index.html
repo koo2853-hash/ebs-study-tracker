@@ -502,7 +502,10 @@
   <header>
     <div class="header-inner">
       <div class="brand">
-        <h1>EBS 오디오 어학당 진도 체크</h1>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h1>EBS 오디오 어학당 진도 체크</h1>
+          <span id="today-date-badge" style="background:rgba(255,255,255,0.16); color:#f3f1ec; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:700;"></span>
+        </div>
         <p>당월호(26년 12월 · 교재) + 과월호(26년 6월 · PDF) · EBS 구독 자유 복습</p>
       </div>
       <div class="header-right">
@@ -512,6 +515,7 @@
           <button class="tab-btn" data-tab="schedule">주간 루틴</button>
           <button class="tab-btn" data-tab="guide">공부 가이드</button>
         </div>
+        <button class="theme-btn" id="btn-refresh" title="페이지 새로고침">🔄 새로고침</button>
         <button class="theme-btn" id="btn-theme">🌙 다크</button>
       </div>
     </div>
@@ -911,7 +915,17 @@
           }
           saveState();
           saveNotes();
-          renderSummary();
+          document.getElementById("btn-refresh").addEventListener("click", () => {
+      window.location.reload();
+    });
+    (() => {
+      const now = new Date();
+      const days = ["일", "월", "화", "수", "목", "금", "토"];
+      const el = document.getElementById("today-date-badge");
+      if (el) el.textContent = `📅 ${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+    })();
+
+    renderSummary();
           renderCourses();
           renderNotes();
           alert("진도와 학습 노트를 모두 불러왔습니다!");
@@ -1052,6 +1066,16 @@
       e.target.textContent = hideKo ? "👀 뜻 보이기" : "🙈 뜻 가리기";
       renderNotes();
     });
+
+    document.getElementById("btn-refresh").addEventListener("click", () => {
+      window.location.reload();
+    });
+    (() => {
+      const now = new Date();
+      const days = ["일", "월", "화", "수", "목", "금", "토"];
+      const el = document.getElementById("today-date-badge");
+      if (el) el.textContent = `📅 ${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+    })();
 
     renderSummary();
     renderCourses();
