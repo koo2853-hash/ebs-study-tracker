@@ -756,6 +756,8 @@
           <span>📝 중국어 학습 노트</span>
           <span class="course-meta" id="translate-status" role="status" aria-live="polite"></span>
         </div>
+        <div class="course-meta" id="note-storage-status" role="status" style="margin-bottom:6px"></div>
+        <details id="note-recovery" style="margin-bottom:10px"><summary style="cursor:pointer">저장 기록 · 복구 · 백업</summary><div class="toolbar" style="margin-top:8px"><button class="btn-ghost" id="btn-note-backup">전체 학습 데이터 백업</button><button class="btn-ghost" id="btn-note-restore">백업 병합</button><button class="btn-ghost" id="btn-note-show-all">모든 노트 보기</button></div><div id="note-recovery-list" class="course-meta"></div></details>
         <div class="form-row">
           <div>
             <label class="field-label">과목 / 회차 선택</label>
@@ -1063,7 +1065,7 @@
       `).join("");
     }
 
-    const escapeHtml = s => s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const escapeHtml = s => String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
     function getNoteLessonName(course, dayNum) {
       if (course.id === "ch1_2612") return `초급 중국어 12월 ${dayNum}강`;
@@ -1368,48 +1370,35 @@
       activeIssue = btn.dataset.issue;
       renderCourses();
     }));
-    document.getElementById("btn-export").addEventListener("click", () => {
-      const payload = { progress: state, notes: studyNotes };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `ebs-study-backup-${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-    });
-    document.getElementById("btn-import").addEventListener("click", () => document.getElementById("file-import").click());
-    document.getElementById("file-import").addEventListener("change", e => {
-      const file = e.target.files[0]; if (!file) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const parsed = JSON.parse(r.result);
-          if (parsed.progress) {
-            state = parsed.progress;
-            studyNotes = parsed.notes || [];
-          } else {
-            state = parsed;
-          }
-          saveState();
-          saveNotes();
-          document.getElementById("btn-refresh").addEventListener("click", () => {
-      window.location.reload();
-    });
-    (() => {
-      const now = new Date();
-      const days = ["일", "월", "화", "수", "목", "금", "토"];
-      const el = document.getElementById("today-date-badge");
-      if (el) el.textContent = `📅 ${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
-    })();
-
-    renderSummary();
-          renderCourses();
-          renderNotes();
-          alert("진도와 학습 노트를 모두 불러왔습니다!");
-        } catch {
-          alert("올바른 JSON 파일이 아닙니다.");
-        }
-      };
-      r.readAsText(file);
+    function exportStudyBackup(){
+      const payload={schema:"ebs-protected-backup-v1",progress:state,notes:studyNotes,noteHistory:vault.history,weekly:slotStatus,review:loadJSON("ebs_review_v1")||{}};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);a.download="ebs-study-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    }
+    function importStudyBackup(parsed){
+      if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw Error("지원하지 않는 백업");
+      const hasNotes=Array.isArray(parsed.notes),hasProgress=parsed.progress&&typeof parsed.progress==="object"&&!Array.isArray(parsed.progress);
+      const legacyProgress=!hasNotes&&!hasProgress&&Object.values(parsed).every(v=>v&&typeof v==="object"&&("audio" in v||"pdf" in v||"missed" in v));
+      if(!hasNotes&&!hasProgress&&!legacyProgress)throw Error("지원하지 않는 백업 형식");
+      const result=mergeBackupNotes(hasNotes?parsed.notes:[]);
+      if(Array.isArray(parsed.noteHistory))for(const x of parsed.noteHistory)if(validNote(x?.note))archiveRecord(vault,x.note,"백업 복구 이력 · "+String(x.reason||""));
+      if(!saveNotes())throw Error("노트 저장 실패");
+      // Existing records take precedence over imported values.
+      if(hasProgress||legacyProgress){state={...(hasProgress?parsed.progress:parsed),...state};saveState();}
+      if(parsed.weekly&&typeof parsed.weekly==="object"){slotStatus={...parsed.weekly,...slotStatus};localStorage.setItem(SLOT_STATUS_KEY,JSON.stringify(slotStatus));}
+      if(parsed.review&&typeof parsed.review==="object")localStorage.setItem("ebs_review_v1",JSON.stringify({...parsed.review,...(loadJSON("ebs_review_v1")||{})}));
+      renderSummary();renderCourses();renderNotes();renderSchedule();
+      return result;
+    }
+    document.getElementById("btn-export").addEventListener("click",exportStudyBackup);
+    document.getElementById("btn-note-backup").addEventListener("click",exportStudyBackup);
+    for(const id of ["btn-import","btn-note-restore"])document.getElementById(id).addEventListener("click",()=>document.getElementById("file-import").click());
+    document.getElementById("file-import").addEventListener("change",async e=>{
+      const file=e.target.files[0];if(!file)return;
+      try{const result=importStudyBackup(JSON.parse(await file.text()));alert("기존 기록 유지 · 신규 "+result.added+"개 병합 · 다른 편집본 "+result.conflicts+"개 복구 이력 보관");}
+      catch(err){alert("백업 병합 실패: "+err.message);}
+      finally{e.target.value="";}
     });
 
     // --- Study Notes & Auto-Translate (Full 01~14강 PDF Data + Main Topics) ---
@@ -1530,32 +1519,132 @@
       { id: 1404, lesson: "초급 중국어 6월 14강", section: "표현 한 걸음 더", keyword: "正好", zh: "下个星期六你有空吗？ / 我正好也没带钱。 / 你来得正好。", pinyin: "Wǒ zhènghǎo yě méi dài qián. / Nǐ lái de zhènghǎo.", source: "다음 주 토요일 시간 있니? / 나도 마침 돈 안 가져왔어. / 마침 잘 왔다.", example: "你找我有什么事啊？(무슨 일로 찾니?) · 你要不要喝咖啡啊？(커피 마실래?)", createdAt: "2026-06-30" }
     ];
 
-    const NOTES_KEY = "ebs_study_notes_v4";
-    let studyNotes = (() => {
-      try {
-        const saved = JSON.parse(localStorage.getItem(NOTES_KEY));
-        if (Array.isArray(saved) && saved.length > 0) return saved;
-        const oldV3 = JSON.parse(localStorage.getItem("ebs_study_notes_v3"));
-        const oldV2 = JSON.parse(localStorage.getItem("ebs_study_notes_v2"));
-        const oldV1 = JSON.parse(localStorage.getItem("ebs_study_notes_v1"));
-        const old = Array.isArray(oldV3) ? oldV3 : (Array.isArray(oldV2) ? oldV2 : (Array.isArray(oldV1) ? oldV1 : []));
-        const customOld = old.filter(n => n.id > 100000);
-        return [...customOld, ...DEFAULT_TOPIC_NOTES, ...DEFAULT_STUDY_NOTES];
-      } catch {}
-      return [...DEFAULT_TOPIC_NOTES, ...DEFAULT_STUDY_NOTES];
-    })();
-    let editingNoteId = null;
-    let activeNoteSec = "all";
-    let activeNoteLesson = "all";
-    let noteSearchQuery = "";
-    let hideZh = false;
-    let hideKo = false;
-    const saveNotes = () => localStorage.setItem(NOTES_KEY, JSON.stringify(studyNotes));
+
+    // Keep textbook defaults in code, independent of durable personal records.
+    // Old storage keys are intentionally never overwritten or removed.
+    const NOTES_KEY="ebs_note_vault_v1";
+    const BASE_NOTES=[...DEFAULT_TOPIC_NOTES,...DEFAULT_STUDY_NOTES];
+    const baseMap=new Map(BASE_NOTES.map(n=>[String(n.id),n]));
+    const clone=x=>JSON.parse(JSON.stringify(x));
+    const recordKey=n=>String(n.id);
+    const sameRecord=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+    const validNote=n=>n&&typeof n==="object"&&!Array.isArray(n)&&n.id!=null&&typeof n.lesson==="string"&&typeof n.section==="string";
+    const notesArray=a=>Array.isArray(a)?a.filter(validNote):[];
+    const loadJSON=key=>{try{return JSON.parse(localStorage.getItem(key));}catch{return null;}};
+    const legacyKeys=["ebs_study_notes_v4","ebs_study_notes_v5","ebs_study_notes_v3","ebs_study_notes_v2","ebs_study_notes_v1","ebs_notes_legacy_archive_v1"];
+    const blankVault=()=>({schema:1,overrides:[],removed:[],history:[],savedAt:null});
+    function validVault(v){return v&&v.schema===1&&Array.isArray(v.overrides)&&Array.isArray(v.removed)&&Array.isArray(v.history);}
+    function activeFrom(v){
+      const map=new Map(notesArray(v.overrides).map(n=>[recordKey(n),n])),removed=new Set(v.removed.map(String));
+      return [...map.values()].filter(n=>!removed.has(recordKey(n))&&!baseMap.has(recordKey(n))).concat(BASE_NOTES.filter(n=>!removed.has(recordKey(n))).map(n=>map.get(recordKey(n))||n));
+    }
+    function archiveRecord(v,n,reason){
+      if(!validNote(n))return;
+      if(v.history.some(x=>sameRecord(x.note,n)))return;
+      v.history.push({note:clone(n),reason,at:new Date().toISOString()});
+    }
+    function setActive(v,notes){
+      const list=notesArray(notes),ids=new Set(list.map(recordKey));
+      v.overrides=list.filter(n=>!baseMap.has(recordKey(n))||!sameRecord(baseMap.get(recordKey(n)),n));
+      v.removed=[...new Set([...v.removed.filter(id=>!ids.has(String(id))),...BASE_NOTES.filter(n=>!ids.has(recordKey(n))).map(recordKey)])];
+    }
+    let migratedCount=0,storageProblem="",vault;
+    const legacy=legacyKeys.map(key=>({key,value:loadJSON(key)}));
+    function makeVault(){
+      const existing=loadJSON(NOTES_KEY);
+      if(validVault(existing)){
+        const v=clone(existing),active=new Map(activeFrom(v).map(n=>[recordKey(n),n]));
+        // Discover records left behind by older versions; never silently resurrect deletions.
+        for(const src of legacy)for(const n of notesArray(src.value)){
+          const current=active.get(recordKey(n));
+          if(!sameRecord(current,n)&&(!baseMap.has(recordKey(n))||!sameRecord(baseMap.get(recordKey(n)),n)))archiveRecord(v,n,"이전 저장 영역 · "+src.key);
+        }
+        return v;
+      }
+      const v=blankVault(),primary=legacy.find(s=>s.key==="ebs_study_notes_v4"&&Array.isArray(s.value));
+      const map=new Map((primary?notesArray(primary.value):BASE_NOTES).map(n=>[recordKey(n),n]));
+      // Recover all distinct personal records across all known legacy keys once.
+      // A missing personal ID may have been deliberately deleted; expose the recovered records explicitly.
+      for(const src of legacy)for(const n of notesArray(src.value)){
+        const id=recordKey(n),current=map.get(id);
+        if(!current&&!baseMap.has(id)){map.set(id,n);migratedCount++;archiveRecord(v,n,"이전 버전에서 복구 · "+src.key);}
+        else if(!sameRecord(current,n)&&(!baseMap.has(id)||!sameRecord(baseMap.get(id),n)))archiveRecord(v,n,"이전 버전 보존 · "+src.key);
+      }
+      setActive(v,[...map.values()]);
+      return v;
+    }
+    function persistVault(v){
+      const serialized=JSON.stringify(v);
+      try{
+        localStorage.setItem(NOTES_KEY,serialized);
+        if(localStorage.getItem(NOTES_KEY)!==serialized)throw Error("저장 확인 실패");
+        storageProblem="";return true;
+      }catch(e){storageProblem="저장 실패 · 저장 공간/브라우저 권한 확인 필요. 기존 기록은 그대로 유지됩니다.";return false;}
+    }
+    vault=makeVault();
+    if(!persistVault(vault))storageProblem="저장 영역 초기화 실패 · 이전 기록은 읽기 전용으로 유지됩니다.";
+    let studyNotes=activeFrom(vault);
+    let savedBaseline=clone(studyNotes);
+    let editingNoteId=null,activeNoteSec="all",activeNoteLesson="all",noteSearchQuery="",hideZh=false,hideKo=false;
+    function saveNotes(){
+      // Apply only changes relative to this tab's last read; don't erase another tab's additions.
+      const fresh=loadJSON(NOTES_KEY),next=clone(validVault(fresh)?fresh:vault);
+      // Preserve any history collected from legacy keys in this session.
+      for(const x of vault.history)archiveRecord(next,x.note,x.reason);
+      const prior=new Map(savedBaseline.map(n=>[recordKey(n),n])),intended=new Map(notesArray(studyNotes).map(n=>[recordKey(n),n])),live=new Map(activeFrom(next).map(n=>[recordKey(n),n]));
+      const ids=new Set([...prior.keys(),...intended.keys()]);
+      for(const id of ids){
+        const before=prior.get(id),after=intended.get(id),current=live.get(id);
+        if(sameRecord(before,after))continue;
+        if(current&&!sameRecord(current,after))archiveRecord(next,current,after?"수정 전 기록":"삭제 전 기록");
+        if(before&&!sameRecord(before,current)&&!sameRecord(before,after))archiveRecord(next,before,"이전 편집본");
+        if(after){live.set(id,after);next.removed=next.removed.filter(x=>String(x)!==id);}
+        else{live.delete(id);if(!next.removed.includes(id))next.removed.push(id);}
+      }
+      setActive(next,[...live.values()]);next.savedAt=new Date().toISOString();
+      if(!persistVault(next)){studyNotes=clone(savedBaseline);renderRecovery();return false;}
+      vault=next;studyNotes=activeFrom(vault);savedBaseline=clone(studyNotes);renderRecovery();return true;
+    }
+    function uniqueNoteId(){let id=Date.now();while(studyNotes.some(n=>String(n.id)===String(id))||vault.history.some(x=>String(x.note.id)===String(id)))id++;return id;}
+    function mergeBackupNotes(incoming){
+      const live=new Map(studyNotes.map(n=>[recordKey(n),n]));
+      let added=0,conflicts=0;
+      for(const n of notesArray(incoming)){
+        const old=live.get(recordKey(n));
+        if(!old){live.set(recordKey(n),clone(n));added++;}
+        else if(!sameRecord(old,n)){archiveRecord(vault,n,"백업에서 가져온 다른 편집본");conflicts++;}
+      }
+      studyNotes=[...live.values()];
+      return {added,conflicts};
+    }
+    function renderRecovery(){
+      const status=document.getElementById("note-storage-status"),list=document.getElementById("note-recovery-list");
+      const personal=studyNotes.filter(n=>!baseMap.has(recordKey(n))||!sameRecord(n,baseMap.get(recordKey(n)))).length;
+      status.textContent=storageProblem||("개인·수정 노트 "+personal+"개 · 전체 "+studyNotes.length+"개 · "+(migratedCount?"이전 버전 "+migratedCount+"개 복구 · ":"")+"로컬 저장 보호 활성");
+      const live=new Map(studyNotes.map(n=>[recordKey(n),n]));
+      const recoverable=vault.history.map((entry,i)=>({entry,i})).filter(({entry})=>!sameRecord(live.get(recordKey(entry.note)),entry.note)).reverse();
+      list.innerHTML="<p>이전 저장 영역은 유지하며 수정·삭제 전 기록을 자동 보관합니다. 별도 기기나 브라우저 전체 삭제에 대비하려면 백업 파일을 보관하세요.</p>"+(recoverable.length?"<p>복구 가능한 이전 기록 "+recoverable.length+"개</p>":"<p>현재 복구할 다른 기록이 없습니다.</p>")+recoverable.map(({entry,i})=>'<div style="padding:8px 0;border-top:1px solid var(--line,#ddd)"><strong>'+escapeHtml(entry.note.lesson)+' · '+escapeHtml(entry.note.section)+'</strong><div>'+escapeHtml(String(entry.note.zh||entry.note.source||"").slice(0,120))+'</div><div>'+escapeHtml(entry.reason)+' · '+escapeHtml(String(entry.at||"").slice(0,16))+' <button class="btn-ghost" data-recover-note="'+i+'">복구</button></div></div>').join("");
+      list.querySelectorAll("[data-recover-note]").forEach(b=>b.addEventListener("click",()=>restoreHistory(Number(b.dataset.recoverNote))));
+    }
+    function restoreHistory(i){
+      const entry=vault.history[i];if(!entry)return false;
+      const n=clone(entry.note),current=studyNotes.find(x=>recordKey(x)===recordKey(n));
+      if(sameRecord(current,n))return true;
+      if(current){n.id=uniqueNoteId();n.recoveredFrom=entry.note.id;}
+      studyNotes.unshift(n);
+      if(!saveNotes())return false;
+      activeNoteSec="all";activeNoteLesson="all";noteSearchQuery="";
+      document.getElementById("note-search").value="";
+      document.querySelectorAll("#note-section-filters .pill").forEach(b=>b.classList.toggle("active",b.dataset.sec==="all"));
+      renderNotes();renderCourses();return true;
+    }
+
 
     function populateLessonFilter() {
       const sel = document.getElementById("note-lesson-filter");
       if (!sel) return;
       const lessons = [...new Set(studyNotes.map(n => n.lesson))];
+      if(activeNoteLesson!=="all"&&!lessons.includes(activeNoteLesson))activeNoteLesson="all";
       sel.innerHTML = `<option value="all">전체 회차 (${lessons.length}개)</option>` +
         lessons.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join("");
       sel.value = activeNoteLesson;
@@ -1742,11 +1831,21 @@
     if(!html&&n.source)html='<div class="entry-meaning'+(hideKo?" blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.source)+'</div>';
     if(v.unmatchedReading||v.unmatchedMeaning&&v.rows.length)html+='<details class="note-extra"><summary>기존 병음·뜻 (문장별 대응 확인 필요)</summary>'+ (v.unmatchedReading?'<div class="'+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(v.unmatchedReading)+'</div>':'')+(v.unmatchedMeaning?'<div class="'+(hideKo?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(v.unmatchedMeaning)+'</div>':'')+'</details>';
     if(n.section==="표현 한 걸음 더"){
-      if(old.rows.length)html+='<div class="note-subsection">기존 추가 예문 · 교재 대조 전</div>'+old.rows.map((r,i)=>rowHtml(r,i+v.rows.length)).join("");
-      if(n.exampleZh)html+='<div class="note-subsection">응용 예문 · '+escapeHtml(n.supplementOrigin||"출처 미확인")+'</div>'+rowHtml({zh:n.exampleZh,pinyin:n.examplePinyin,meaning:n.example},v.rows.length+old.rows.length);
-      if(!n.exampleZh&&old.unparsed)html+='<details class="note-extra"><summary>기존 추가 메모</summary>'+escapeHtml(old.unparsed)+'</details>';
+      const sourceRecord=baseMap.get("204");
+      const verified02=String(n.id)==="204"&&sourceRecord&&n.zh===sourceRecord.zh&&n.example===sourceRecord.example&&n.source===sourceRecord.source&&n.pinyin===sourceRecord.pinyin&&!n.exampleZh&&v.rows.length===3&&old.rows.length===2;
+      if(verified02){
+        const arranged=[v.rows[0],v.rows[1],old.rows[0],old.rows[1],v.rows[2]];
+        const originalReadings=splitEntries(n.pinyin,n.section);
+        if(originalReadings.length===2)arranged[1]={...arranged[1],pinyin:originalReadings[0]};
+        html='<div class="course-meta">PDF 6쪽 대조 · 교재 예문 5개 · 병음/단어 일부 미등록</div>'+arranged.map((r,i)=>rowHtml(r,i)).join("");
+      }
       const words=Array.isArray(n.vocabulary)?n.vocabulary:[];
-      html+='<div class="note-extra"><strong>단어</strong>'+ (words.length?words.map((r,i)=>rowHtml(r,i,true)).join(""):'<p class="course-meta">교재 하단 단어 미등록 · 원문 대조 필요</p>')+'</div>';
+      html+='<div class="note-extra"><strong>단어</strong>'+(words.length?words.map((r,i)=>rowHtml(r,i,true)).join(""):'<p class="course-meta">교재 하단 단어 미등록 · 원문 대조 필요</p>')+'</div>';
+      if(!verified02&&(old.rows.length||old.unparsed||n.exampleZh))html+='<details class="note-extra"><summary>별도 추가 예문·메모 (교재 동일 페이지 여부 미확인)</summary>';
+      if(!verified02&&old.rows.length)html+='<div class="note-subsection">출처 미확인 기존 예문</div>'+old.rows.map((r,i)=>rowHtml(r,i+v.rows.length)).join("");
+      if(!verified02&&n.exampleZh)html+='<div class="note-subsection">응용 예문 · '+escapeHtml(n.supplementOrigin||"출처 미확인")+'</div>'+rowHtml({zh:n.exampleZh,pinyin:n.examplePinyin,meaning:n.example},v.rows.length+old.rows.length);
+      if(!verified02&&!n.exampleZh&&old.unparsed)html+='<details class="note-extra"><summary>기존 추가 메모</summary>'+escapeHtml(old.unparsed)+'</details>';
+      if(!verified02&&(old.rows.length||old.unparsed||n.exampleZh))html+="</details>";
     }
     return html;
   }
@@ -1798,6 +1897,7 @@
       detail("원래 보충 설명·예문은 삭제하지 않고 접힌 추가 메모로 보존합니다.");
     };
 
+    function showSavedNotes(lesson,section){activeNoteLesson=lesson;activeNoteSec=section;noteSearchQuery="";document.getElementById("note-search").value="";document.querySelectorAll("#note-section-filters .pill").forEach(b=>b.classList.toggle("active",b.dataset.sec===section));}
     function resetNoteForm() {
       resetMatch();
       editingNoteId = null;
@@ -1829,11 +1929,11 @@
         if(existingTopic()){status("이 회차의 메인 페이지가 이미 있습니다. ‘기존 메인 페이지 수정’을 이용하세요.");syncTopicForm();return;}
         const prior=editingNoteId!=null?studyNotes.find(n=>n.id===editingNoteId):null;
         const parts=prior?topicParts(prior):null;
-        const updated={...(prior||{}),id:prior?prior.id:Date.now(),lesson,section,zh,pinyin,source,topicBubble,learningGoals,inputText:read("note-input"),createdAt:prior?.createdAt||new Date().toISOString().slice(0,10)};
+        const updated={...(prior||{}),id:prior?prior.id:uniqueNoteId(),lesson,section,zh,pinyin,source,topicBubble,learningGoals,inputText:read("note-input"),createdAt:prior?.createdAt||new Date().toISOString().slice(0,10)};
         if(parts?.oldGoals)updated.example="";
         if(!prior||prior.lesson!==lesson||prior.section!==section||parts.title!==zh||parts.goals!==learningGoals||parts.bubble!==topicBubble||prior.source!==source||prior.pinyin!==pinyin)updated.sourceVerified=false;
         if(prior)studyNotes=studyNotes.map(n=>n.id===prior.id?updated:n);else studyNotes.unshift(updated);
-        saveNotes();resetNoteForm();renderNotes();renderCourses();status(learningGoals?"✅ 메인 페이지 저장 완료":"✅ 제목 저장 완료 · 학습 목표 미등록");return;
+        if(!saveNotes()){status(storageProblem);return;}resetNoteForm();showSavedNotes(lesson,section);renderNotes();renderCourses();status(learningGoals?"✅ 메인 페이지 저장 완료":"✅ 제목 저장 완료 · 학습 목표 미등록");return;
       }
       const source = document.getElementById("note-source").value.trim();
       const zh = document.getElementById("note-zh").value.trim();
@@ -1853,15 +1953,15 @@
         document.getElementById("translate-status").textContent = "✅ 수정 완료!";
       } else {
         studyNotes.unshift({
-          id: Date.now(),
+          id: uniqueNoteId(),
           lesson, section, source, zh, pinyin, exampleZh, example, ...extra, sourceVerified:false,
           createdAt: new Date().toISOString().slice(0, 10)
         });
         document.getElementById("translate-status").textContent = "✅ 저장되었습니다!";
       }
-      saveNotes();
+      if(!saveNotes()){status(storageProblem);return;}
       resetNoteForm();
-      renderNotes();
+      showSavedNotes(lesson,section);renderNotes();
       renderCourses();
     });
 
@@ -1877,8 +1977,8 @@
     window.deleteNote = (id) => {
       if (!confirm("이 학습 노트를 삭제할까요?")) return;
       studyNotes = studyNotes.filter(n => n.id !== id);
-      saveNotes();
-      renderNotes();
+      if(!saveNotes()){alert(storageProblem);return;}
+      renderNotes();renderCourses();
     };
 
     const RELATED_LINKS = [
@@ -2035,6 +2135,13 @@
       if (el) el.textContent = `📅 ${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
     })();
 
+    document.getElementById("btn-note-show-all").addEventListener("click",()=>window.searchNoteKeyword(""));
+    window.addEventListener?.("storage",e=>{
+      if(e.key!==NOTES_KEY)return;
+      if(editingNoteId!==null){document.getElementById("note-storage-status").textContent="다른 탭에서 기록 변경 · 현재 편집본 저장 시 병합합니다.";return;}
+      const v=loadJSON(NOTES_KEY);if(validVault(v)){vault=v;studyNotes=activeFrom(v);savedBaseline=clone(studyNotes);renderRecovery();renderNotes();renderCourses();}
+    });
+    renderRecovery();
     renderSummary();
     renderCourses();
     renderSchedule();
