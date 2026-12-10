@@ -681,6 +681,23 @@
     #note-topic-fields[hidden],#note-expression-fields[hidden],#note-ai-tools[hidden],#btn-edit-existing-topic[hidden] {display:none!important;}
     .topic-goals {white-space:pre-wrap;line-height:1.65;margin-top:8px;}
     .topic-bubble {white-space:pre-wrap;margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--surface-2);}
+
+    .section-purpose {display:inline-flex;flex-direction:column;align-items:center;gap:3px;white-space:normal;line-height:1.3;padding:7px 10px;}
+    .section-purpose small {font-size:.72em;font-weight:500;opacity:.85;}
+    #note-vocabulary-fields[hidden],#note-topic-fields[hidden],#note-expression-fields[hidden],#note-ai-tools[hidden] {display:none!important;}
+    #note-expression-fields summary,#note-match-info summary {cursor:pointer;}
+    .learning-entry {padding:9px 0;border-bottom:1px solid var(--line,#c9c3b8);}
+    .learning-entry:last-child {border-bottom:0;}
+    .learning-entry .note-zh {margin:0 0 5px;white-space:pre-wrap;}
+    .entry-reading,.entry-meaning {white-space:pre-wrap;overflow-wrap:anywhere;}
+    .entry-reading {font-size:.86rem;margin:4px 0;}
+    .entry-meaning {font-weight:600;margin:4px 0;}
+    .entry-number {font-size:.76rem;color:var(--muted);margin-bottom:3px;}
+    .note-subsection {font-size:.87rem;font-weight:700;margin:12px 0 4px;}
+    .entry-actions {margin-top:4px;display:flex;flex-wrap:wrap;gap:5px;}
+    .entry-vocab {display:grid;grid-template-columns:minmax(50px,1fr) minmax(55px,1fr) minmax(60px,1fr);gap:6px;align-items:start;padding:5px 0;border-bottom:1px solid var(--line,#c9c3b8);}
+    .entry-vocab:last-child {border-bottom:0;}
+    .entry-vocab > * {overflow-wrap:anywhere;}
   </style>
 </head>
 <body>
@@ -736,7 +753,7 @@
     <section id="tab-notes" class="panel active">
       <div class="note-form-card">
         <div class="note-form-title">
-          <span>📝 중국어 학습 노트 · 한 번 입력하고 자동 매칭</span>
+          <span>📝 중국어 학습 노트</span>
           <span class="course-meta" id="translate-status" role="status" aria-live="polite"></span>
         </div>
         <div class="form-row">
@@ -794,50 +811,60 @@
           <div>
             <label class="field-label">교재 섹션</label>
             <select class="form-select" id="note-section">
-              <option value="오늘의 주제" selected>⭐ 메인 페이지 (제목 + 학습 목표)</option>
-              <option value="못 외운 단어">못 외운/처음 보는 단어</option>
-              <option value="오늘의 대화">오늘의 대화</option>
-              <option value="어법 포인트">어법 포인트</option>
-              <option value="고수가 되는 지름길">고수가 되는 지름길</option>
-              <option value="표현 한 걸음 더">표현 한 걸음 더</option>
-              <option value="나만의 팁">💡 나만의 팁 / 찾아본 내용</option>
+              <option value="오늘의 주제" selected>메인 페이지 (제목·학습 목표)</option>
+              <option value="못 외운 단어">단어 익히기 (어휘·발음·뜻)</option>
+              <option value="오늘의 대화">오늘의 대화 (회화·해석)</option>
+              <option value="어법 포인트">어법 포인트 (문법·문형)</option>
+              <option value="고수가 되는 지름길">고수가 되는 지름길 (실용 표현·활용 팁)</option>
+              <option value="표현 한 걸음 더">표현 한 걸음 더 (추가 표현·예문·단어)</option>
+              <option value="나만의 팁">나만의 팁 (개인 학습 메모)</option>
             </select>
           </div>
         </div>
+        <input type="hidden" id="note-input"/>
         <div style="margin-bottom:10px">
-          <label class="field-label" id="note-input-label" for="note-input">자유 입력 · 한국어 / 영어 / 중국어 / 병음</label>
-          <div class="translate-row" style="flex-wrap:wrap">
-            <input class="form-input" id="note-input" placeholder="예: you zhi zhe shi jing cheng, jiayou!" style="flex:1;min-width:150px"/>
-            <select class="form-select" id="note-input-type" aria-label="입력 유형" style="width:auto"><option value="auto">자동 판별</option><option value="pinyin">병음</option><option value="zh">중국어</option><option value="ko">한국어</option><option value="en">영어</option></select>
-            <button class="btn-secondary" id="btn-translate" type="button">🔄 전체 자동 매칭</button>
+          <label class="field-label" id="note-zh-label" for="note-zh">교재 제목</label>
+          <div class="translate-row" style="align-items:flex-start">
+            <textarea class="form-input" id="note-zh" rows="1" placeholder="중국어·병음·한국어·영어 중 하나 입력" style="flex:1;min-width:120px"></textarea>
+            <button class="btn-secondary" id="btn-translate" type="button">자동 매칭</button>
           </div>
-          <div class="course-meta" id="note-input-info" style="margin-top:5px">입력 문장만 번역 서비스(MyMemory)에 전송될 수 있습니다. 개인 정보는 입력하지 마세요.</div>
-          <div id="note-candidates" hidden style="margin:8px 0"></div><div class="course-meta" id="note-source-check"></div>
+          <div id="note-candidates" hidden style="margin:6px 0"></div>
         </div>
         <div class="form-row">
-          <div><label class="field-label" id="note-zh-label" for="note-zh">중국어 원문</label><div class="translate-row"><input class="form-input" id="note-zh"/><button class="btn-secondary" id="btn-translate-ko" type="button">원문으로 매칭</button></div></div>
-          <div><label class="field-label" id="note-pinyin-label" for="note-pinyin">병음 · 성조</label><div class="translate-row"><input class="form-input" id="note-pinyin"/><button class="btn-secondary" id="btn-match-pinyin" type="button">병음으로 매칭</button></div></div>
+          <div><label class="field-label" id="note-pinyin-label" for="note-pinyin">병음 · 성조</label><textarea class="form-input" id="note-pinyin" rows="1" placeholder="자동 매칭 또는 직접 입력"></textarea></div>
+          <div><label class="field-label" id="note-source-label" for="note-source">한국어 뜻</label><textarea class="form-input" id="note-source" rows="1" placeholder="자동 매칭 또는 직접 입력"></textarea></div>
         </div>
-        <div style="margin-bottom:10px"><label class="field-label" id="note-source-label" for="note-source">한국어 뜻</label><div class="translate-row"><input class="form-input" id="note-source"/><button class="btn-secondary" id="btn-match-meaning" type="button">뜻으로 매칭</button></div></div>
-        <div id="note-topic-fields" hidden>
-          <div style="margin:0 0 12px"><label class="field-label" for="note-topic-bubble">첫 페이지 말풍선 (있을 때만)</label><textarea id="note-topic-bubble" class="form-input" rows="2" placeholder="교재에 표시된 말풍선 원문을 그대로 기록"></textarea></div>
-          <div style="margin:0 0 12px"><label class="field-label" for="note-learning-goals">학습 목표 (교재에 기재된 내용)</label><textarea id="note-learning-goals" class="form-input" rows="4" placeholder="교재에 있는 학습 목표를 한 줄씩 입력하세요. 아직 확인하지 못했다면 비워 두어도 됩니다."></textarea></div>
-          <div class="course-meta" id="note-topic-hint" style="margin-bottom:10px">제목만 자동 매칭합니다. 월호·입력 방식과 무관하게 동일한 메인 페이지 양식을 사용합니다.</div>
+        <div id="note-topic-fields">
+          <div style="margin-bottom:10px"><label class="field-label" for="note-topic-bubble">말풍선 (선택)</label><input id="note-topic-bubble" class="form-input" placeholder="교재 말풍선 원문"/></div>
+          <div style="margin-bottom:10px"><label class="field-label" for="note-learning-goals">학습 목표</label><textarea id="note-learning-goals" class="form-input" rows="3" placeholder="교재의 학습 목표를 한 줄씩 입력하세요."></textarea></div>
+          <div id="note-topic-hint" class="course-meta"></div>
           <button class="btn-ghost" id="btn-edit-existing-topic" type="button" hidden>기존 메인 페이지 수정</button>
         </div>
-        <div id="note-expression-fields">
-        <div class="form-row">
-          <div><label class="field-label" for="note-pattern">문장 구조 · 문법 (보충 설명)</label><textarea class="form-input" id="note-pattern" rows="2"></textarea></div>
-          <div><label class="field-label" for="note-context">사용 상황 · 뉘앙스 (보충 설명)</label><textarea class="form-input" id="note-context" rows="2"></textarea></div>
+        <div id="note-vocabulary-fields" hidden style="margin-bottom:10px">
+          <label class="field-label" for="note-vocabulary">단어 (표현 한 걸음 더 하단)</label>
+          <textarea class="form-input" id="note-vocabulary" rows="3" placeholder="교재 하단 단어를 한 줄씩 입력 · 한자 | 병음 | 뜻 또는 한자만 입력"></textarea>
+          <div class="course-meta">위 자동 매칭 버튼으로 입력한 단어도 함께 처리합니다.</div>
         </div>
-        <div class="form-row">
-          <div><label class="field-label" for="note-example-zh">응용 예문 · 중국어</label><div class="translate-row"><input class="form-input" id="note-example-zh"/><button class="btn-secondary" id="btn-match-example" type="button">예문 매칭</button></div></div>
-          <div><label class="field-label" for="note-example-pinyin">응용 예문 · 병음</label><input class="form-input" id="note-example-pinyin"/></div>
-        </div>
-        <div style="margin-bottom:12px"><label class="field-label" for="note-example">응용 예문 · 한국어 뜻</label><input class="form-input" id="note-example"/></div>
-        </div>
-        <div id="note-match-detail" class="course-meta" style="margin:6px 0 12px">보충 설명과 예문은 교재 원문과 구분합니다.</div>
-        <div id="note-ai-tools" style="margin-bottom:8px"><button class="btn-ghost" id="btn-ai-supplement" type="button" hidden>기기 내 AI 보충 생성</button></div>
+        <details id="note-expression-fields" hidden style="margin-bottom:10px">
+          <summary id="note-extra-label">추가 설명 · 응용 예문 (선택)</summary>
+          <div class="form-row" style="margin-top:8px">
+            <div><label class="field-label" for="note-pattern">문장 구조 · 문법</label><textarea class="form-input" id="note-pattern" rows="2"></textarea></div>
+            <div><label class="field-label" for="note-context">사용 상황 · 뉘앙스</label><textarea class="form-input" id="note-context" rows="2"></textarea></div>
+          </div>
+          <div class="form-row">
+            <div><label class="field-label" for="note-example-zh">응용 예문 · 중국어</label><div class="translate-row"><input class="form-input" id="note-example-zh"/><button class="btn-secondary" id="btn-match-example" type="button">예문 매칭</button></div></div>
+            <div><label class="field-label" for="note-example-pinyin">응용 예문 · 병음</label><input class="form-input" id="note-example-pinyin"/></div>
+          </div>
+          <div style="margin-bottom:8px"><label class="field-label" for="note-example">응용 예문 · 한국어 뜻 / 기존 메모</label><textarea class="form-input" id="note-example" rows="2"></textarea></div>
+          <div id="note-ai-tools"><button class="btn-ghost" id="btn-ai-supplement" type="button" hidden>기기 내 AI 보충 생성</button></div>
+        </details>
+        <details id="note-match-info" style="margin:6px 0 10px">
+          <summary class="course-meta">매칭 옵션 · 출처 확인</summary>
+          <div class="translate-row" style="margin:8px 0"><label class="field-label" for="note-input-type">입력 언어</label><select class="form-select" id="note-input-type" style="width:auto"><option value="auto">자동 판별</option><option value="pinyin">병음</option><option value="zh">중국어</option><option value="ko">한국어</option><option value="en">영어</option></select></div>
+          <div id="note-input-info" class="course-meta">자동 번역 시 입력 문장만 MyMemory에 전송될 수 있습니다. 개인정보는 입력하지 마세요.</div>
+          <div id="note-source-check" class="course-meta"></div>
+          <div id="note-match-detail" class="course-meta">보충 설명과 예문은 교재 원문과 구분합니다.</div>
+        </details>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
           <button class="btn-ghost" id="btn-cancel-edit" type="button" style="display:none;">수정 취소</button>
           <button class="btn-primary" id="btn-add-note" type="button">+ 노트에 저장</button>
@@ -847,13 +874,13 @@
       <div class="toolbar">
         <div class="filter-group" id="note-section-filters">
           <button class="pill active" data-sec="all">전체</button>
-          <button class="pill" data-sec="오늘의 주제">⭐ 메인 페이지</button>
-          <button class="pill" data-sec="못 외운 단어">어휘/단어</button>
-          <button class="pill" data-sec="오늘의 대화">대화</button>
-          <button class="pill" data-sec="어법 포인트">어법</button>
-          <button class="pill" data-sec="고수가 되는 지름길">지름길</button>
-          <button class="pill" data-sec="표현 한 걸음 더">한걸음더</button>
-          <button class="pill" data-sec="나만의 팁">💡 나만의 팁</button>
+          <button class="pill section-purpose" data-sec="오늘의 주제"><span>메인 페이지</span><small>제목·학습 목표</small></button>
+          <button class="pill section-purpose" data-sec="못 외운 단어"><span>단어 익히기</span><small>어휘·발음·뜻</small></button>
+          <button class="pill section-purpose" data-sec="오늘의 대화"><span>오늘의 대화</span><small>회화·해석</small></button>
+          <button class="pill section-purpose" data-sec="어법 포인트"><span>어법 포인트</span><small>문법·문형</small></button>
+          <button class="pill section-purpose" data-sec="고수가 되는 지름길"><span>고수가 되는 지름길</span><small>실용 표현·활용 팁</small></button>
+          <button class="pill section-purpose" data-sec="표현 한 걸음 더"><span>표현 한 걸음 더</span><small>추가 표현·예문·단어</small></button>
+          <button class="pill section-purpose" data-sec="나만의 팁"><span>나만의 팁</span><small>개인 학습 메모</small></button>
         </div>
         <div class="filter-group">
           <select class="form-select" id="note-lesson-filter" style="width:165px; padding:5px 8px; font-size:0.8rem;">
@@ -1560,8 +1587,9 @@
     function detect(s,mode="auto"){if(mode!=="auto")return mode;if(K.test(s))return"ko";if(H.test(s))return"zh";if(exactPy(s).length)return"pinyin";const w=s.split(/[\s,，。.!?！、;:'’\-]+/).filter(Boolean);if(w.length&&w.every(v=>/^[a-züv:āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ1-5]+$/i.test(v)&&segments(py(v))))return /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü1-5]/i.test(s)||w.length>=3?"pinyin":"ambiguous";return /^[\p{Script=Latin}\p{P}\p{N}\s]+$/u.test(s)?"en":"unknown";}
     let revision=0,matching=false,dirtyInput=false,supplementOrigin="",lastMatch="";
     const status=s=>N("translate-status").textContent=s,detail=s=>N("note-match-detail").textContent=s;
-    function busy(v){matching=v;["btn-translate","btn-translate-ko","btn-match-pinyin","btn-match-meaning","btn-match-example","btn-ai-supplement","btn-add-note"].forEach(id=>N(id).disabled=v);}
+    function busy(v){matching=v;["btn-translate","btn-match-example","btn-ai-supplement","btn-add-note"].forEach(id=>N(id).disabled=v);}
     function clearCandidates(){N("note-candidates").hidden=true;N("note-candidates").innerHTML="";}
+    const SECTION_LABELS={"오늘의 주제":{"name":"메인 페이지","purpose":"제목·학습 목표"},"못 외운 단어":{"name":"단어 익히기","purpose":"어휘·발음·뜻"},"오늘의 대화":{"name":"오늘의 대화","purpose":"회화·해석"},"어법 포인트":{"name":"어법 포인트","purpose":"문법·문형"},"고수가 되는 지름길":{"name":"고수가 되는 지름길","purpose":"실용 표현·활용 팁"},"표현 한 걸음 더":{"name":"표현 한 걸음 더","purpose":"추가 표현·예문·단어"},"나만의 팁":{"name":"나만의 팁","purpose":"개인 학습 메모"}};
     const topicMode=()=>read("note-section")==="오늘의 주제";
     function topicParts(n){
       const raw=String(n.zh||""),i=raw.indexOf("💬");
@@ -1572,14 +1600,16 @@
     function syncTopicForm(){
       const topic=topicMode();
       N("note-topic-fields").hidden=!topic;N("note-expression-fields").hidden=topic;N("note-ai-tools").hidden=topic;
-      N("note-input-label").textContent=topic?"교재 제목 입력 · 중국어 / 병음 / 한국어 / 영어":"자유 입력 · 한국어 / 영어 / 중국어 / 병음";
-      N("note-zh-label").textContent=topic?"교재 제목 · 중국어 원문":"중국어 원문";
-      N("note-pinyin-label").textContent=topic?"제목 병음 · 성조":"병음 · 성조";
-      N("note-source-label").textContent=topic?"제목 한국어 뜻":"한국어 뜻";
-      N("btn-translate").textContent=topic?"🔄 제목 자동 매칭":"🔄 전체 자동 매칭";
-      N("note-input").placeholder=topic?"교재에 적힌 제목을 입력하세요":"예: you zhi zhe shi jing cheng, jiayou!";
+      const s=read("note-section");
+      N("note-zh-label").textContent=topic?"교재 제목":s==="못 외운 단어"?"단어·표현":s==="오늘의 대화"?"대화 문장":s==="어법 포인트"?"문법·문형":s==="표현 한 걸음 더"?"추가 표현·예문":"학습 표현·문장";
+      N("note-zh").rows=topic?1:3;N("note-pinyin").rows=topic?1:3;N("note-source").rows=topic?1:3;
+      N("note-zh").placeholder=topic?"중국어·병음·한국어·영어 중 하나 입력":"한 문장 또는 단어씩 줄바꿈하여 입력";
+      N("note-pinyin-label").textContent="병음 · 성조";N("note-source-label").textContent="한국어 뜻";
+      N("note-vocabulary-fields").hidden=s!=="표현 한 걸음 더";
+      N("note-extra-label").textContent=s==="어법 포인트"?"문법 설명 · 응용 예문":s==="고수가 되는 지름길"?"활용 팁 · 예문":"추가 설명 · 응용 예문 (선택)";
+      if(topic)N("note-expression-fields").open=false;
       const prior=topic&&existingTopic();N("btn-edit-existing-topic").hidden=!prior;
-      N("note-topic-hint").textContent=prior?"선택한 회차의 메인 페이지가 이미 있습니다. 기존 카드를 수정하면 중복 등록을 방지할 수 있습니다.":"직접 입력과 PDF 분석 모두 제목·병음·뜻·말풍선·학습 목표를 같은 형식으로 기록합니다. 미확인 목표는 비워 두고 나중에 보완하세요.";
+      N("note-topic-hint").textContent=prior?"이 회차의 메인 페이지가 이미 등록되어 있습니다.":"";
     }
     N("btn-edit-existing-topic").addEventListener("click",()=>{const n=existingTopic();if(n)window.editNote(n.id);});
     function signature(){return (topicMode()?["note-zh","note-pinyin","note-source"]:["note-zh","note-pinyin","note-source","note-example-zh","note-example-pinyin","note-example"]).map(read).join("\u0001");}
@@ -1611,17 +1641,124 @@
     }
     async function exampleMatch(){const zh=read("note-example-zh");if(!H.test(zh)){status("예문 중국어를 입력하세요.");return;}const rev=++revision;busy(true);try{const c=examples.find(x=>norm(x.exampleZh)===norm(zh)),r=c?[{status:"fulfilled",value:c.examplePinyin},{status:"fulfilled",value:c.exampleMeaning}]:await Promise.allSettled([pronunciation(zh),translate(zh,"zh-CN","ko")]);if(rev!==revision)return;N("note-example-pinyin").value=r[0].status==="fulfilled"?r[0].value:"";N("note-example").value=r[1].status==="fulfilled"?r[1].value:"";supplementOrigin="개인 입력 예문 · 자동 매칭";lastMatch=signature();status(r.every(x=>x.status==="fulfilled")?"✅ 예문 매칭 완료":"예문 부분 매칭 · 누락 확인");}finally{if(rev===revision)busy(false);}}
     function resetMatch(){++revision;busy(false);clearCandidates();dirtyInput=false;supplementOrigin="";lastMatch="";N("note-input").value="";N("note-input-type").value="auto";["note-pattern","note-context","note-example-pinyin"].forEach(id=>N(id).value="");N("note-source-check").textContent="";detail("보충 설명과 예문은 교재 원문과 구분합니다.");}
-    function fromField(id,t){const s=read(id);if(!s){status("입력값이 없습니다.");return;}N("note-input").value=s;N("note-input-type").value=t;return match(s,t);}
-    N("btn-translate").addEventListener("click",()=>match());
-    N("btn-translate-ko").addEventListener("click",()=>fromField("note-zh","zh"));
-    N("btn-match-pinyin").addEventListener("click",()=>fromField("note-pinyin","pinyin"));
-    N("btn-match-meaning").addEventListener("click",()=>fromField("note-source","auto"));
+
+  // Interpret stored notes without silently aligning unequal lists. The original data is not mutated.
+  function splitEntries(value,section,kind="zh"){
+    const s=String(value||"").trim();if(!s)return [];
+    const delim=section==="못 외운 단어"?/\s+\/\s+|\r?\n|\s*·\s*/:/\s+\/\s+|\r?\n/;
+    const a=s.split(delim).map(v=>v.trim());
+    if(a.length>1)return a;
+    if(["오늘의 대화","표현 한 걸음 더"].includes(section)){
+      const parts=s.match(/[^。！？.!?]+[。！？.!?]+|[^。！？.!?]+$/g)?.map(x=>x.trim()).filter(Boolean)||[];
+      if(parts.length>1)return parts;
+    }
+    return [s];
+  }
+  function isReading(s){return !!s&&!H.test(s)&&!K.test(s)&&/[\p{Script=Latin}]/u.test(s);}
+  function entryView(n){
+    const s=n.section,z=splitEntries(n.zh,s),p=splitEntries(n.pinyin,s,"pinyin"),m=splitEntries(n.source,s,"meaning");
+    const pAligned=p.length===z.length&&p.every(x=>!x||isReading(x)),mAligned=m.length===z.length;
+    const rows=z.map((v,i)=>{
+      const inline=s==="못 외운 단어"?v.match(/^(.+?)\s*[\(（]([^()（）]+)[\)）]$/):null;
+      const inlineReading=inline&&isReading(inline[2])?inline[2]:"";
+      return {zh:inlineReading?inline[1]:v,pinyin:inlineReading||(pAligned?p[i]:"")||"",meaning:mAligned?m[i]||"":"",readingOrigin:inlineReading||pAligned?"stored":""};
+    });
+    return {rows,unmatchedReading:pAligned||s==="못 외운 단어"&&rows.every(x=>x.pinyin)? "":String(n.pinyin||""),unmatchedMeaning:mAligned?"":String(n.source||"")};
+  }
+  function vocabRows(s){
+    return String(s||"").split(/\r?\n/).map(v=>v.trim()).filter(Boolean).map(line=>{
+      const a=line.split(/\s*[|｜\t]\s*/);
+      return {zh:a[0]||"",pinyin:a[1]||"",meaning:a.slice(2).join(" | ")||""};
+    });
+  }
+  const vocabToText=rows=>(Array.isArray(rows)?rows:[]).map(x=>[x.zh,x.pinyin,x.meaning].map(v=>String(v||"")).join(" | ")).join("\n");
+  function oldExampleRows(n){
+    if(n.section!=="표현 한 걸음 더"||n.exampleZh||!n.example)return {rows:[],unparsed:String(n.example||"")};
+    const list=String(n.example).split(/\s*·\s*|\r?\n/).filter(Boolean),rows=[],unparsed=[];
+    for(const t of list){const m=t.trim().match(/^(.+?)\s*[\(（]([^()（）]+)[\)）]$/);
+      if(m&&H.test(m[1])&&K.test(m[2]))rows.push({zh:m[1].trim(),pinyin:"",meaning:m[2].trim()});else unparsed.push(t);}
+    return {rows,unparsed:unparsed.join("\n")};
+  }
+  async function resolveEntry(raw,p="",m="",mode="auto"){
+    let zh=String(raw||"").trim(),type=detect(zh,mode);
+    if(!zh)return {zh:"",pinyin:p,meaning:m};
+    if(type==="pinyin"||type==="ambiguous"){
+      const known=exactPy(zh);
+      if(known.length===1)return {zh:known[0].zh,pinyin:known[0].pinyin,meaning:m||known[0].meaning};
+      return {zh,pinyin:p||zh,meaning:m,unresolved:true};
+    }
+    if(type==="ko"||type==="en"){const translated=await translate(zh,type,"zh-CN").catch(()=>"");if(!translated)return {zh,pinyin:p,meaning:m,unresolved:true};if(type==="ko")m=m||zh;zh=translated;}
+    if(!H.test(zh))return {zh,pinyin:p,meaning:m,unresolved:true};
+    const known=exactZh(zh);
+    if(known)return {zh,pinyin:p||known.pinyin,meaning:m||known.meaning};
+    const r=await Promise.allSettled([p&&isReading(p)?Promise.resolve(p):pronunciation(zh),m&&K.test(m)?Promise.resolve(m):translate(zh,"zh-CN","ko")]);
+    return {zh,pinyin:r[0].status==="fulfilled"?r[0].value:p,meaning:r[1].status==="fulfilled"?r[1].value:m,unresolved:r.some(x=>x.status==="rejected")};
+  }
+  async function matchPrimary(){
+    const section=read("note-section"),input=read("note-zh")||read("note-pinyin")||read("note-source");
+    const v=section==="표현 한 걸음 더"?vocabRows(read("note-vocabulary")):[];
+    if(!input&&!v.length){status("학습할 제목·문장 또는 단어를 입력하세요.");return;}
+    const rows=topicMode()?[input]:splitEntries(input,section);
+    if(rows.length<=1&&!v.length){
+      const t=read("note-zh")?read("note-input-type"):read("note-pinyin")?"pinyin":"ko";
+      N("note-input").value=input;await match(input,t);if(H.test(read("note-zh"))&&!dirtyInput)N("note-input-type").value="auto";return;
+    }
+    if(rows.length+v.length>40){status("한 번에 40개 이하의 문장·단어를 입력하세요.");return;}
+    const rev=++revision;clearCandidates();busy(true);status("문장·단어별 매칭 중...");
+    const p=splitEntries(read("note-pinyin"),section),m=splitEntries(read("note-source"),section);
+    let results=[],words=[];
+    try{
+      for(const [i,row] of rows.entries()){
+        if(rev!==revision)return;status("문장 매칭 "+(i+1)+"/"+rows.length);
+        results.push(await resolveEntry(row,p.length===rows.length?p[i]:"",m.length===rows.length?m[i]:"",read("note-input-type")));
+      }
+      for(const [i,row] of v.entries()){
+        if(rev!==revision)return;status("하단 단어 매칭 "+(i+1)+"/"+v.length);
+        words.push(await resolveEntry(row.zh,row.pinyin,row.meaning,"auto"));
+      }
+      if(rev!==revision)return;
+      N("note-zh").value=results.map(x=>x.zh).join("\n");N("note-pinyin").value=results.map(x=>x.pinyin||"").join("\n");N("note-source").value=results.map(x=>x.meaning||"").join("\n");
+      N("note-vocabulary").value=vocabToText(words);N("note-input").value=input;N("note-input-type").value="auto";dirtyInput=false;lastMatch=signature();
+      const bad=[...results,...words].filter(x=>x.unresolved||!x.pinyin||!x.meaning).length;
+      status(bad?"부분 매칭 · "+bad+"개 확인 필요":"✅ 문장·단어 매칭 완료");
+      detail("입력한 문장과 하단 단어를 각각 대응했습니다. 교재 원문 대조 여부와는 별개입니다.");
+      checkContext();
+    }finally{if(rev===revision)busy(false);}
+  }
+  function rowHtml(row,i,word=false){
+    const z=escapeHtml(row.zh),p=escapeHtml(row.pinyin),m=escapeHtml(row.meaning);
+    const reading=p||'<span class="course-meta">병음 미등록</span>';
+    const meaning=m||'<span class="course-meta">뜻 미등록</span>';
+    const zhCls=hideZh?" blur-hide":"",koCls=hideKo?" blur-hide":"";
+    const raw=String(row.zh||"");
+    const safeSpeech=escapeHtml(encodeURIComponent(raw));
+    if(word)return '<div class="entry-vocab"><span class="'+zhCls+'" data-reveal-entry><strong>'+z+'</strong></span><span class="'+zhCls+'" data-reveal-entry>'+reading+'</span><span class="'+koCls+'" data-reveal-entry>'+meaning+'</span></div>';
+    return '<div class="learning-entry"><div class="entry-number">'+(i+1)+'</div><div class="note-zh'+zhCls+'" data-reveal-entry>'+z+'</div><div class="entry-reading'+zhCls+'" data-reveal-entry>'+reading+'</div><div class="entry-meaning'+koCls+'" data-reveal-entry>'+meaning+'</div>'+(H.test(raw)?'<div class="entry-actions"><button class="link-btn" data-entry-speak="'+safeSpeech+'">🔊 발음</button><a class="link-btn yg" href="https://youglish.com/pronounce/'+safeSpeech+'/chinese/cn" target="_blank" rel="noopener">YouGlish</a></div>':'')+'</div>';
+  }
+  function entriesHtml(n){
+    const v=entryView(n),word=n.section==="못 외운 단어";
+    const old=oldExampleRows(n);
+    let html=v.rows.map((r,i)=>rowHtml(r,i,word)).join("");
+    if(!html&&n.source)html='<div class="entry-meaning'+(hideKo?" blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.source)+'</div>';
+    if(v.unmatchedReading||v.unmatchedMeaning&&v.rows.length)html+='<details class="note-extra"><summary>기존 병음·뜻 (문장별 대응 확인 필요)</summary>'+ (v.unmatchedReading?'<div class="'+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(v.unmatchedReading)+'</div>':'')+(v.unmatchedMeaning?'<div class="'+(hideKo?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(v.unmatchedMeaning)+'</div>':'')+'</details>';
+    if(n.section==="표현 한 걸음 더"){
+      if(old.rows.length)html+='<div class="note-subsection">기존 추가 예문 · 교재 대조 전</div>'+old.rows.map((r,i)=>rowHtml(r,i+v.rows.length)).join("");
+      if(n.exampleZh)html+='<div class="note-subsection">응용 예문 · '+escapeHtml(n.supplementOrigin||"출처 미확인")+'</div>'+rowHtml({zh:n.exampleZh,pinyin:n.examplePinyin,meaning:n.example},v.rows.length+old.rows.length);
+      if(!n.exampleZh&&old.unparsed)html+='<details class="note-extra"><summary>기존 추가 메모</summary>'+escapeHtml(old.unparsed)+'</details>';
+      const words=Array.isArray(n.vocabulary)?n.vocabulary:[];
+      html+='<div class="note-extra"><strong>단어</strong>'+ (words.length?words.map((r,i)=>rowHtml(r,i,true)).join(""):'<p class="course-meta">교재 하단 단어 미등록 · 원문 대조 필요</p>')+'</div>';
+    }
+    return html;
+  }
+
+    N("btn-translate").addEventListener("click",matchPrimary);
     N("btn-match-example").addEventListener("click",exampleMatch);
-    N("note-input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();match();}});
-    ["note-input","note-input-type"].forEach(id=>N(id).addEventListener(id==="note-input"?"input":"change",()=>{++revision;busy(false);clearCandidates();dirtyInput=true;status("입력 변경 · 전체 자동 매칭으로 갱신하세요.");}));
+    N("note-zh").addEventListener("keydown",e=>{if(e.key==="Enter"&&topicMode()&&!e.isComposing){e.preventDefault();matchPrimary();}});
+    N("note-input-type").addEventListener("change",()=>{++revision;busy(false);clearCandidates();status("입력 언어 변경 · 자동 매칭으로 갱신하세요.");});
+    N("note-vocabulary").addEventListener("input",()=>{++revision;busy(false);clearCandidates();});
     N("note-lesson").addEventListener("change",()=>{if(editingNoteId===null&&!read("note-input")&&!read("note-zh")&&!read("note-source")&&!read("note-learning-goals")&&!read("note-topic-bubble"))N("note-section").value="오늘의 주제";syncTopicForm();checkContext();});
     N("note-section").addEventListener("change",()=>{++revision;busy(false);clearCandidates();syncTopicForm();checkContext();if(topicMode())detail("교재 제목과 실제 학습 목표를 기록합니다. 일반 표현의 보충 설명과 예문은 표시하지 않습니다.");else detail("보충 설명과 예문은 교재 원문과 구분합니다.");});
-    Object.keys(map).forEach(id=>N(id).addEventListener("input",()=>{++revision;busy(false);clearCandidates();dirtyInput=false;detail("직접 수정됨 · 관련 항목의 일치 여부를 확인하거나 다시 매칭하세요.");checkContext();}));
+    Object.keys(map).forEach(id=>N(id).addEventListener("input",()=>{++revision;busy(false);clearCandidates();dirtyInput=false;if(id==="note-zh")N("note-input").value=read("note-zh");detail("직접 수정됨 · 원문·병음·뜻의 대응을 확인하세요.");checkContext();}));
     N("btn-ai-supplement").addEventListener("click",async()=>{const zh=read("note-zh");if(!zh)return;const rev=++revision;busy(true);try{const a=await supplemental(zh,read("note-source"));if(rev!==revision)return;if(!a){status("AI 보충 생성 실패 · 기존 내용 유지");return;}["note-pattern","note-context","note-example-zh","note-example-pinyin","note-example"].forEach(id=>N(id).value=a[map[id]]||"");supplementOrigin=a.origin;lastMatch=signature();status("보충 생성 · 검토 필요");detail(supplementOrigin);}finally{if(rev===revision)busy(false);}});
     aiReady().then(r=>N("btn-ai-supplement").hidden=!r);
     syncTopicForm();
@@ -1630,7 +1767,7 @@
       const n = studyNotes.find(x => x.id === id);
       if (!n) return;
       resetMatch();
-      N("note-topic-bubble").value="";N("note-learning-goals").value="";
+      N("note-topic-bubble").value="";N("note-learning-goals").value="";N("note-vocabulary").value=vocabToText(n.vocabulary);N("note-expression-fields").open=false;N("note-match-info").open=false;
       editingNoteId = id;
       const sel = document.getElementById("note-lesson");
       if ([...sel.options].some(o => o.value === n.lesson)) sel.value = n.lesson;
@@ -1669,7 +1806,7 @@
       document.getElementById("note-pinyin").value = "";
       document.getElementById("note-example-zh").value = "";
       document.getElementById("note-example").value = "";
-      N("note-topic-bubble").value="";N("note-learning-goals").value="";syncTopicForm();
+      N("note-topic-bubble").value="";N("note-learning-goals").value="";N("note-vocabulary").value="";N("note-expression-fields").open=false;N("note-match-info").open=false;syncTopicForm();
       document.getElementById("btn-add-note").textContent = "+ 노트에 저장";
       document.getElementById("btn-cancel-edit").style.display = "none";
     }
@@ -1685,7 +1822,7 @@
         if(matching||dirtyInput){status("제목 자동 매칭을 완료하거나 제목을 직접 입력한 후 저장하세요.");return;}
         const zh=read("note-zh"),pinyin=read("note-pinyin"),source=read("note-source"),learningGoals=read("note-learning-goals"),topicBubble=read("note-topic-bubble");
         if(!zh&&!source){status("교재 제목을 입력하세요.");return;}
-        if(zh&&!H.test(zh)){status("중국어 제목에 한자가 없습니다.");return;}
+        if(zh&&!H.test(zh)){status("병음·한국어·영어로 입력했다면 자동 매칭을 먼저 누르세요.");return;}
         if(source&&!K.test(source)){status("제목 한국어 뜻을 확인하세요.");return;}
         if(pinyin&&H.test(pinyin)){status("제목 병음에 한자가 들어 있습니다.");return;}
         // Allow a partial main page rather than inventing a missing textbook objective.
@@ -1706,11 +1843,11 @@
       if(matching||dirtyInput){status("새 입력의 매칭이 끝나지 않았습니다. 매칭 또는 직접 수정 후 저장하세요.");return;}
       if(!source&&!zh){alert("중국어 또는 한국어 뜻을 입력하세요.");return;}
       if(editingNoteId===null&&source&&!K.test(source)){status("한국어 뜻란에 영어 또는 병음이 남아 있습니다. 다시 매칭하세요.");return;}
-      if(editingNoteId===null&&zh&&!H.test(zh)){status("중국어란에 한자가 없습니다. 다시 매칭하세요.");return;}
+      if(zh&&!H.test(zh)&&!(editingNoteId!==null&&studyNotes.some(n=>n.id===editingNoteId&&n.zh===zh))){status("병음·한국어·영어 입력은 자동 매칭을 먼저 누르세요.");return;}
       if(editingNoteId===null&&pinyin&&H.test(pinyin)){status("병음란에 한자가 있습니다. 다시 매칭하세요.");return;}
       if(editingNoteId===null&&checkContext().some(n=>n.section===section)&&!confirm("같은 회차·항목에 동일 표현이 있습니다. 별도 저장할까요?"))return;
       if((!zh||!pinyin||!source||lastMatch!==signature())&&!confirm("누락 또는 직접 수정된 항목이 있습니다. 현재 내용으로 저장할까요?"))return;
-      const extra={inputText:read("note-input"),pattern:read("note-pattern"),context:read("note-context"),examplePinyin:read("note-example-pinyin"),supplementOrigin:supplementOrigin||"개인 입력 · 교재 원문 미확인"};
+      const extra={inputText:read("note-input")||zh||source,pattern:read("note-pattern"),context:read("note-context"),examplePinyin:read("note-example-pinyin"),supplementOrigin:supplementOrigin||"개인 입력 · 교재 원문 미확인",...(section==="표현 한 걸음 더"?{vocabulary:vocabRows(read("note-vocabulary"))}:{})};
       if (editingNoteId !== null) {
         studyNotes = studyNotes.map(n => n.id === editingNoteId ? { ...n, lesson, section, source, zh, pinyin, exampleZh, example, ...extra, ...(n.zh!==zh?{sourceVerified:false}:{}) } : n);
         document.getElementById("translate-status").textContent = "✅ 수정 완료!";
@@ -1761,20 +1898,13 @@
     ];
 
     function getRelatedHtml(n) {
-      const text = `${n.keyword || ""} ${n.zh || ""}`;
-      const curNum = (n.lesson || "").match(/(\d+강)/)?.[1] || "";
-      const hit = RELATED_LINKS.find(r => text.includes(r.match));
-      if (!hit) return "";
-      const otherLessons = hit.lessons.filter(l => l !== curNum);
-      if (!otherLessons.length && !hit.note) return "";
-      const chips = otherLessons.map(l =>
-        `<button class="rel-chip" onclick="filterNoteByLessonNum('${l}')" title="${l} 노트로 이동">${l}</button>`
-      ).join("");
-      const compareBtn = otherLessons.length > 0
-        ? `<button class="rel-chip" onclick="searchNoteKeyword('${escapeHtml(hit.query)}')" title="'${escapeHtml(hit.query)}' 포함 카드 모아보기">모아보기</button>`
-        : "";
-      const noteSpan = hit.note ? `<span class="rel-tag">${escapeHtml(hit.note)}</span>` : "";
-      return `<div class="related-bar"><span>🔗</span>${chips}${compareBtn}${noteSpan}</div>`;
+      const text=String(n.zh||"")+" "+String(n.keyword||"");
+      const hit=RELATED_LINKS.find(r=>r.match.length>=2&&text.includes(r.match));
+      const kw=hit?.match||(String(n.keyword||"").length>=2?String(n.keyword):"");
+      if(!kw)return "";
+      const lessons=[...new Set(studyNotes.filter(x=>x.lesson!==n.lesson&&[x.zh,x.keyword,x.topicBubble,x.exampleZh,x.example,vocabToText(x.vocabulary)].some(v=>String(v||"").includes(kw))).map(x=>x.lesson))].slice(0,4);
+      if(!lessons.length&&!hit?.note)return "";
+      return '<div class="related-bar"><span>🔗</span>'+lessons.map(l=>'<button class="rel-chip" data-note-related="'+escapeHtml(encodeURIComponent(l))+'">'+escapeHtml(l)+'</button>').join("")+(hit?.note?'<span class="rel-tag">'+escapeHtml(hit.note)+'</span>':"")+'</div>';
     }
 
     window.filterNoteByLessonNum = (numStr) => {
@@ -1815,7 +1945,7 @@
         const matchSec = activeNoteSec === "all" || n.section === activeNoteSec;
         const matchLesson = activeNoteLesson === "all" || n.lesson === activeNoteLesson;
         const q = noteSearchQuery.toLowerCase();
-        const matchQ = !q || [n.lesson,n.section,n.source,n.zh,n.pinyin,n.example,n.exampleZh,n.examplePinyin,n.pattern,n.context,n.keyword,n.inputText,n.learningGoals,n.topicBubble].some(v=>String(v||"").toLowerCase().includes(q));
+        const matchQ = !q || [n.lesson,n.section,SECTION_LABELS[n.section]?.name,SECTION_LABELS[n.section]?.purpose,n.source,n.zh,n.pinyin,n.example,n.exampleZh,n.examplePinyin,n.pattern,n.context,n.keyword,n.inputText,n.learningGoals,n.topicBubble,vocabToText(n.vocabulary)].some(v=>String(v||"").toLowerCase().includes(q));
         return matchSec && matchLesson && matchQ;
       });
       if (!filtered.length) {
@@ -1830,19 +1960,19 @@
         const etyUrl = `https://hanja.dict.naver.com/#/search?query=${qKw}`;
         const topic=n.section==="오늘의 주제",parts=topic?topicParts(n):null,shownZh=topic?parts.title:n.zh;
         const canMove=n.section==="나만의 팁"&&!studyNotes.some(x=>x.lesson===n.lesson&&x.section==="오늘의 주제");
-        const exText=[n.exampleZh,n.examplePinyin,topic&&parts.oldGoals?"":n.example].filter(Boolean).join("\n");
+        const more=n.section==="표현 한 걸음 더";
+        const exText=more?"":[n.exampleZh,n.examplePinyin,topic&&parts.oldGoals?"":n.example].filter(Boolean).join("\n");
         return `
           <div class="note-card ${/일본어|^jp1|^Japanese/i.test(n.lesson || "") ? "is-held" : ""}">
             <div class="note-card-head">
               <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                <span class="badge ${n.section === "나만의 팁" ? "book" : "zh"}">${topic ? "⭐ 메인 페이지" : n.section === "나만의 팁" ? "💡 나만의 팁" : escapeHtml(n.section)}</span>
+                <span class="badge ${n.section === "나만의 팁" ? "book" : "zh"}">${escapeHtml(SECTION_LABELS[n.section]?.name||n.section)}</span>
                 <span class="badge pdf">${escapeHtml(n.lesson)}</span>${/일본어|^jp1|^Japanese/i.test(n.lesson || "") ? '<span class="badge hold">⏸ 보류</span>' : ""}
               </div>
-              <span class="course-meta">${n.createdAt || ""}</span>
+              <span class="course-meta">${escapeHtml(n.createdAt || "")}</span>
             </div>
-            ${shownZh ? `<div class="note-zh ${hideZh ? "blur-hide" : ""}" onclick="this.classList.toggle('revealed')">${escapeHtml(shownZh)}</div>` : ""}
-            ${n.pinyin ? `<div class="course-meta ${hideZh ? "blur-hide" : ""}" style="font-size:0.86rem;white-space:pre-wrap" onclick="this.classList.toggle('revealed')">${escapeHtml(n.pinyin)}</div>` : ""}
-            ${n.source ? `<div class="note-ko ${hideKo ? "blur-hide" : ""}" onclick="this.classList.toggle('revealed')">${escapeHtml(n.source)}</div>` : ""}
+            ${topic?'<div class="note-zh '+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(shownZh)+'</div>'+(n.pinyin?'<div class="entry-reading '+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.pinyin)+'</div>':"")+(n.source?'<div class="entry-meaning '+(hideKo?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.source)+'</div>':""):entriesHtml(n)}
+            ${n.sourceVerified===true&&n.pdfFilename&&n.pdfPage?'<div class="course-meta">'+escapeHtml(n.pdfFilename)+' · PDF '+escapeHtml(n.pdfPage)+'쪽</div>':'<div class="course-meta">교재 원문 대조 전 · 기존/개인 학습 노트</div>'}
             ${topic&&parts.bubble ? `<div class="topic-bubble ${hideZh?"blur-hide":""}" onclick="this.classList.toggle('revealed')">💬 ${escapeHtml(parts.bubble)}</div>` : ""}
             ${topic ? `<div class="note-extra"><strong>학습 목표</strong><div class="topic-goals">${parts.goals?escapeHtml(parts.goals):'<span class="course-meta">학습 목표 미등록 · 교재 확인 후 추가</span>'}</div></div>` : ""}
             ${topic&&(n.pattern||n.context||exText)?'<details class="note-extra"><summary>추가 학습 메모 (교재 메인 페이지와 구분)</summary>':""}
@@ -1863,6 +1993,9 @@
           </div>
         `;
       }).join("");
+      list.querySelectorAll("[data-reveal-entry]").forEach(e=>e.addEventListener("click",()=>e.classList.toggle("revealed")));
+      list.querySelectorAll("[data-entry-speak]").forEach(e=>e.addEventListener("click",()=>window.speakZh(decodeURIComponent(e.dataset.entrySpeak))));
+      list.querySelectorAll("[data-note-related]").forEach(e=>e.addEventListener("click",()=>window.jumpToLessonNotes(decodeURIComponent(e.dataset.noteRelated),true)));
     }
 
     document.getElementById("note-lesson-filter").addEventListener("change", e => {
@@ -1874,6 +2007,7 @@
       document.querySelectorAll("#note-section-filters .pill").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       activeNoteSec = btn.dataset.sec;
+      if(editingNoteId===null&&activeNoteSec!=="all"&&!read("note-zh")&&!read("note-pinyin")&&!read("note-source")&&!read("note-learning-goals")&&!read("note-topic-bubble")&&!read("note-vocabulary")){N("note-section").value=activeNoteSec;syncTopicForm();}
       renderNotes();
     }));
     document.getElementById("note-search").addEventListener("input", e => {
