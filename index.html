@@ -660,6 +660,23 @@
       color: var(--muted);
       font-weight: 600;
     }
+
+    .badge.hold { background:#626974; color:#fff; }
+    .stat-card-hold,.course-card.is-held,.guide-card.is-held,.note-card.is-held,.slot.is-held { background:#e2e4e7;border-color:#a8adb4;color:#454b55; }
+    .stat-card-hold .stat-label,.is-held .course-title,.is-held .course-meta,.is-held .slot-desc,.is-held .note-zh,.is-held .note-ko {color:#505660;}
+    .course-card.is-held {border-left:6px solid #89909a;}
+    .course-card.is-held .lesson-pill {background:#d5d8dd;border-color:#a8adb4;}
+    .course-card.is-held .lesson-pill-main {color:#505660;cursor:default;}
+    .course-card.is-held .lesson-pill.done {background:#747b85;}
+    .course-card.is-held .lesson-pill.done .lesson-pill-main {color:#fff;}
+    .progress-fill.fill-hold {background:#858b94;}
+    .pill[data-lang="jp"] {color:#626974;border-color:#89909a;}
+    .pill[data-lang="jp"].active {background:#626974;color:#fff;}
+    body.dark .stat-card-hold,body.dark .course-card.is-held,body.dark .guide-card.is-held,body.dark .note-card.is-held,body.dark .slot.is-held {background:#292c31;color:#d1d5db;border-color:#626974;}
+    body.dark .stat-card-hold .stat-label,body.dark .is-held .course-title,body.dark .is-held .course-meta,body.dark .is-held .slot-desc,body.dark .is-held .note-zh,body.dark .is-held .note-ko {color:#c5cbd4;}
+    body.dark .course-card.is-held .lesson-pill {background:#373b42;border-color:#626974;}
+    body.dark .course-card.is-held .lesson-pill-main {color:#c5cbd4;}
+    body.dark .course-card.is-held .lesson-pill.done {background:#626974;}
   </style>
 </head>
 <body>
@@ -697,10 +714,10 @@
         </div>
         <div class="filter-group" id="lang-filters">
           <button class="pill active" data-lang="all">전체 언어</button>
-          <button class="pill" data-lang="zh">1순위 중국어</button>
-          <button class="pill" data-lang="en">2순위 영어</button>
-          <button class="pill" data-lang="jp">3순위 일본어</button>
-          <button class="pill" data-lang="missed" id="pill-missed">⏸ 못함/보류 (0)</button>
+          <button class="pill" data-lang="zh">중국어 · 우선</button>
+          <button class="pill" data-lang="en">영어 · 영작·회화</button>
+          <button class="pill" data-lang="jp">⏸ 일본어 보류</button>
+          <button class="pill" data-lang="missed" id="pill-missed">⏸ 못함 (0)</button>
         </div>
         <div class="filter-group">
           <button class="btn-ghost" id="btn-export">백업(JSON)</button>
@@ -709,7 +726,7 @@
         </div>
       </div>
 
-      <div id="course-list"></div>
+      <div class="tip-box">학습 순서: 초급 중국어 → 중급 중국어 → Easy Writing → 입트영. Power English·귀트영은 선택 학습. 일본어는 보류하여 전체 진도 집계에서 제외합니다.</div><div id="course-list"></div>
     </section>
 
     <section id="tab-notes" class="panel active">
@@ -849,41 +866,19 @@
         <strong>사용법:</strong> 아래 요일별 학습 슬롯을 클릭하면 <strong>예정 → ✓ 완료 → ⏸ 못함(회색)</strong> 순서로 바뀝니다. 위 주간 점검표에 실시간 집계됩니다!
       </div>
       <div class="schedule-grid" id="schedule-grid"></div>
+      <div class="slot is-held" style="margin-top:12px;cursor:default"><div class="slot-time">⏸ 보류</div><div><strong>초급 일본어</strong><div class="slot-desc">정기 학습 및 복습에서 제외 · 기존 진도 보존</div></div></div>
     </section>
 
     <section id="tab-guide" class="panel">
+      <div class="tip-box"><strong>학습 원칙:</strong> 초급 중국어의 질문·인출·문법·변형 학습을 기본으로, Easy Writing의 문장 생성과 입트영의 의견 표현을 결합합니다. 방송 완강보다 실제 문장 사용이 목표입니다. 네 방송의 표본 비교에 따른 운영 순서이며 중급 중국어와 귀트영은 목표·교재 구성에 따른 잠정 판단입니다.</div>
       <div class="guide-grid">
-        <div class="card guide-card">
-          <h3><span class="badge zh">1순위 · 초급</span> 라디오 초급 중국어 (12월 교재 + 6월 PDF)</h3>
-          <ul>
-            <li><strong>목표:</strong> 정확한 성조·기본 어순 익히기 + 핵심 문형 2개 입에 붙이기</li>
-            <li><strong>교재 흐름 활용:</strong> <code>단어 익히기</code> 3분 예습 → 방송 20분 성조 과장해서 따라 읽기 → <code>어법 포인트</code>·<code>표현 한 걸음 더</code> 5문장 소리 내어 2회독</li>
-            <li><strong>복습 팁:</strong> 당월호(12월)는 월·화·수 진도에 맞춰 책으로 보고, 6월 PDF는 <code>📝 학습 노트</code> 가리기 모드로 복습</li>
-          </ul>
-        </div>
-        <div class="card guide-card">
-          <h3><span class="badge zh">1순위 · 중급</span> 라디오 중급 중국어 (6월 PDF)</h3>
-          <ul>
-            <li><strong>목표:</strong> 긴 실전 대화문 청해 + 보어(<code>+成</code>, <code>+过来</code> 등)와 현지 뉘앙스 익히기</li>
-            <li><strong>교재 흐름 활용:</strong> ① <code>生词</code> 모르는 단어만 체크 → ② <code>课文</code> 오디오 먼저 듣고 쉐도잉 1회 → ③ <code>怎么说? 这么说!</code> 5문장 중 실생활에 쓸 2문장만 한국어 보고 중국어로 말해보기</li>
-            <li><strong>복습 팁:</strong> 목·금·토에 집중 배치하고, <code>心灵鸡汤</code>(명언)은 가볍게 1번 읽고 넘기기</li>
-          </ul>
-        </div>
-        <div class="card guide-card">
-          <h3><span class="badge en">2순위</span> 영어 (4개 과정 · 26년 6월 PDF)</h3>
-          <ul>
-            <li><strong>과부하 방지:</strong> 메인 2개(Power English + 입트영) 우선, 귀트영/EW는 격일 배치</li>
-            <li><strong>시간 선택:</strong> 아침 <strong>07:40</strong>(Power English FM) / 오전 <strong>09:00~10:00</strong> / 오후 <strong>15:40</strong> / 저녁 <strong>19:00~20:00</strong> 또는 구독 다시듣기</li>
-            <li><strong>입트영 PDF:</strong> 한국어 지문 보고 영작 시도 → 영어 본문 비교 → Pattern Practice 빈칸</li>
-          </ul>
-        </div>
-        <div class="card guide-card">
-          <h3><span class="badge jp">3순위</span> 일본어 (초급 · 26년 6월 PDF)</h3>
-          <ul>
-            <li><strong>시간 선택:</strong> 아침 <strong>07:40</strong> / 오전 <strong>10:20</strong> / 오후 <strong>16:20·17:00</strong> 또는 구독 다시듣기</li>
-            <li><strong>PDF 활용:</strong> 핵심단어 8개 → 오늘의 집중 코어 문장 확장 → 대화문 2회 따라 읽기</li>
-          </ul>
-        </div>
+        <div class="card guide-card"><h3><span class="badge zh">1순위</span> 초급 중국어 (12월 교재 + 6월 PDF)</h3><ul><li><strong>학습법:</strong> 이전 표현 인출 → 학습 목표 → 단어·성조 → 교재 덮고 듣기 → 어법·어순·유사 표현 → 재청취 → 문장 변형.</li><li><strong>완료 기준:</strong> 배운 문형으로 새로운 일상 문장 2개 말하기.</li></ul></div>
+        <div class="card guide-card"><h3><span class="badge zh">2순위</span> 중급 중국어 (6월 PDF)</h3><ul><li><strong>학습법:</strong> 生词 확인 → 课文 먼저 듣기 → 본문 해설·해석 → 怎么说? 这么说! → 원문 없이 상황별 대화.</li><li><strong>완료 기준:</strong> 새로운 상황에서 질문과 답변 만들기.</li></ul></div>
+        <div class="card guide-card"><h3><span class="badge en">3순위 · 영어 주력</span> Easy Writing</h3><ul><li><strong>학습법:</strong> 오늘의 도전 문장 먼저 영작 → 어순·문형 확인 → 정답 비교 → 주어·시제·단어 교체 → 입으로 하는 영작.</li><li><strong>완료 기준:</strong> 답을 보지 않고 새 문장 2~3개 만들기.</li></ul></div>
+        <div class="card guide-card"><h3><span class="badge en">4순위 · 영어 주력</span> 입이 트이는 영어</h3><ul><li><strong>학습법:</strong> 관심 주제 선택 → 한국어를 보고 자신의 경험 먼저 말하기 → 영어 본문 비교 → 핵심 패턴 2~3개 → STUDY GROUP QUESTIONS.</li><li><strong>완료 기준:</strong> 교재 속 경험을 통암기하지 않고 자신의 경험·의견을 약 1분 말하기.</li></ul></div>
+        <div class="card guide-card"><h3><span class="badge en">5순위 · 선택</span> Power English</h3><ul><li><strong>학습법:</strong> 방송 완강 불필요. 교재 지정 표현 외 본문의 범용 문형 선별 → 유용한 뉘앙스·맥락 확인 → 문장 변형.</li><li><strong>완료 기준:</strong> 실제로 쓸 표현 1~2개를 새 상황에서 사용하기.</li></ul></div>
+        <div class="card guide-card"><h3><span class="badge en">선택 · 청취 보완</span> 귀가 트이는 영어</h3><ul><li><strong>학습법:</strong> 스크립트 없이 먼저 듣기 → 놓친 구간 원인 확인 → 스크립트 대조 → 재청취.</li><li><strong>완료 기준:</strong> 놓쳤던 내용과 근거를 다시 들으며 확인하기. 방송 비교 자료에 포함되지 않아 순위는 잠정적.</li></ul></div>
+        <div class="card guide-card is-held"><h3><span class="badge hold">⏸ 보류</span> 초급 일본어 (6월 PDF)</h3><ul><li><strong>학습법:</strong> 신규 학습 및 정기 복습 보류.</li><li><strong>기록:</strong> 교재와 기존 기록 유지.</li></ul></div>
       </div>
     </section>
   </main>
@@ -892,92 +887,93 @@
     const COURSES = [
       {
         id: "ch1_2612", issue: "2612", format: "book", formatLabel: "📖 12월 · 교재", secondBtn: "교재",
-        lang: "zh", langLabel: "1순위 중국어", name: "라디오 초급 중국어 (26년 12월 · 당월호)",
+        lang: "zh", rank: 1, langLabel: "1순위 · 초급 중국어", name: "라디오 초급 중국어 (26년 12월 · 당월호)",
         schedule: "월·화·수 · 반디 07:20 / 10:40 / 16:40 / 17:20 · 구독 자유복습",
         files: Array.from({length: 14}, (_, i) => `12월_${String(i+1).padStart(2,'0')}강`)
       },
       {
         id: "ch1", issue: "2606", format: "pdf", formatLabel: "📄 6월 · PDF", secondBtn: "PDF",
-        lang: "zh", langLabel: "1순위 중국어", name: "라디오 초급 중국어 (26년 6월 · 과월호)",
+        lang: "zh", rank: 1, langLabel: "1순위 · 초급 중국어 복습", name: "라디오 초급 중국어 (26년 6월 · 과월호)",
         schedule: "구독 다시듣기 + PDF 복습",
         files: [1,2,3,4,5,6,7,8,9,10,11,12,13,14].map(n => `Ch1202606_${String(n).padStart(2,'0')}.pdf`)
       },
       {
         id: "ch2", issue: "2606", format: "pdf", formatLabel: "📄 6월 · PDF", secondBtn: "PDF",
-        lang: "zh", langLabel: "1순위 중국어", name: "라디오 중급 중국어 (26년 6월 · 과월호)",
+        lang: "zh", rank: 2, langLabel: "2순위 · 중급 중국어", name: "라디오 중급 중국어 (26년 6월 · 과월호)",
         schedule: "목·금·토 · 반디 07:20 / 10:40 / 16:40 / 17:20 · 구독 자유복습",
         files: [1,2,3,4,5,6,7,8,9,10,11,12].map(n => `Ch2202606_${String(n).padStart(2,'0')}.pdf`)
       },
       {
         id: "pe", issue: "2606", format: "pdf", formatLabel: "📄 6월 · PDF", secondBtn: "PDF",
-        lang: "en", langLabel: "2순위 영어", name: "Power English (레벨3)",
-        schedule: "월~토 · FM 07:40 / 반디 15:40 / FM 19:40 · 구독 자유복습",
+        lang: "en", rank: 5, langLabel: "5순위 · 선택", name: "Power English (레벨3)",
+        schedule: "선택 학습 · 교재에서 실용 문형 선별 · 방송 완강 불필요",
         files: [8,9,10,11,12,13,15,16,17,18,19,20,22,23,24,25,26,27,29,30].map(n => `Pe202606_${String(n).padStart(2,'0')}.pdf`)
       },
       {
         id: "spk", issue: "2606", format: "pdf", formatLabel: "📄 6월 · PDF", secondBtn: "PDF",
-        lang: "en", langLabel: "2순위 영어", name: "입이 트이는 영어",
-        schedule: "월~토 · 반디 09:40 / 19:40 · 구독 자유복습",
+        lang: "en", rank: 4, langLabel: "4순위 · 의견 표현", name: "입이 트이는 영어",
+        schedule: "영어 주력 · 관심 주제에서 자신의 경험·의견 말하기",
         files: [1,2,3,4,5,8,9,10,11,12,15,16,17,18,19,22,23,24,25,26,29,30].map(n => `Spk202606_${String(n).padStart(2,'0')}.pdf`)
       },
       {
         id: "lc", issue: "2606", format: "pdf", formatLabel: "📄 6월 · PDF", secondBtn: "PDF",
-        lang: "en", langLabel: "2순위 영어", name: "귀가 트이는 영어",
-        schedule: "월~토 · 반디 09:20 / 19:20 · 구독 자유복습",
+        lang: "en", rank: 6, langLabel: "선택 · 청취 보완", name: "귀가 트이는 영어",
+        schedule: "선택 학습 · 놓친 청취 구간만 집중 복습",
         files: [1,2,3,4,5,8,9,10,11,12,15,16,17,18,19,22,23,24,25,26,29,30].map(n => `Lc202606_${String(n).padStart(2,'0')}.pdf`)
       },
       {
         id: "ew", issue: "2606", format: "pdf", formatLabel: "📄 6월 · PDF", secondBtn: "PDF",
-        lang: "en", langLabel: "2순위 영어", name: "Easy Writing",
-        schedule: "월~토 · 반디 09:00 / 19:00 · 구독 자유복습",
+        lang: "en", rank: 3, langLabel: "3순위 · 문장 생성", name: "Easy Writing",
+        schedule: "영어 최우선 · 먼저 영작하고 어순·문형 확인 · 구두 영작",
         files: [1,2,3,4,5,8,9,10,11,12,15,16,17,18,19,22,23,24,25,26,29,30].map(n => `Ew202606_${String(n).padStart(2,'0')}.pdf`)
       },
       {
         id: "jp1", issue: "2606", format: "pdf", formatLabel: "📄 6월 · PDF", secondBtn: "PDF",
-        lang: "jp", langLabel: "3순위 일본어", name: "라디오 초급 일본어",
-        schedule: "월·화·수 · 반디 07:40 / 10:20 / 16:20 / 17:00 · 구독 자유복습",
+        lang: "jp", rank: 99, held: true, langLabel: "⏸ 보류", name: "라디오 초급 일본어",
+        schedule: "신규 학습·복습 일시 보류 · 기존 기록 보존",
         files: [1,2,3,4,5,6,7,8,9,10,11,12,13,14].map(n => `Jp1202606_${String(n).padStart(2,'0')}.pdf`)
       }
     ];
 
+    COURSES.sort((a,b)=>a.rank-b.rank);
     const WEEKLY_SCHEDULE = [
       { dayIndex: 1, title: "월요일", slots: [
-        { time: "07:20~08:00", type: "zh", title: "초급 중국어(07:20) · Power English(07:40)", desc: "아침 일찍 듣기 옵션" },
+        { time: "07:20~08:00", type: "zh", title: "초급 중국어 · 복습 및 문형", desc: "전날 표현 인출 → 오늘의 목표·본문·문형 변형", revision: "priority-1" },
         { time: "11:00~12:30", type: "ballet", title: "발레 (승주T)", desc: "고정 일정" },
         { time: "16:40~17:40", type: "zh", title: "초급 중국어 (16:40 전일 / 17:20 당일)", desc: "오후 발레 후 메인 학습" },
-        { time: "자유 복습", type: "jp", title: "입트영 · 초급 일본어 (EBS 구독)", desc: "이동·저녁 시간에 가볍게" }
+        { time: "자유 복습", type: "en", title: "Easy Writing · 문장 생성", desc: "정답 없이 영작 → 비교 → 구두 영작", revision: "priority-1" }
       ]},
       { dayIndex: 2, title: "화요일", slots: [
-        { time: "07:20~08:00", type: "zh", title: "초급 중국어(07:20) · Power English(07:40)", desc: "아침 루틴 (또는 10:40 반디)" },
+        { time: "07:20~08:00", type: "zh", title: "초급 중국어 · 복습 및 문형", desc: "전날 표현 인출 → 청취 → 새 문장 2개", revision: "priority-1" },
         { time: "12:30~14:00", type: "ballet", title: "발레 (인규T)", desc: "고정 일정" },
-        { time: "16:40~17:40", type: "en", title: "영어·일본어 복습 (반디 / 구독)", desc: "저녁 발레 전 여유 시간" },
+        { time: "16:40~17:40", type: "en", title: "입트영 · 내 경험 말하기", desc: "관심 주제 하나 · 원고 없이 말하기", revision: "priority-1" },
         { time: "21:00~22:30", type: "ballet", title: "발레 (성욱T)", desc: "고정 일정" }
       ]},
       { dayIndex: 3, title: "수요일", slots: [
-        { time: "07:20~08:00", type: "zh", title: "초급 중국어(07:20) · Power English(07:40)", desc: "아침 루틴 (또는 10:40 반디)" },
-        { time: "16:20~17:40", type: "jp", title: "초급 일본어(16:20/17:00) · 중국어(17:20)", desc: "오후 집중 블록" },
-        { time: "19:00~20:00", type: "en", title: "귀트영 · 입트영 (반디 / 구독)", desc: "저녁 화상상담 전 복습" },
+        { time: "07:20~08:00", type: "zh", title: "초급 중국어 · 복습 및 문형", desc: "전날 표현 인출 → 청취 → 새 문장 2개", revision: "priority-1" },
+        { time: "16:20~17:40", type: "zh", title: "초급 중국어 · 6월 교재 복습", desc: "오답 표현 인출 및 문장 변형", revision: "priority-1" },
+        { time: "19:00~20:00", type: "en", title: "Easy Writing · 영작 및 구두 영작", desc: "먼저 답변하고 정답 비교", revision: "priority-1" },
         { time: "20:30~21:30", type: "ballet", title: "해피민트화상상담 (집)", desc: "12/9 구글 캘린더 일정" }
       ]},
       { dayIndex: 4, title: "목요일 (발레 없음)", slots: [
-        { time: "07:20~08:00", type: "zh", title: "중급 중국어(07:20) · Power English(07:40)", desc: "목~토 중급 중국어 시작" },
+        { time: "07:20~08:00", type: "zh", title: "중급 중국어 · 본문과 회화", desc: "기존 표현 복습 → 본문 → 상황별 응용", revision: "priority-1" },
         { time: "16:40~17:40", type: "zh", title: "중급 중국어 (16:40 / 17:20)", desc: "오후 복습 또는 메인" },
         { time: "자유 복습", type: "en", title: "Easy Writing · 입트영 (구독)", desc: "발레 없는 날 여유롭게" }
       ]},
       { dayIndex: 5, title: "금요일 (발레 없음)", slots: [
-        { time: "07:20~08:00", type: "zh", title: "중급 중국어(07:20) · Power English(07:40)", desc: "아침 핵심 블록" },
+        { time: "07:20~08:00", type: "zh", title: "중급 중국어 · 본문과 회화", desc: "핵심 표현 인출 → 상황별 문답", revision: "priority-1" },
         { time: "16:40~17:40", type: "zh", title: "중급 중국어 (16:40 / 17:20)", desc: "오후 복습" },
-        { time: "자유 복습", type: "en", title: "귀트영 · 입트영 (구독)", desc: "평일 영어 마무리" }
+        { time: "자유 복습", type: "en", title: "입트영 · 주제별 자유 발화", desc: "관심 주제의 경험·의견 설명", revision: "priority-1" }
       ]},
       { dayIndex: 6, title: "토요일", slots: [
         { time: "07:20 / 10:40", type: "zh", title: "중급 중국어 (반디 / 구독)", desc: "발레 전 주간 진도 완료" },
         { time: "13:30~15:00", type: "ballet", title: "발레 (인규T)", desc: "고정 일정" },
-        { time: "15:40~17:40", type: "en", title: "Power English · 중국어 복습", desc: "발레 후 가볍게 청취" }
+        { time: "15:40~17:40", type: "en", title: "Easy Writing · 입트영 복습", desc: "중국어·영어 누적 표현 활용. Power English·귀트영은 여유가 있을 때 선택.", revision: "priority-1" }
       ]},
       { dayIndex: 0, title: "일요일 (주간 복습)", slots: [
         { time: "오전 자유", type: "zh", title: "중국어 12월 교재 + 6월 PDF 복습", desc: "EBS 구독으로 밀린 회차만 선택" },
         { time: "12:00~13:30", type: "ballet", title: "발레 (승주T)", desc: "고정 일정" },
-        { time: "오후 자유", type: "en", title: "영어 · 일본어 누적 복습 (구독)", desc: "메모한 핵심 표현 위주로 가볍게" }
+        { time: "오후 자유", type: "en", title: "영어 누적 복습 (Easy Writing · 입트영)", desc: "지난 표현을 가리고 말하기 · 새 상황에 활용", revision: "priority-1" }
       ]}
     ];
 
@@ -1007,18 +1003,18 @@
       COURSES.forEach(c => c.files.forEach(f => {
         const k = `${c.id}:${f}`;
         const s = getItemState(k);
-        counts.all.total++; counts[c.lang].total++;
-        if (s.missed) counts.missed++;
-        if (isComplete(k)) { counts.all.done++; counts[c.lang].done++; }
+        counts[c.lang].total++;
+        if (!c.held) { counts.all.total++; if (s.missed) counts.missed++; }
+        if (isComplete(k)) { counts[c.lang].done++; if (!c.held) counts.all.done++; }
       }));
       const missedPill = document.getElementById("pill-missed");
-      if (missedPill) missedPill.textContent = `⏸ 못함/보류 (${counts.missed})`;
+      if (missedPill) missedPill.textContent = `⏸ 못함 (${counts.missed})`;
       const pct = (d, t) => t ? Math.round((d / t) * 100) : 0;
       const cards = [
-        { cls: "stat-card-all", label: "전체 진도", badge: `총 ${counts.all.total}강`, badgeCls: "", done: counts.all.done, total: counts.all.total, fill: "" },
+        { cls: "stat-card-all", label: "진행 중인 강좌 진도", badge: `총 ${counts.all.total}강 · 일본어 제외`, badgeCls: "", done: counts.all.done, total: counts.all.total, fill: "" },
         { cls: "stat-card-zh", label: "중국어 (12월+6월)", badge: "1순위", badgeCls: "zh", done: counts.zh.done, total: counts.zh.total, fill: "fill-zh" },
-        { cls: "stat-card-en", label: "영어 (4개 과정)", badge: "2순위", badgeCls: "en", done: counts.en.done, total: counts.en.total, fill: "fill-en" },
-        { cls: "stat-card-jp", label: "일본어 (초급)", badge: "3순위", badgeCls: "jp", done: counts.jp.done, total: counts.jp.total, fill: "fill-jp" }
+        { cls: "stat-card-en", label: "영어 (4개 과정)", badge: "영작·회화 중심", badgeCls: "en", done: counts.en.done, total: counts.en.total, fill: "fill-en" },
+        { cls: "stat-card-hold", label: "일본어 (초급)", badge: "⏸ 보류", badgeCls: "hold", done: counts.jp.done, total: counts.jp.total, fill: "fill-hold", held: true }
       ];
       document.getElementById("summary-grid").innerHTML = cards.map(c => `
         <div class="card ${c.cls}">
@@ -1026,7 +1022,7 @@
             <span>${c.label}</span>
             ${c.badgeCls ? `<span class="badge ${c.badgeCls}">${c.badge}</span>` : `<span class="stat-sub">${c.badge}</span>`}
           </div>
-          <div class="stat-value">${pct(c.done, c.total)}% <span class="stat-sub">(${c.done}/${c.total})</span></div>
+          <div class="stat-value">${c.held ? "보류" : `${pct(c.done, c.total)}%`} <span class="stat-sub">(${c.done}/${c.total}${c.held ? " · 기존 기록" : ""})</span></div>
           <div class="progress-bar"><div class="progress-fill ${c.fill}" style="width:${pct(c.done, c.total)}%"></div></div>
         </div>
       `).join("");
@@ -1072,7 +1068,7 @@
       const filtered = COURSES.filter(c => {
         const matchIssue = activeIssue === "all" || c.issue === activeIssue;
         if (activeLang === "missed") {
-          return matchIssue && c.files.some(f => getItemState(`${c.id}:${f}`).missed);
+          return matchIssue && !c.held && c.files.some(f => getItemState(`${c.id}:${f}`).missed);
         }
         return matchIssue && (activeLang === "all" || c.lang === activeLang);
       });
@@ -1084,20 +1080,20 @@
         const isOpen = openCourses.has(c.id) || activeLang === "missed";
         const filesToShow = activeLang === "missed" ? c.files.filter(f => getItemState(`${c.id}:${f}`).missed) : c.files;
         return `
-          <div class="course-card lang-${c.lang} ${isOpen ? "open" : ""}">
+          <div class="course-card lang-${c.lang} ${isOpen ? "open" : ""} ${c.held ? "is-held" : ""}">
             <div class="course-header" onclick="toggleCourse('${c.id}')">
               <div class="course-title-wrap">
-                <span class="badge ${c.lang}">${c.langLabel}</span>
+                <span class="badge ${c.held ? "hold" : c.lang}">${c.langLabel}</span>
                 <span class="badge ${c.format}">${c.formatLabel}</span>
-                ${missedCnt > 0 ? `<span class="badge pdf">⏸ 보류 ${missedCnt}</span>` : ""}
+                ${!c.held && missedCnt > 0 ? `<span class="badge pdf">⏸ 못함 ${missedCnt}</span>` : ""}
                 <div>
                   <div class="course-title">${c.name}</div>
                   <div class="course-meta">${c.schedule}</div>
                 </div>
               </div>
               <div class="course-right">
-                <span class="course-meta"><strong>${done}</strong> / ${total} (${pct}%)</span>
-                <div class="mini-bar"><div class="progress-fill fill-${c.lang}" style="width:${pct}%"></div></div>
+                <span class="course-meta"><strong>${done}</strong> / ${total} ${c.held ? "(기존 기록)" : `(${pct}%)`}</span>
+                <div class="mini-bar"><div class="progress-fill fill-${c.held ? "hold" : c.lang}" style="width:${pct}%"></div></div>
               </div>
             </div>
             <div class="course-body">
@@ -1113,7 +1109,7 @@
                   const noteCount = studyNotes.filter(n => n.lesson === noteLessonName).length;
                   return `
                     <div class="lesson-pill ${statusCls}">
-                      <button class="lesson-pill-main" onclick="cycleLesson('${k}')" title="클릭: 미완료 → ✓완료 → ⏸못함">${icon}${dayNum}</button>
+                      <button class="lesson-pill-main" ${c.held ? 'disabled title="학습 보류 · 기존 기록 유지"' : `onclick="cycleLesson('${k}')" title="클릭: 미완료 → ✓완료 → ⏸못함"`}>${icon}${dayNum}</button>
                       ${noteCount > 0 ? `<button class="lesson-pill-note" onclick="jumpToLessonNotes('${escapeHtml(noteLessonName)}', true)" title="학습 노트(${noteCount}개) 보기">📝</button>` : ""}
                     </div>
                   `;
@@ -1127,6 +1123,7 @@
 
     window.toggleCourse = id => { openCourses.has(id) ? openCourses.delete(id) : openCourses.add(id); renderCourses(); };
     window.cycleLesson = (k) => {
+      if (COURSES.some(c=>c.held&&k.startsWith(c.id+":"))) return;
       const cur = getItemState(k);
       const wasDone = (cur.audio || cur.pdf) && !cur.missed;
       if (!wasDone && !cur.missed) {
@@ -1141,6 +1138,7 @@
       renderCourses();
     };
     window.toggleCheck = (k, field) => {
+      if (COURSES.some(c=>c.held&&k.startsWith(c.id+":"))) return;
       const cur = getItemState(k);
       const next = { ...cur };
       if (field === "missed") {
@@ -1214,11 +1212,13 @@
     };
     window.resetWeeklySlots = () => {
       if (!confirm("이번 주 주간 점검표를 모두 초기화할까요?")) return;
-      slotStatus = {};
+      const activeKeys=new Set(WEEKLY_SCHEDULE.flatMap(d=>d.slots.filter(s=>s.type!=="ballet").map((s)=>weeklySlotKey(d,s,d.slots.indexOf(s)))));
+      slotStatus=Object.fromEntries(Object.entries(slotStatus).filter(([k])=>!activeKeys.has(k)));
       localStorage.setItem(SLOT_STATUS_KEY, JSON.stringify(slotStatus));
       renderSchedule();
     };
 
+    const weeklySlotKey=(day,slot,index)=>`${day.dayIndex}:${index}${slot.revision?":"+slot.revision:""}`;
     function renderSchedule() {
       const todayIdx = new Date().getDay();
       let totalStudy = 0, doneStudy = 0, missedStudy = 0;
@@ -1227,7 +1227,7 @@
         d.slots.forEach((s, idx) => {
           if (s.type === "ballet") return;
           dt++; totalStudy++;
-          const st = slotStatus[`${d.dayIndex}:${idx}`] || "todo";
+          const st = slotStatus[weeklySlotKey(d,s,idx)] || "todo";
           if (st === "done") { dd++; doneStudy++; }
           else if (st === "missed") { dm++; missedStudy++; }
         });
@@ -1239,7 +1239,7 @@
         <div class="weekly-review-head">
           <div>
             <div style="font-size:1rem; font-weight:800;">📊 주간 점검표</div>
-            <div class="course-meta" id="gcal-sync-status">발레 일정 제외 · 총 ${totalStudy}개 학습 블록 기준</div>
+            <div class="course-meta" id="gcal-sync-status">발레·일본어 보류 제외 · 총 ${totalStudy}개 학습 블록 기준</div>
           </div>
           <div class="weekly-stats">
             <span class="badge en">달성률 ${rate}%</span>
@@ -1275,11 +1275,9 @@
 
       document.getElementById("schedule-grid").innerHTML = WEEKLY_SCHEDULE.map(d => {
         const syncedForDay = gcalEvents.filter(ev => ev.dayIndex === d.dayIndex);
-        const baseSlots = syncedForDay.length > 0
-          ? d.slots.filter(s => s.type !== "ballet")
-          : d.slots;
+        const baseSlots=d.slots.map((s,idx)=>({...s,_sk:weeklySlotKey(d,s,idx),_isCal:s.type==="ballet"}));
         const mergedSlots = [
-          ...baseSlots.map((s, idx) => ({ ...s, _sk: `${d.dayIndex}:${idx}`, _isCal: s.type === "ballet" })),
+          ...baseSlots.filter(s=>syncedForDay.length===0||!s._isCal),
           ...syncedForDay.map((ev, idx) => ({
             time: ev.time,
             type: "ballet",
@@ -1732,11 +1730,11 @@
         const etyUrl = `https://hanja.dict.naver.com/#/search?query=${qKw}`;
         const exText = [n.exampleZh, n.example].filter(Boolean).join("\n");
         return `
-          <div class="note-card">
+          <div class="note-card ${/일본어|^jp1|^Japanese/i.test(n.lesson || "") ? "is-held" : ""}">
             <div class="note-card-head">
               <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                 <span class="badge ${n.section === "나만의 팁" ? "book" : "zh"}">${n.section === "나만의 팁" ? "💡 나만의 팁" : escapeHtml(n.section)}</span>
-                <span class="badge pdf">${escapeHtml(n.lesson)}</span>
+                <span class="badge pdf">${escapeHtml(n.lesson)}</span>${/일본어|^jp1|^Japanese/i.test(n.lesson || "") ? '<span class="badge hold">⏸ 보류</span>' : ""}
               </div>
               <span class="course-meta">${n.createdAt || ""}</span>
             </div>
