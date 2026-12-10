@@ -698,6 +698,24 @@
     .entry-vocab {display:grid;grid-template-columns:minmax(50px,1fr) minmax(55px,1fr) minmax(60px,1fr);gap:6px;align-items:start;padding:5px 0;border-bottom:1px solid var(--line,#c9c3b8);}
     .entry-vocab:last-child {border-bottom:0;}
     .entry-vocab > * {overflow-wrap:anywhere;}
+
+    .note-card.more-card {padding:11px 12px;gap:5px;align-self:start;}
+    .more-card .note-card-head {gap:4px;margin-bottom:2px;}
+    .more-row {display:grid;grid-template-columns:15px minmax(0,1fr) 24px;column-gap:5px;align-items:start;padding:5px 0;border-bottom:1px solid var(--border-strong);}
+    .more-row:last-child {border-bottom:0;}
+    .more-index {font-size:.72rem;color:var(--muted);line-height:1.65;}
+    .more-zh {font-size:1rem;font-weight:800;line-height:1.36;color:var(--zh-text);cursor:pointer;overflow-wrap:anywhere;}
+    .more-pinyin,.more-meaning {font-size:.83rem;line-height:1.36;overflow-wrap:anywhere;cursor:pointer;}
+    .more-pinyin {color:var(--muted);}
+    .more-meaning {color:var(--text);font-weight:600;}
+    .more-audio {border:0;background:transparent;color:var(--text);font-size:.82rem;padding:3px 2px;cursor:pointer;border-radius:4px;min-height:24px;}
+    .more-card .entry-vocab {padding:2px 0;gap:5px;font-size:.8rem;line-height:1.35;}
+    .more-card .note-extra {padding:5px 7px;margin:0;white-space:normal;line-height:1.4;}
+    .more-card details.note-extra summary {cursor:pointer;font-size:.78rem;}
+    .more-card .note-subsection {margin:5px 0 2px;}
+    .more-card .note-actions {gap:4px;margin-top:2px;}
+    .more-card .link-btn {padding:3px 6px;font-size:.72rem;}
+    .more-card .course-meta {font-size:.72rem;}
   </style>
 </head>
 <body>
@@ -863,7 +881,7 @@
         <details id="note-match-info" style="margin:6px 0 10px">
           <summary class="course-meta">매칭 옵션 · 출처 확인</summary>
           <div class="translate-row" style="margin:8px 0"><label class="field-label" for="note-input-type">입력 언어</label><select class="form-select" id="note-input-type" style="width:auto"><option value="auto">자동 판별</option><option value="pinyin">병음</option><option value="zh">중국어</option><option value="ko">한국어</option><option value="en">영어</option></select></div>
-          <div id="note-input-info" class="course-meta">자동 번역 시 입력 문장만 MyMemory에 전송될 수 있습니다. 개인정보는 입력하지 마세요.</div>
+          <div id="note-input-info" class="course-meta">병음 한자 후보는 내장 사전에서 찾습니다. 한국어 뜻 자동 번역 시 문장이 MyMemory에 전송될 수 있습니다. 개인정보는 입력하지 마세요.</div>
           <div id="note-source-check" class="course-meta"></div>
           <div id="note-match-detail" class="course-meta">보충 설명과 예문은 교재 원문과 구분합니다.</div>
         </details>
@@ -1723,7 +1741,17 @@
       if(t==="ambiguous"){status("영어인지 병음인지 선택해 주세요.");const b=N("note-candidates");b.hidden=false;b.innerHTML='<button class="pill" id="pick-py">병음으로 검색</button> <button class="pill" id="pick-en">영어로 번역</button>';N("pick-py").onclick=()=>{N("note-input-type").value="pinyin";match(input,"pinyin");};N("pick-en").onclick=()=>{N("note-input-type").value="en";match(input,"en");};return;}
       if(t==="unknown"){status("입력 유형을 선택하세요.");return;}
       busy(true);status("자동 매칭 중...");
-      try{if(t==="pinyin"){const known=exactPy(input);if(known.length===1){fill({...known[0],mainOrigin:"내장 표현 사전 · 병음 후보 일치"},rev);return;}let list=[...known,...studyNotes.filter(n=>n.pinyin&&H.test(n.zh||"")&&!/[\/·]/.test(n.zh)&&py(n.pinyin)===py(input)).map(n=>({zh:n.zh,pinyin:n.pinyin,gloss:"기존 노트: "+String(n.source||""),origin:"기존 노트 후보"})).slice(0,10)],dictError=false;try{list.push(...await dictionaryCandidates(input));}catch{dictError=true;}if(rev!==revision)return;if(!list.length){try{const a=await localAI("Suggest simplified Chinese matching this exact Mandarin pinyin. Return zh and gloss.",input,["zh","gloss"]);if(H.test(a.zh)){const p=await pronunciation(a.zh);if(py(p)===py(input))list.push({...a,pinyin:p,origin:"기기 내 AI 후보 · 검토 필요"});}}catch{}}if(rev!==revision)return;list=[...new Map(list.map(x=>[norm(x.zh),x])).values()].slice(0,20);if(list.length){candidates(list);status("병음 후보 "+list.length+"개 · 한자 선택");}else{status("일치 후보 없음"+(dictError?" · 사전 연결 실패":""));detail("불확실한 한자를 확정하지 않았습니다. 문맥 또는 중국어를 입력하세요.");}}
+      try{if(t==="pinyin"){
+        const known=exactPy(input).filter(x=>toneMatches(input,x.pinyin));
+        if(known.length===1){fill({...known[0],mainOrigin:"내장 표현 · 병음 후보 일치"},rev);return;}
+        const r=await resolvePinyin(input);if(rev!==revision)return;
+        if(!r){status("병음에 대응하는 한자 후보를 확인하지 못했습니다. 입력을 유지합니다.");return;}
+        N("note-zh").value=r.zh;N("note-pinyin").value=r.pinyin||"";N("note-source").value=r.meaning||"";
+        dirtyInput=false;lastMatch=signature();N("note-input-type").value="auto";
+        status(r.unresolved?"부분 매칭 · 병음/뜻 확인":"자동 매칭 · 한자 후보 확인");
+        detail("문장 전체 병음 변환 · Android PinyinIME 사전 기반 후보. 동음이의어는 문맥에 따라 다를 수 있습니다.");
+        showLineAlternatives([r]);checkContext();
+      }
         else if(t==="zh")await complete(input,"",rev,"중국어 직접 입력");
         else{const c=t==="ko"?examples.find(x=>norm(x.meaning)===norm(input)):null;if(c){fill({...c,mainOrigin:"내장 표현 사전 · 뜻 일치"},rev);return;}const zh=await translate(input,t,"zh-CN");if(rev===revision)await complete(zh,t==="ko"?input:"",rev,"자동 번역 · 문맥 확인 필요");}
       }catch(e){if(rev===revision)status("매칭 실패 · "+String(e.message||e));}finally{if(rev===revision)busy(false);}
@@ -1768,13 +1796,139 @@
       if(m&&H.test(m[1])&&K.test(m[2]))rows.push({zh:m[1].trim(),pinyin:"",meaning:m[2].trim()});else unparsed.push(t);}
     return {rows,unparsed:unparsed.join("\n")};
   }
+
+  // Android PinyinIME frequency data, Apache-2.0. No entered text is sent to the dictionary source.
+  let frequencyIndexPromise=null;
+  function makeFrequencyIndex(data){
+    const index=new Map();let maxLen=0,wordCount=0;
+    for(const line of data.split(/\r?\n/)){
+      const m=line.match(/^(\S+)\s+([\d.eE+-]+)\s+0\s+([a-züv ]+)$/i);
+      if(!m||!H.test(m[1]))continue;
+      const key=m[3].replace(/\s/g,"").replace(/ü/g,"v"),f=Number(m[2]);
+      if(!key||!Number.isFinite(f)||f<=0)continue;
+      const words=index.get(key)||[];words.push({zh:m[1],f});index.set(key,words);maxLen=Math.max(maxLen,key.length);wordCount++;
+    }
+    if(wordCount<50000)throw Error("병음 사전 데이터가 불완전합니다.");
+    for(const a of index.values())a.sort((a,b)=>b.f-a.f);
+    return {index,maxLen,wordCount};
+  }
+  async function loadFrequencyIndex(){
+    if(!frequencyIndexPromise)frequencyIndexPromise=(async()=>{
+      const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),20000);
+      try{
+        const r=await fetch("./pinyin-frequency.txt",{signal:ctl.signal,cache:"force-cache"});
+        if(!r.ok)throw Error("병음 사전 연결 실패");
+        return makeFrequencyIndex(await r.text());
+      }finally{clearTimeout(timer);}
+    })().catch(e=>{frequencyIndexPromise=null;throw e;});
+    return frequencyIndexPromise;
+  }
+  function bestUnique(a,n){
+    const m=new Map();
+    for(const x of a)if(!m.has(x.zh)||m.get(x.zh).score<x.score)m.set(x.zh,x);
+    return [...m.values()].sort((a,b)=>b.score-a.score).slice(0,n);
+  }
+  function decodePinyinPart(text,d,limit=12){
+    const tokens=String(text).replace(/u:/gi,"ü").split(/[\s'’\-]+/).map(py).filter(Boolean),key=tokens.join("");
+    if(!key||key.length>240||!/^[a-zv]+$/.test(key))return [];
+    const bounds=new Set([0]);let k=0;for(const token of tokens){k+=token.length;bounds.add(k);}
+    const states=Array.from({length:key.length+1},()=>[]),beam=24;states[0]=[{zh:"",score:0}];
+    for(let i=0;i<key.length;i++){
+      if(!states[i].length)continue;
+      const paths=bestUnique(states[i],beam);
+      for(let j=i+1;j<=Math.min(key.length,i+d.maxLen);j++){
+        const words=d.index.get(key.slice(i,j));if(!words)continue;
+        for(const w of words.slice(0,12)){
+          const score=Math.log(w.f+.001)-16+(bounds.has(j)?0:-2);
+          for(const st of paths)states[j].push({zh:st.zh+w.zh,score:st.score+score});
+        }
+        if(states[j].length>beam*40)states[j]=bestUnique(states[j],beam*2);
+      }
+    }
+    return bestUnique(states[key.length],limit);
+  }
+  function decodePinyin(text,d,limit=8){
+    const parts=String(text).replace(/u:/gi,"ü").match(/[^,，、;；:：。.!?！？]+|[,，、;；:：。.!?！？]+/g)||[];
+    const marks={",":"，",";":"；",":":"：",".":"。","!":"！","?":"？"};
+    let out=[{zh:"",score:0}];
+    for(const part of parts){
+      if(/^[,，、;；:：。.!?！？]+$/.test(part)){out=out.map(x=>({...x,zh:x.zh+part.split("").map(c=>marks[c]||c).join("")}));continue;}
+      if(!part.trim())continue;
+      const choices=decodePinyinPart(part,d,limit);
+      if(!choices.length)return [];
+      out=bestUnique(out.flatMap(a=>choices.map(b=>({zh:a.zh+b.zh,score:a.score+b.score}))),limit);
+    }
+    return out.filter(x=>H.test(x.zh));
+  }
+  function suppliedToneMarks(s){
+    const marks={"\u0304":1,"\u0301":2,"\u030c":3,"\u0300":4};
+    const out=new Map();let pos=0;
+    for(const c of String(s).toLowerCase().replace(/u:/g,"ü").normalize("NFD")){
+      if(/[a-z]/.test(c))pos++;
+      else if(marks[c])out.set(pos,marks[c]);
+    }
+    return out;
+  }
+  function toneMatches(input,reading){
+    if(py(input)!==py(reading))return false;
+    const need=suppliedToneMarks(input),actual=suppliedToneMarks(reading);
+    for(const [pos,t] of need)if(actual.get(pos)!==t)return false;
+    // Numbered tones on separately typed syllables are also checked.
+    const tokens=String(input).trim().split(/[\s,，。.!?！、;:'’\-]+/).filter(Boolean);
+    if(tokens.some(x=>/[1-5]$/.test(x))){
+      const expected=String(reading).split(/[\s,，。.!?！、;:'’\-]+/).filter(Boolean);
+      if(tokens.length===expected.length&&tokens.every((x,i)=>py(x)===py(expected[i]))){
+        for(let i=0;i<tokens.length;i++){
+          const m=tokens[i].match(/([1-5])$/);if(!m)continue;
+          const values=[...suppliedToneMarks(expected[i]).values()];
+          if((values[0]||5)!==Number(m[1]))return false;
+        }
+      }
+    }
+    return true;
+  }
+  async function resolvePinyin(input){
+    const known=exactPy(input).filter(x=>toneMatches(input,x.pinyin));
+    if(known.length===1)return {...known[0],candidateBased:true,choices:[known[0].zh]};
+    const d=await loadFrequencyIndex(),ranked=decodePinyin(input,d,10);
+    if(!ranked.length)return null;
+    // Validate whole-sentence readings. Keep likely alternatives rather than requiring one click per word.
+    const checked=await Promise.all(ranked.map(async x=>({...x,pinyin:await pronunciation(x.zh).catch(()=>"")})));
+    const valid=checked.filter(x=>x.pinyin&&toneMatches(input,x.pinyin));
+    const explicit=/[1-5āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i.test(input);
+    const top=valid[0]||(!explicit&&checked.every(x=>!x.pinyin)?checked[0]:null);
+    if(!top)return null;
+    const meaning=await translate(top.zh,"zh-CN","ko").catch(()=>"");
+    const choices=(valid.length?valid:checked).map(x=>x.zh).slice(0,5);
+    return {zh:top.zh,pinyin:top.pinyin,meaning,candidateBased:true,choices,unresolved:!top.pinyin||!meaning};
+  }
+  function showLineAlternatives(rows,wordRows=[]){
+    const groups=[...rows.map((r,i)=>({r,i,word:false})),...wordRows.map((r,i)=>({r,i,word:true}))].filter(x=>x.r.choices?.length>1&&H.test(x.r.zh));
+    if(!groups.length)return;
+    const box=N("note-candidates");box.hidden=false;
+    box.innerHTML='<details><summary class="course-meta" style="cursor:pointer">다른 한자 후보 (필요할 때만)</summary>'+groups.map(({r,i,word})=>'<div class="translate-row" style="margin-top:4px"><span class="course-meta">'+(word?"단어 ":"문장 ")+(i+1)+'</span><select class="form-select" data-pinyin-choice="'+(word?"w":"s")+i+'" aria-label="한자 후보 선택">'+r.choices.map(x=>'<option value="'+escapeHtml(x)+'"'+(x===r.zh?" selected":"")+'>'+escapeHtml(x)+'</option>').join("")+'</select></div>').join("")+'</details>';
+    box.querySelectorAll("[data-pinyin-choice]").forEach(el=>el.addEventListener("change",async()=>{
+      const word=el.dataset.pinyinChoice[0]==="w",i=Number(el.dataset.pinyinChoice.slice(1)),pool=word?wordRows:rows,prev=pool[i],zh=el.value;
+      const rev=++revision;busy(true);status("선택한 후보 매칭 중...");
+      try{
+        const a=await Promise.allSettled([pronunciation(zh),translate(zh,"zh-CN","ko")]);
+        if(rev!==revision)return;
+        pool[i]={...prev,zh,pinyin:a[0].status==="fulfilled"?a[0].value:"",meaning:a[1].status==="fulfilled"?a[1].value:""};
+        if(word)N("note-vocabulary").value=vocabToText(wordRows);
+        else{N("note-zh").value=rows.map(x=>x.zh).join("\n");N("note-pinyin").value=rows.map(x=>x.pinyin||"").join("\n");N("note-source").value=rows.map(x=>x.meaning||"").join("\n");}
+        lastMatch=signature();dirtyInput=false;
+        status([...rows,...wordRows].some(x=>!x.pinyin||!x.meaning)?"부분 매칭 · 누락 항목 확인":"후보 변경 완료");
+      }finally{if(rev===revision)busy(false);}
+    }));
+  }
+
   async function resolveEntry(raw,p="",m="",mode="auto"){
     let zh=String(raw||"").trim(),type=detect(zh,mode);
     if(!zh)return {zh:"",pinyin:p,meaning:m};
     if(type==="pinyin"||type==="ambiguous"){
-      const known=exactPy(zh);
-      if(known.length===1)return {zh:known[0].zh,pinyin:known[0].pinyin,meaning:m||known[0].meaning};
-      return {zh,pinyin:p||zh,meaning:m,unresolved:true};
+      try{const result=await resolvePinyin(zh);if(result)return result;}
+      catch(e){return {zh,pinyin:"",meaning:"",unresolved:true,reason:String(e.message||e)};}
+      return {zh,pinyin:"",meaning:"",unresolved:true,reason:"한자 후보 미확인"};
     }
     if(type==="ko"||type==="en"){const translated=await translate(zh,type,"zh-CN").catch(()=>"");if(!translated)return {zh,pinyin:p,meaning:m,unresolved:true};if(type==="ko")m=m||zh;zh=translated;}
     if(!H.test(zh))return {zh,pinyin:p,meaning:m,unresolved:true};
@@ -1797,9 +1951,10 @@
     const p=splitEntries(read("note-pinyin"),section),m=splitEntries(read("note-source"),section);
     let results=[],words=[];
     try{
-      for(const [i,row] of rows.entries()){
-        if(rev!==revision)return;status("문장 매칭 "+(i+1)+"/"+rows.length);
-        results.push(await resolveEntry(row,p.length===rows.length?p[i]:"",m.length===rows.length?m[i]:"",read("note-input-type")));
+      for(let i=0;i<rows.length;i+=4){
+        if(rev!==revision)return;status("문장 매칭 "+Math.min(i+4,rows.length)+"/"+rows.length);
+        const batch=rows.slice(i,i+4).map((row,j)=>resolveEntry(row,p.length===rows.length?p[i+j]:"",m.length===rows.length?m[i+j]:"",read("note-input-type")));
+        results.push(...await Promise.all(batch));
       }
       for(const [i,row] of v.entries()){
         if(rev!==revision)return;status("하단 단어 매칭 "+(i+1)+"/"+v.length);
@@ -1809,12 +1964,14 @@
       N("note-zh").value=results.map(x=>x.zh).join("\n");N("note-pinyin").value=results.map(x=>x.pinyin||"").join("\n");N("note-source").value=results.map(x=>x.meaning||"").join("\n");
       N("note-vocabulary").value=vocabToText(words);N("note-input").value=input;N("note-input-type").value="auto";dirtyInput=false;lastMatch=signature();
       const bad=[...results,...words].filter(x=>x.unresolved||!x.pinyin||!x.meaning).length;
-      status(bad?"부분 매칭 · "+bad+"개 확인 필요":"✅ 문장·단어 매칭 완료");
-      detail("입력한 문장과 하단 단어를 각각 대응했습니다. 교재 원문 대조 여부와는 별개입니다.");
-      checkContext();
+      const inferred=[...results,...words].some(x=>x.candidateBased);
+      const reasons=[...new Set([...results,...words].map(x=>x.reason).filter(Boolean))];
+      status(bad?"부분 매칭 · "+bad+"개 확인 필요":inferred?"문장·단어 자동 매칭 · 한자 후보 확인":"✅ 문장·단어 매칭 완료");
+      detail("입력 문장·단어 각각 대응. 병음은 문장 전체를 한자 후보로 변환합니다."+(reasons.length?" · "+reasons.join(" / "):""));
+      showLineAlternatives(results,words);checkContext();
     }finally{if(rev===revision)busy(false);}
   }
-  function rowHtml(row,i,word=false){
+  function rowHtml(row,i,word=false,compact=false){
     const z=escapeHtml(row.zh),p=escapeHtml(row.pinyin),m=escapeHtml(row.meaning);
     const reading=p||'<span class="course-meta">병음 미등록</span>';
     const meaning=m||'<span class="course-meta">뜻 미등록</span>';
@@ -1822,12 +1979,14 @@
     const raw=String(row.zh||"");
     const safeSpeech=escapeHtml(encodeURIComponent(raw));
     if(word)return '<div class="entry-vocab"><span class="'+zhCls+'" data-reveal-entry><strong>'+z+'</strong></span><span class="'+zhCls+'" data-reveal-entry>'+reading+'</span><span class="'+koCls+'" data-reveal-entry>'+meaning+'</span></div>';
+    if(compact)return '<div class="more-row"><span class="more-index">'+(i+1)+'.</span><div><div class="more-zh'+zhCls+'" data-reveal-entry>'+z+'</div><div class="more-pinyin'+zhCls+'" data-reveal-entry>'+reading+'</div><div class="more-meaning'+koCls+'" data-reveal-entry>'+meaning+'</div></div>'+(H.test(raw)?'<button class="more-audio" title="이 문장 발음" aria-label="이 문장 발음" data-entry-speak="'+safeSpeech+'">🔊</button>':'<span></span>')+'</div>';
     return '<div class="learning-entry"><div class="entry-number">'+(i+1)+'</div><div class="note-zh'+zhCls+'" data-reveal-entry>'+z+'</div><div class="entry-reading'+zhCls+'" data-reveal-entry>'+reading+'</div><div class="entry-meaning'+koCls+'" data-reveal-entry>'+meaning+'</div>'+(H.test(raw)?'<div class="entry-actions"><button class="link-btn" data-entry-speak="'+safeSpeech+'">🔊 발음</button><a class="link-btn yg" href="https://youglish.com/pronounce/'+safeSpeech+'/chinese/cn" target="_blank" rel="noopener">YouGlish</a></div>':'')+'</div>';
   }
   function entriesHtml(n){
     const v=entryView(n),word=n.section==="못 외운 단어";
     const old=oldExampleRows(n);
-    let html=v.rows.map((r,i)=>rowHtml(r,i,word)).join("");
+    const compact=n.section==="표현 한 걸음 더";
+    let html=v.rows.map((r,i)=>rowHtml(r,i,word,compact)).join("");
     if(!html&&n.source)html='<div class="entry-meaning'+(hideKo?" blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.source)+'</div>';
     if(v.unmatchedReading||v.unmatchedMeaning&&v.rows.length)html+='<details class="note-extra"><summary>기존 병음·뜻 (문장별 대응 확인 필요)</summary>'+ (v.unmatchedReading?'<div class="'+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(v.unmatchedReading)+'</div>':'')+(v.unmatchedMeaning?'<div class="'+(hideKo?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(v.unmatchedMeaning)+'</div>':'')+'</details>';
     if(n.section==="표현 한 걸음 더"){
@@ -1837,13 +1996,13 @@
         const arranged=[v.rows[0],v.rows[1],old.rows[0],old.rows[1],v.rows[2]];
         const originalReadings=splitEntries(n.pinyin,n.section);
         if(originalReadings.length===2)arranged[1]={...arranged[1],pinyin:originalReadings[0]};
-        html='<div class="course-meta">PDF 6쪽 대조 · 교재 예문 5개 · 병음/단어 일부 미등록</div>'+arranged.map((r,i)=>rowHtml(r,i)).join("");
+        html='<div class="course-meta">PDF 6쪽 대조 · 예문 5개 · 일부 미등록</div>'+arranged.map((r,i)=>rowHtml(r,i,false,true)).join("");
       }
       const words=Array.isArray(n.vocabulary)?n.vocabulary:[];
-      html+='<div class="note-extra"><strong>단어</strong>'+(words.length?words.map((r,i)=>rowHtml(r,i,true)).join(""):'<p class="course-meta">교재 하단 단어 미등록 · 원문 대조 필요</p>')+'</div>';
-      if(!verified02&&(old.rows.length||old.unparsed||n.exampleZh))html+='<details class="note-extra"><summary>별도 추가 예문·메모 (교재 동일 페이지 여부 미확인)</summary>';
-      if(!verified02&&old.rows.length)html+='<div class="note-subsection">출처 미확인 기존 예문</div>'+old.rows.map((r,i)=>rowHtml(r,i+v.rows.length)).join("");
-      if(!verified02&&n.exampleZh)html+='<div class="note-subsection">응용 예문 · '+escapeHtml(n.supplementOrigin||"출처 미확인")+'</div>'+rowHtml({zh:n.exampleZh,pinyin:n.examplePinyin,meaning:n.example},v.rows.length+old.rows.length);
+      html+='<div class="note-extra"><strong>단어</strong>'+(words.length?words.map((r,i)=>rowHtml(r,i,true)).join(""):'<p class="course-meta" style="margin:2px 0">교재 하단 단어 미등록</p>')+'</div>';
+      if(!verified02&&(old.rows.length||old.unparsed||n.exampleZh))html+='<details class="note-extra"><summary>추가 예문·메모 (출처 미확인)</summary>';
+      if(!verified02&&old.rows.length)html+='<div class="note-subsection">출처 미확인 기존 예문</div>'+old.rows.map((r,i)=>rowHtml(r,i+v.rows.length,false,true)).join("");
+      if(!verified02&&n.exampleZh)html+='<div class="note-subsection">응용 예문 · '+escapeHtml(n.supplementOrigin||"출처 미확인")+'</div>'+rowHtml({zh:n.exampleZh,pinyin:n.examplePinyin,meaning:n.example},v.rows.length+old.rows.length,false,true);
       if(!verified02&&!n.exampleZh&&old.unparsed)html+='<details class="note-extra"><summary>기존 추가 메모</summary>'+escapeHtml(old.unparsed)+'</details>';
       if(!verified02&&(old.rows.length||old.unparsed||n.exampleZh))html+="</details>";
     }
@@ -1943,7 +2102,7 @@
       if(matching||dirtyInput){status("새 입력의 매칭이 끝나지 않았습니다. 매칭 또는 직접 수정 후 저장하세요.");return;}
       if(!source&&!zh){alert("중국어 또는 한국어 뜻을 입력하세요.");return;}
       if(editingNoteId===null&&source&&!K.test(source)){status("한국어 뜻란에 영어 또는 병음이 남아 있습니다. 다시 매칭하세요.");return;}
-      if(zh&&!H.test(zh)&&!(editingNoteId!==null&&studyNotes.some(n=>n.id===editingNoteId&&n.zh===zh))){status("병음·한국어·영어 입력은 자동 매칭을 먼저 누르세요.");return;}
+      if(zh&&splitEntries(zh,section).some(x=>x&&!H.test(x))&&!(editingNoteId!==null&&studyNotes.some(n=>n.id===editingNoteId&&n.zh===zh))){status("병음·한국어·영어 입력은 자동 매칭을 먼저 누르세요.");return;}
       if(editingNoteId===null&&pinyin&&H.test(pinyin)){status("병음란에 한자가 있습니다. 다시 매칭하세요.");return;}
       if(editingNoteId===null&&checkContext().some(n=>n.section===section)&&!confirm("같은 회차·항목에 동일 표현이 있습니다. 별도 저장할까요?"))return;
       if((!zh||!pinyin||!source||lastMatch!==signature())&&!confirm("누락 또는 직접 수정된 항목이 있습니다. 현재 내용으로 저장할까요?"))return;
@@ -2063,7 +2222,7 @@
         const more=n.section==="표현 한 걸음 더";
         const exText=more?"":[n.exampleZh,n.examplePinyin,topic&&parts.oldGoals?"":n.example].filter(Boolean).join("\n");
         return `
-          <div class="note-card ${/일본어|^jp1|^Japanese/i.test(n.lesson || "") ? "is-held" : ""}">
+          <div class="note-card ${more?"more-card":""} ${/일본어|^jp1|^Japanese/i.test(n.lesson || "") ? "is-held" : ""}">
             <div class="note-card-head">
               <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                 <span class="badge ${n.section === "나만의 팁" ? "book" : "zh"}">${escapeHtml(SECTION_LABELS[n.section]?.name||n.section)}</span>
@@ -2075,16 +2234,16 @@
             ${n.sourceVerified===true&&n.pdfFilename&&n.pdfPage?'<div class="course-meta">'+escapeHtml(n.pdfFilename)+' · PDF '+escapeHtml(n.pdfPage)+'쪽</div>':'<div class="course-meta">교재 원문 대조 전 · 기존/개인 학습 노트</div>'}
             ${topic&&parts.bubble ? `<div class="topic-bubble ${hideZh?"blur-hide":""}" onclick="this.classList.toggle('revealed')">💬 ${escapeHtml(parts.bubble)}</div>` : ""}
             ${topic ? `<div class="note-extra"><strong>학습 목표</strong><div class="topic-goals">${parts.goals?escapeHtml(parts.goals):'<span class="course-meta">학습 목표 미등록 · 교재 확인 후 추가</span>'}</div></div>` : ""}
-            ${topic&&(n.pattern||n.context||exText)?'<details class="note-extra"><summary>추가 학습 메모 (교재 메인 페이지와 구분)</summary>':""}
+            ${(topic||more)&&(n.pattern||n.context||exText)?'<details class="note-extra"><summary>추가 설명</summary>':""}
             ${n.pattern ? `<div class="note-extra"><strong>문장 구조 · 보충</strong><div>${escapeHtml(n.pattern)}</div></div>` : ""}
             ${n.context ? `<div class="note-extra"><strong>사용 맥락 · 보충</strong><div>${escapeHtml(n.context)}</div></div>` : ""}
             ${exText ? `<div class="note-extra" style="white-space:pre-wrap"><strong>응용 예문</strong>${n.supplementOrigin ? ` · ${escapeHtml(n.supplementOrigin)}` : ""}\n${escapeHtml(exText)}</div>` : ""}
-            ${topic&&(n.pattern||n.context||exText)?"</details>":""}
-            ${getRelatedHtml(n)}
+            ${(topic||more)&&(n.pattern||n.context||exText)?"</details>":""}
+            ${more?(getRelatedHtml(n)?`<details class="note-extra"><summary>관련 표현</summary>${getRelatedHtml(n)}</details>`:""):getRelatedHtml(n)}
             <div class="note-actions">
               ${shownZh ? `<button class="link-btn" onclick="speakZh('${escapeHtml(shownZh).replace(/'/g, "\\'")}')">🔊 발음</button>` : ""}
-              <a class="link-btn yg" href="${ygUrl}" target="_blank" rel="noopener">▶ YouGlish(${escapeHtml(kw)})</a>
-              <a class="link-btn nv" href="${naverUrl}" target="_blank" rel="noopener">📖 네이버 예문(${escapeHtml(kw)})</a>
+              <a class="link-btn yg" href="${ygUrl}" target="_blank" rel="noopener">${more?"YouGlish":`▶ YouGlish(${escapeHtml(kw)})`}</a>
+              <a class="link-btn nv" href="${naverUrl}" target="_blank" rel="noopener">${more?"사전·예문":`📖 네이버 예문(${escapeHtml(kw)})`}</a>
               ${n.section === "못 외운 단어" ? `<a class="link-btn" href="${etyUrl}" target="_blank" rel="noopener">🔎 한자 어원(${escapeHtml(kw)})</a>` : ""}
               ${canMove?`<button class="link-btn" onclick="moveToMainPage(${n.id})">⭐ 메인 페이지로 변경</button>`:""}
               <button class="link-btn" style="margin-left:auto;" onclick="editNote(${n.id})">✏️ 수정</button>
