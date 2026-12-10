@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EBS 오디오 어학당 진도 체크 & 학습 루틴</title>
+  <title>AI 외국어 학습센터</title>
   <style>
     /* Warm Stone / Paper Light Mode (No glaring pure white!) */
     :root {
@@ -667,15 +667,15 @@
     <div class="header-inner">
       <div class="brand">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <h1>EBS 오디오 어학당 진도 체크</h1>
+          <h1>AI 외국어 학습센터</h1>
           <span id="today-date-badge" style="background:rgba(255,255,255,0.16); color:#f3f1ec; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:700;"></span>
         </div>
-        <p>교재 기반 학습 · 표현 활용 · 누적 복습 <span style="opacity:.65">| v5.0</span></p>
+        <p>교재 기반 학습 · 문장 응용 · 말하기 · 누적 복습</p>
       </div>
       <div class="header-right">
         <div class="tabs">
-          <button class="tab-btn active" data-tab="progress">진도 체크</button>
-          <button class="tab-btn" data-tab="notes">📝 학습 노트</button>
+          <button class="tab-btn active" data-tab="notes">📝 학습 노트</button>
+          <button class="tab-btn" data-tab="progress">학습 현황</button>
           <button class="tab-btn" data-tab="schedule">주간 루틴</button>
           <button class="tab-btn" data-tab="guide">공부 가이드</button>
         </div>
@@ -686,8 +686,8 @@
   </header>
 
   <main>
-    <section id="tab-progress" class="panel active">
-      <div class="summary-grid" id="summary-grid"></div><div class="tip-box" id="pdf-summary"></div>
+    <section id="tab-progress" class="panel">
+      <div class="summary-grid" id="summary-grid"></div>
 
       <div class="toolbar">
         <div class="filter-group" id="issue-filters">
@@ -712,60 +712,135 @@
       <div id="course-list"></div>
     </section>
 
-    <section id="tab-notes" class="panel">
+    <section id="tab-notes" class="panel active">
       <div class="note-form-card">
-        <div class="note-form-title"><span>교재 자료 연결 · 학습 노트</span><span id="import-status" class="course-meta" role="status"></span></div>
-        <div class="toolbar" style="margin:6px 0">
-          <button class="btn-primary" id="btn-pdf-folder">PDF 폴더 연결 / 다시 스캔</button>
-          <input type="file" id="pdf-folder" webkitdirectory multiple hidden>
-          <button class="btn-secondary" id="btn-study-import">교재 분석 JSON 불러오기</button>
-          <input type="file" id="study-import" accept=".json,application/json" hidden>
-          <a class="btn-ghost" href="./export_pdf_study.py" download>로컬 PDF 추출 도구</a>
+        <div class="note-form-title">
+          <span>📝 중국어 학습 데이터 입력 (한글/영어 입력 → 중국어 자동 변환 &amp; 저장)</span>
+          <span class="course-meta" id="translate-status"></span>
         </div>
-        <div class="course-meta" id="study-coverage"></div>
-        <details style="margin-top:9px"><summary style="cursor:pointer">자료 연결 방법</summary>
-          <p>Mac에서 PDF 폴더를 선택하면 파일 목록을 비교하고 새 회차를 등록합니다. 실제 본문은 로컬 추출 도구 또는 Codex가 만든 분석 JSON을 불러오면 표시됩니다. PDF와 추출 데이터는 공개 GitHub에 전송되지 않습니다. 브라우저 재접속 시 원본 PDF를 열려면 폴더 접근 권한이 필요합니다.</p>
-          <p>자동 추출 카드는 원문 대조 전 자료이며, 검증된 학습 카드와 구분합니다. 분석되지 않은 회차의 내용을 임의로 생성하지 않습니다.</p>
-        </details>
+        <div class="form-row">
+          <div>
+            <label class="field-label">과목 / 회차 선택</label>
+            <select class="form-select" id="note-lesson">
+              <optgroup label="📖 초급 중국어 12월호 (당월 · 교재)">
+                <option value="초급 중국어 12월 01강">초급 중국어 12월 01강</option>
+                <option value="초급 중국어 12월 02강">초급 중국어 12월 02강</option>
+                <option value="초급 중국어 12월 03강">초급 중국어 12월 03강</option>
+                <option value="초급 중국어 12월 04강">초급 중국어 12월 04강</option>
+                <option value="초급 중국어 12월 05강">초급 중국어 12월 05강</option>
+                <option value="초급 중국어 12월 06강">초급 중국어 12월 06강</option>
+                <option value="초급 중국어 12월 07강">초급 중국어 12월 07강</option>
+                <option value="초급 중국어 12월 08강">초급 중국어 12월 08강</option>
+                <option value="초급 중국어 12월 09강">초급 중국어 12월 09강</option>
+                <option value="초급 중국어 12월 10강">초급 중국어 12월 10강</option>
+                <option value="초급 중국어 12월 11강">초급 중국어 12월 11강</option>
+                <option value="초급 중국어 12월 12강">초급 중국어 12월 12강</option>
+                <option value="초급 중국어 12월 13강">초급 중국어 12월 13강</option>
+                <option value="초급 중국어 12월 14강">초급 중국어 12월 14강</option>
+              </optgroup>
+              <optgroup label="📄 초급 중국어 6월호 (과월 · PDF)">
+                <option value="초급 중국어 6월 01강">초급 중국어 6월 01강</option>
+                <option value="초급 중국어 6월 02강">초급 중국어 6월 02강</option>
+                <option value="초급 중국어 6월 03강">초급 중국어 6월 03강</option>
+                <option value="초급 중국어 6월 04강">초급 중국어 6월 04강</option>
+                <option value="초급 중국어 6월 05강">초급 중국어 6월 05강</option>
+                <option value="초급 중국어 6월 06강">초급 중국어 6월 06강</option>
+                <option value="초급 중국어 6월 07강">초급 중국어 6월 07강</option>
+                <option value="초급 중국어 6월 08강">초급 중국어 6월 08강</option>
+                <option value="초급 중국어 6월 09강">초급 중국어 6월 09강</option>
+                <option value="초급 중국어 6월 10강">초급 중국어 6월 10강</option>
+                <option value="초급 중국어 6월 11강">초급 중국어 6월 11강</option>
+                <option value="초급 중국어 6월 12강">초급 중국어 6월 12강</option>
+                <option value="초급 중국어 6월 13강">초급 중국어 6월 13강</option>
+                <option value="초급 중국어 6월 14강">초급 중국어 6월 14강</option>
+              </optgroup>
+              <optgroup label="📄 중급 중국어 6월호 (과월 · PDF)">
+                <option value="중급 중국어 6월 01강">중급 중국어 6월 01강</option>
+                <option value="중급 중국어 6월 02강">중급 중국어 6월 02강</option>
+                <option value="중급 중국어 6월 03강">중급 중국어 6월 03강</option>
+                <option value="중급 중국어 6월 04강">중급 중국어 6월 04강</option>
+                <option value="중급 중국어 6월 05강">중급 중국어 6월 05강</option>
+                <option value="중급 중국어 6월 06강">중급 중국어 6월 06강</option>
+                <option value="중급 중국어 6월 07강">중급 중국어 6월 07강</option>
+                <option value="중급 중국어 6월 08강">중급 중국어 6월 08강</option>
+                <option value="중급 중국어 6월 09강">중급 중국어 6월 09강</option>
+                <option value="중급 중국어 6월 10강">중급 중국어 6월 10강</option>
+                <option value="중급 중국어 6월 11강">중급 중국어 6월 11강</option>
+                <option value="중급 중국어 6월 12강">중급 중국어 6월 12강</option>
+              </optgroup>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">교재 섹션</label>
+            <select class="form-select" id="note-section">
+              <option value="오늘의 주제">⭐ 오늘의 주제 (메인 문장)</option>
+              <option value="못 외운 단어">못 외운/처음 보는 단어</option>
+              <option value="오늘의 대화">오늘의 대화</option>
+              <option value="어법 포인트">어법 포인트</option>
+              <option value="고수가 되는 지름길">고수가 되는 지름길</option>
+              <option value="표현 한 걸음 더">표현 한 걸음 더</option>
+              <option value="나만의 팁">💡 나만의 팁 / 찾아본 내용</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="field-label">한글 또는 영어 뜻/문장</label>
+          <div class="translate-row">
+            <input class="form-input" id="note-source" type="text" placeholder="예: 피곤해 죽겠어 / 지금 몇 시야? / I'm exhausted" />
+            <button class="btn-secondary" id="btn-translate" type="button">🔄 중국어 자동 변환</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label class="field-label">중국어 (자동 변환 또는 직접 입력)</label>
+            <div class="translate-row">
+              <input class="form-input" id="note-zh" type="text" placeholder="예: 累死了！" />
+              <button class="btn-secondary" id="btn-translate-ko" type="button">🔄 한글 뜻 채우기</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">병음 / 발음 메모 (선택)</label>
+            <input class="form-input" id="note-pinyin" type="text" placeholder="예: lèi sǐ le" />
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label">응용 예문 — 중문 (선택)</label>
+            <input class="form-input" id="note-example-zh" type="text" placeholder="예: 太阳快落山了。" />
+          </div>
+          <div>
+            <label class="field-label">응용 예문 — 병음 / 뜻 (선택)</label>
+            <input class="form-input" id="note-example" type="text" placeholder="예: Tàiyáng kuài luòshān le. (해가 곧 지려고 해)" />
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button class="btn-ghost" id="btn-cancel-edit" type="button" style="display:none;">수정 취소</button>
+          <button class="btn-primary" id="btn-add-note" type="button">+ 노트에 저장</button>
+        </div>
       </div>
+
       <div class="toolbar">
-        <div class="filter-group">
-          <select class="form-select" id="note-course-filter" aria-label="강좌"></select>
-          <select class="form-select" id="note-issue-filter" aria-label="월호"></select>
-          <select class="form-select" id="note-lesson-filter" aria-label="회차"></select>
+        <div class="filter-group" id="note-section-filters">
+          <button class="pill active" data-sec="all">전체</button>
+          <button class="pill" data-sec="오늘의 주제">⭐ 메인주제</button>
+          <button class="pill" data-sec="못 외운 단어">어휘/단어</button>
+          <button class="pill" data-sec="오늘의 대화">대화</button>
+          <button class="pill" data-sec="어법 포인트">어법</button>
+          <button class="pill" data-sec="고수가 되는 지름길">지름길</button>
+          <button class="pill" data-sec="표현 한 걸음 더">한걸음더</button>
+          <button class="pill" data-sec="나만의 팁">💡 나만의 팁</button>
         </div>
-        <div class="filter-group" id="note-section-filters"></div>
         <div class="filter-group">
-          <input class="form-input" id="note-search" type="search" placeholder="표현·뜻·주제 검색" style="max-width:200px">
-          <button class="btn-ghost" id="btn-hide-zh">원문 가리기</button>
-          <button class="btn-ghost" id="btn-hide-ko">뜻 가리기</button>
-          <button class="btn-ghost" id="btn-review-mode">오늘 복습 (0)</button>
-          <button class="btn-ghost" id="btn-legacy-mode">이전 미검증 노트</button>
+          <select class="form-select" id="note-lesson-filter" style="width:165px; padding:5px 8px; font-size:0.8rem;">
+            <option value="all">전체 회차 (01~14강)</option>
+          </select>
+          <input class="form-input" id="note-search" type="text" placeholder="검색 (단어/뜻)..." style="width:140px; padding:5px 9px; font-size:0.8rem;" />
+          <button class="btn-ghost" id="btn-hide-zh">🙈 중국어 가리기</button>
+          <button class="btn-ghost" id="btn-hide-ko">🙈 뜻 가리기</button>
         </div>
       </div>
-      <div id="lesson-source" class="tip-box" hidden></div>
+
       <div class="note-list" id="note-list"></div>
-      <details class="note-form-card" id="note-editor" style="margin-top:16px">
-        <summary class="note-form-title" style="cursor:pointer">+ 나만의 학습 노트 작성 / 수정</summary>
-        <div class="form-row">
-          <div><label class="field-label" for="note-lesson">회차</label><select class="form-select" id="note-lesson"></select></div>
-          <div><label class="field-label" for="note-section">교재 항목</label><select class="form-select" id="note-section"></select></div>
-        </div>
-        <div class="form-row">
-          <div><label class="field-label" for="note-zh">원문 / 외국어</label><textarea class="form-input" id="note-zh" rows="2"></textarea></div>
-          <div><label class="field-label" for="note-pinyin">발음 / 병음 / 읽기</label><input class="form-input" id="note-pinyin"></div>
-        </div>
-        <label class="field-label" for="note-source">한국어 뜻 / 설명</label><textarea class="form-input" id="note-source" rows="2"></textarea>
-        <div class="form-row">
-          <div><label class="field-label" for="note-example-zh">응용 문장</label><textarea class="form-input" id="note-example-zh" rows="2"></textarea></div>
-          <div><label class="field-label" for="note-example">응용 문장 뜻 / 메모</label><textarea class="form-input" id="note-example" rows="2"></textarea></div>
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
-          <span id="translate-status" class="course-meta" role="status"></span>
-          <button class="btn-ghost" id="btn-cancel-edit" type="button">취소</button>
-          <button class="btn-primary" id="btn-add-note" type="button">노트 저장</button>
-        </div>
-      </details>
     </section>
 
     <section id="tab-schedule" class="panel">
@@ -777,9 +852,39 @@
     </section>
 
     <section id="tab-guide" class="panel">
-      <div class="tip-box"><strong>목표:</strong> 방송 완강보다 실제 표현 사용. 이해 → 선별 → 문형 이해 → 따라 말하기 → 가리고 말하기 → 새 상황 응용 → 피드백 → 간격 복습. 중국어를 우선하고 영어는 입트영·Easy Writing 중심, Power English는 선택적으로 활용합니다.</div>
-      <div class="guide-grid" id="guide-courses"></div>
-      <div class="tip-box"><strong>복습:</strong> 저장한 표현만 복습 목록에 등록됩니다. 기본 간격은 어려움 1일, 헷갈림 3일, 쉬움 7일이며 이후 성공 여부에 따라 늘어납니다. 원문을 보지 않고 말한 후 평가하세요.</div>
+      <div class="guide-grid">
+        <div class="card guide-card">
+          <h3><span class="badge zh">1순위 · 초급</span> 라디오 초급 중국어 (12월 교재 + 6월 PDF)</h3>
+          <ul>
+            <li><strong>목표:</strong> 정확한 성조·기본 어순 익히기 + 핵심 문형 2개 입에 붙이기</li>
+            <li><strong>교재 흐름 활용:</strong> <code>단어 익히기</code> 3분 예습 → 방송 20분 성조 과장해서 따라 읽기 → <code>어법 포인트</code>·<code>표현 한 걸음 더</code> 5문장 소리 내어 2회독</li>
+            <li><strong>복습 팁:</strong> 당월호(12월)는 월·화·수 진도에 맞춰 책으로 보고, 6월 PDF는 <code>📝 학습 노트</code> 가리기 모드로 복습</li>
+          </ul>
+        </div>
+        <div class="card guide-card">
+          <h3><span class="badge zh">1순위 · 중급</span> 라디오 중급 중국어 (6월 PDF)</h3>
+          <ul>
+            <li><strong>목표:</strong> 긴 실전 대화문 청해 + 보어(<code>+成</code>, <code>+过来</code> 등)와 현지 뉘앙스 익히기</li>
+            <li><strong>교재 흐름 활용:</strong> ① <code>生词</code> 모르는 단어만 체크 → ② <code>课文</code> 오디오 먼저 듣고 쉐도잉 1회 → ③ <code>怎么说? 这么说!</code> 5문장 중 실생활에 쓸 2문장만 한국어 보고 중국어로 말해보기</li>
+            <li><strong>복습 팁:</strong> 목·금·토에 집중 배치하고, <code>心灵鸡汤</code>(명언)은 가볍게 1번 읽고 넘기기</li>
+          </ul>
+        </div>
+        <div class="card guide-card">
+          <h3><span class="badge en">2순위</span> 영어 (4개 과정 · 26년 6월 PDF)</h3>
+          <ul>
+            <li><strong>과부하 방지:</strong> 메인 2개(Power English + 입트영) 우선, 귀트영/EW는 격일 배치</li>
+            <li><strong>시간 선택:</strong> 아침 <strong>07:40</strong>(Power English FM) / 오전 <strong>09:00~10:00</strong> / 오후 <strong>15:40</strong> / 저녁 <strong>19:00~20:00</strong> 또는 구독 다시듣기</li>
+            <li><strong>입트영 PDF:</strong> 한국어 지문 보고 영작 시도 → 영어 본문 비교 → Pattern Practice 빈칸</li>
+          </ul>
+        </div>
+        <div class="card guide-card">
+          <h3><span class="badge jp">3순위</span> 일본어 (초급 · 26년 6월 PDF)</h3>
+          <ul>
+            <li><strong>시간 선택:</strong> 아침 <strong>07:40</strong> / 오전 <strong>10:20</strong> / 오후 <strong>16:20·17:00</strong> 또는 구독 다시듣기</li>
+            <li><strong>PDF 활용:</strong> 핵심단어 8개 → 오늘의 집중 코어 문장 확장 → 대화문 2회 따라 읽기</li>
+          </ul>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -807,7 +912,7 @@
         id: "pe", issue: "2606", format: "pdf", formatLabel: "📄 6월 · PDF", secondBtn: "PDF",
         lang: "en", langLabel: "2순위 영어", name: "Power English (레벨3)",
         schedule: "월~토 · FM 07:40 / 반디 15:40 / FM 19:40 · 구독 자유복습",
-        files: [1,2,3,4,5,6,8,9,10,11,12,13,15,16,17,18,19,20,22,23,24,25,26,27,29,30].map(n => `Pe202606_${String(n).padStart(2,'0')}.pdf`)
+        files: [8,9,10,11,12,13,15,16,17,18,19,20,22,23,24,25,26,27,29,30].map(n => `Pe202606_${String(n).padStart(2,'0')}.pdf`)
       },
       {
         id: "spk", issue: "2606", format: "pdf", formatLabel: "📄 6월 · PDF", secondBtn: "PDF",
@@ -837,37 +942,37 @@
 
     const WEEKLY_SCHEDULE = [
       { dayIndex: 1, title: "월요일", slots: [
-        { time: "07:20~08:00", type: "zh", title: "초급 중국어(07:20) · 영어 선택 학습", desc: "아침 일찍 듣기 옵션" },
+        { time: "07:20~08:00", type: "zh", title: "초급 중국어(07:20) · Power English(07:40)", desc: "아침 일찍 듣기 옵션" },
         { time: "11:00~12:30", type: "ballet", title: "발레 (승주T)", desc: "고정 일정" },
         { time: "16:40~17:40", type: "zh", title: "초급 중국어 (16:40 전일 / 17:20 당일)", desc: "오후 발레 후 메인 학습" },
         { time: "자유 복습", type: "jp", title: "입트영 · 초급 일본어 (EBS 구독)", desc: "이동·저녁 시간에 가볍게" }
       ]},
       { dayIndex: 2, title: "화요일", slots: [
-        { time: "07:20~08:00", type: "zh", title: "초급 중국어(07:20) · 영어 선택 학습", desc: "아침 루틴 (또는 10:40 반디)" },
+        { time: "07:20~08:00", type: "zh", title: "초급 중국어(07:20) · Power English(07:40)", desc: "아침 루틴 (또는 10:40 반디)" },
         { time: "12:30~14:00", type: "ballet", title: "발레 (인규T)", desc: "고정 일정" },
         { time: "16:40~17:40", type: "en", title: "영어·일본어 복습 (반디 / 구독)", desc: "저녁 발레 전 여유 시간" },
         { time: "21:00~22:30", type: "ballet", title: "발레 (성욱T)", desc: "고정 일정" }
       ]},
       { dayIndex: 3, title: "수요일", slots: [
-        { time: "07:20~08:00", type: "zh", title: "초급 중국어(07:20) · 영어 선택 학습", desc: "아침 루틴 (또는 10:40 반디)" },
+        { time: "07:20~08:00", type: "zh", title: "초급 중국어(07:20) · Power English(07:40)", desc: "아침 루틴 (또는 10:40 반디)" },
         { time: "16:20~17:40", type: "jp", title: "초급 일본어(16:20/17:00) · 중국어(17:20)", desc: "오후 집중 블록" },
         { time: "19:00~20:00", type: "en", title: "귀트영 · 입트영 (반디 / 구독)", desc: "저녁 화상상담 전 복습" },
         { time: "20:30~21:30", type: "ballet", title: "해피민트화상상담 (집)", desc: "12/9 구글 캘린더 일정" }
       ]},
       { dayIndex: 4, title: "목요일 (발레 없음)", slots: [
-        { time: "07:20~08:00", type: "zh", title: "중급 중국어(07:20) · 영어 선택 학습", desc: "목~토 중급 중국어 시작" },
+        { time: "07:20~08:00", type: "zh", title: "중급 중국어(07:20) · Power English(07:40)", desc: "목~토 중급 중국어 시작" },
         { time: "16:40~17:40", type: "zh", title: "중급 중국어 (16:40 / 17:20)", desc: "오후 복습 또는 메인" },
         { time: "자유 복습", type: "en", title: "Easy Writing · 입트영 (구독)", desc: "발레 없는 날 여유롭게" }
       ]},
       { dayIndex: 5, title: "금요일 (발레 없음)", slots: [
-        { time: "07:20~08:00", type: "zh", title: "중급 중국어(07:20) · 영어 선택 학습", desc: "아침 핵심 블록" },
+        { time: "07:20~08:00", type: "zh", title: "중급 중국어(07:20) · Power English(07:40)", desc: "아침 핵심 블록" },
         { time: "16:40~17:40", type: "zh", title: "중급 중국어 (16:40 / 17:20)", desc: "오후 복습" },
         { time: "자유 복습", type: "en", title: "귀트영 · 입트영 (구독)", desc: "평일 영어 마무리" }
       ]},
       { dayIndex: 6, title: "토요일", slots: [
         { time: "07:20 / 10:40", type: "zh", title: "중급 중국어 (반디 / 구독)", desc: "발레 전 주간 진도 완료" },
         { time: "13:30~15:00", type: "ballet", title: "발레 (인규T)", desc: "고정 일정" },
-        { time: "15:40~17:40", type: "en", title: "입트영/Easy Writing · 중국어 복습", desc: "발레 후 가볍게 청취" }
+        { time: "15:40~17:40", type: "en", title: "Power English · 중국어 복습", desc: "발레 후 가볍게 청취" }
       ]},
       { dayIndex: 0, title: "일요일 (주간 복습)", slots: [
         { time: "오전 자유", type: "zh", title: "중국어 12월 교재 + 6월 PDF 복습", desc: "EBS 구독으로 밀린 회차만 선택" },
@@ -927,27 +1032,40 @@
       `).join("");
     }
 
-    const escapeHtml = s => String(s ?? "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\x27/g,"&#39;");
+    const escapeHtml = s => s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
     function getNoteLessonName(course, dayNum) {
-      const root=course.baseId || course.id;
-      const name=COURSE_INFO[root]?.name || course.name;
-      if(course.id==="ch1_2612") return "초급 중국어 12월 "+dayNum+"강";
-      if(course.id==="ch1") return "초급 중국어 6월 "+dayNum+"강";
-      if(course.id==="ch2") return "중급 중국어 6월 "+dayNum+"강";
-      return name+" "+("20"+course.issue.slice(0,2))+"년 "+Number(course.issue.slice(2))+"월 "+dayNum+"강";
+      if (course.id === "ch1_2612") return `초급 중국어 12월 ${dayNum}강`;
+      if (course.id === "ch1") return `초급 중국어 6월 ${dayNum}강`;
+      if (course.id === "ch2") return `중급 중국어 6월 ${dayNum}강`;
+      return `${course.name} ${dayNum}강`;
     }
 
-    window.jumpToLessonNotes = (lessonName) => {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab==="notes"));
-      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id==="tab-notes"));
-      activeNoteLesson=lessonName; activeNoteSec="all"; activeNoteCourse="all"; activeNoteIssue="all";
-      reviewOnly=false; showLegacy=false; noteSearchQuery="";
-      document.getElementById("note-search").value="";
-      document.getElementById("note-lesson").value=lessonName;
-      updateEditorSections();
-      renderNotes();
-      window.scrollTo({top:0,behavior:"smooth"});
+    window.jumpToLessonNotes = (lessonName, hasNotes) => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      const notesBtn = document.querySelector('.tab-btn[data-tab="notes"]');
+      if (notesBtn) notesBtn.classList.add("active");
+      document.getElementById("tab-notes").classList.add("active");
+
+      const inputSel = document.getElementById("note-lesson");
+      if (inputSel && [...inputSel.options].some(o => o.value === lessonName)) {
+        inputSel.value = lessonName;
+      }
+
+      if (hasNotes) {
+        activeNoteSec = "all";
+        activeNoteLesson = lessonName;
+        noteSearchQuery = "";
+        const searchEl = document.getElementById("note-search");
+        if (searchEl) searchEl.value = "";
+        document.querySelectorAll("#note-section-filters .pill").forEach(b => b.classList.toggle("active", b.dataset.sec === "all"));
+        renderNotes();
+        const listEl = document.getElementById("note-list");
+        if (listEl) listEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     };
 
     function renderCourses() {
@@ -962,7 +1080,7 @@
         const total = c.files.length;
         const done = c.files.filter(f => isComplete(`${c.id}:${f}`)).length;
         const missedCnt = c.files.filter(f => getItemState(`${c.id}:${f}`).missed).length;
-        const pct = total ? Math.round((done / total) * 100) : 0;
+        const pct = Math.round((done / total) * 100);
         const isOpen = openCourses.has(c.id) || activeLang === "missed";
         const filesToShow = activeLang === "missed" ? c.files.filter(f => getItemState(`${c.id}:${f}`).missed) : c.files;
         return `
@@ -992,11 +1110,11 @@
                   const statusCls = item.missed ? "missed" : (isDone ? `done ${c.lang}` : "");
                   const icon = isDone ? "✓ " : (item.missed ? "⏸ " : "");
                   const noteLessonName = getNoteLessonName(c, dayNum);
-                  const noteCount = studyNotes.filter(n => n.lesson === noteLessonName && n.origin!=="legacy").length;
+                  const noteCount = studyNotes.filter(n => n.lesson === noteLessonName).length;
                   return `
                     <div class="lesson-pill ${statusCls}">
                       <button class="lesson-pill-main" onclick="cycleLesson('${k}')" title="클릭: 미완료 → ✓완료 → ⏸못함">${icon}${dayNum}</button>
-                      <button class="lesson-pill-note" onclick="jumpToLessonNotes('${escapeHtml(noteLessonName)}')" title="${noteCount ? `학습 노트 ${noteCount}개` : "교재 자료 및 노트 열기"}">📝</button>
+                      ${noteCount > 0 ? `<button class="lesson-pill-note" onclick="jumpToLessonNotes('${escapeHtml(noteLessonName)}', true)" title="학습 노트(${noteCount}개) 보기">📝</button>` : ""}
                     </div>
                   `;
                 }).join("")}
@@ -1071,21 +1189,19 @@
       const statusEl = document.getElementById("gcal-sync-status");
       if (statusEl) statusEl.textContent = "⏳ 구글 캘린더 불러오는 중...";
       try {
-        const res = await fetch(url,{cache:"no-store"});
-        if(!res.ok) throw Error("HTTP "+res.status);
+        const res = await fetch(url);
         const data = await res.json();
         if (Array.isArray(data)) {
-          gcalEvents = [...new Map(data.filter(ev=>ev && Number.isInteger(Number(ev.dayIndex)) && Number(ev.dayIndex)>=0 && Number(ev.dayIndex)<=6).map(ev=>[JSON.stringify([Number(ev.dayIndex),String(ev.time||""),String(ev.title||"")]),{dayIndex:Number(ev.dayIndex),time:String(ev.time||""),title:String(ev.title||""),desc:String(ev.desc||"")}])).values()];
-          localStorage.setItem("ebs_gcal_last_status", "동기화 성공 · "+new Date().toLocaleString("ko-KR"));
+          gcalEvents = data;
           localStorage.setItem(GCAL_EVENTS_KEY, JSON.stringify(gcalEvents));
           renderSchedule();
           const st2 = document.getElementById("gcal-sync-status");
           if (st2) st2.textContent = `✅ 동기화 완료 (${data.length}개 일정 · ${new Date().toLocaleTimeString("ko-KR", {hour:"2-digit", minute:"2-digit"})})`;
         } else {
-          localStorage.setItem("ebs_gcal_last_status","동기화 실패 · 응답 형식 오류 · "+new Date().toLocaleString("ko-KR")); if (statusEl) statusEl.textContent = localStorage.getItem("ebs_gcal_last_status");
+          if (statusEl) statusEl.textContent = "⚠️ 응답 형식이 올바르지 않습니다.";
         }
       } catch (e) {
-        localStorage.setItem("ebs_gcal_last_status","동기화 실패 · "+new Date().toLocaleString("ko-KR")+" · 기존 일정 유지"); if (statusEl) statusEl.textContent = localStorage.getItem("ebs_gcal_last_status");
+        if (statusEl) statusEl.textContent = "⚠️ 불러오기 실패: Apps Script 배포 설정(모든 사용자)을 확인해 주세요.";
       }
     };
 
@@ -1123,7 +1239,7 @@
         <div class="weekly-review-head">
           <div>
             <div style="font-size:1rem; font-weight:800;">📊 주간 점검표</div>
-            <div class="course-meta" id="gcal-sync-status">${escapeHtml(localStorage.getItem("ebs_gcal_last_status") || "캘린더 미동기화")} · 총 ${totalStudy}개 학습 블록</div>
+            <div class="course-meta" id="gcal-sync-status">발레 일정 제외 · 총 ${totalStudy}개 학습 블록 기준</div>
           </div>
           <div class="weekly-stats">
             <span class="badge en">달성률 ${rate}%</span>
@@ -1159,9 +1275,11 @@
 
       document.getElementById("schedule-grid").innerHTML = WEEKLY_SCHEDULE.map(d => {
         const syncedForDay = gcalEvents.filter(ev => ev.dayIndex === d.dayIndex);
-        const baseSlots = d.slots.map((s,idx)=>({...s,_sk:`${d.dayIndex}:${idx}`,_isCal:s.type==="ballet"})).filter(s=>!s._isCal||!syncedForDay.some(ev=>ev.title===s.title&&ev.time===s.time));
+        const baseSlots = syncedForDay.length > 0
+          ? d.slots.filter(s => s.type !== "ballet")
+          : d.slots;
         const mergedSlots = [
-          ...baseSlots,
+          ...baseSlots.map((s, idx) => ({ ...s, _sk: `${d.dayIndex}:${idx}`, _isCal: s.type === "ballet" })),
           ...syncedForDay.map((ev, idx) => ({
             time: ev.time,
             type: "ballet",
@@ -1184,7 +1302,7 @@
             const clickAttr = s._isCal ? "" : `onclick="cycleSlotStatus('${s._sk}')" title="클릭: 예정 → 완료 → 못함"`;
             return `
               <div class="slot ${s.type} ${cls}" ${clickAttr}>
-                <div class="slot-time">${escapeHtml(s.time)}</div>
+                <div class="slot-time">${s.time}</div>
                 <div>
                   <div style="font-weight:800;">${prefix}${escapeHtml(s.title)}</div>
                   <div class="slot-desc">${escapeHtml(s.desc)}</div>
@@ -1215,234 +1333,470 @@
       activeIssue = btn.dataset.issue;
       renderCourses();
     }));
+    document.getElementById("btn-export").addEventListener("click", () => {
+      const payload = { progress: state, notes: studyNotes };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `ebs-study-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    });
+    document.getElementById("btn-import").addEventListener("click", () => document.getElementById("file-import").click());
+    document.getElementById("file-import").addEventListener("change", e => {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (parsed.progress) {
+            state = parsed.progress;
+            studyNotes = parsed.notes || [];
+          } else {
+            state = parsed;
+          }
+          saveState();
+          saveNotes();
+          document.getElementById("btn-refresh").addEventListener("click", () => {
+      window.location.reload();
+    });
+    (() => {
+      const now = new Date();
+      const days = ["일", "월", "화", "수", "목", "금", "토"];
+      const el = document.getElementById("today-date-badge");
+      if (el) el.textContent = `📅 ${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+    })();
 
-  const COURSE_INFO = {
-    ch1:{name:"초급 중국어",prefix:"Ch1",lang:"zh",sections:["오늘의 주제","학습 목표","단어 익히기","오늘의 대화","어법 포인트","고수가 되는 지름길","표현 한 걸음 더"],guide:"단어·성조 확인 → 대화 이해 → 어법 1~2개 → 뜻만 보고 중국어로 말하기 → 단어를 바꿔 새 문장 만들기.",goal:"기본 문형으로 새로운 일상 문장 2개 말하기"},
-    ch2:{name:"중급 중국어",prefix:"Ch2",lang:"zh",sections:["주제","生词","课文","본문 해설","본문 해석","怎么说? 这么说!","心灵鸡汤"],guide:"본문 2~3쪽을 듣고 표현 번호별 해설 확인 → 한국어로 상황을 제시하고 중국어로 답하기 → 새로운 상황에서 대화 확장. 心灵鸡汤은 실제 있는 회차만.",goal:"비슷한 상황에서 원문 없이 짧은 대화하기"},
-    pe:{name:"Power English",prefix:"Pe",lang:"en",sections:["POWER Warm-up","POWER Expressions","POWER Dialog","POWER Article","한국어 해석","POWER Note","POWER Pattern","본문 추가 추천 표현"],guide:"방송은 선택. 교재 지정 표현과 본문 전체의 생산성 높은 문형을 구분해 선별 → 사용 맥락 이해 → 자기 경험으로 문장 변형 → 가리고 말하기. 기사형은 요약, 대화형은 역할 바꿔 말하기.",goal:"선별한 표현 1~3개를 새로운 상황에서 사용하기"},
-    spk:{name:"입트영",prefix:"Spk",lang:"en",sections:["BRAINSTORMING","Speech Practice","STUDY GROUP QUESTIONS","KEY EXPRESSIONS","Pattern Practice","Dialogue Practice"],guide:"관심 주제의 한국어 스피치 읽기 → 자기 말로 먼저 설명 → 영어 본문 비교 → 표현 선별 → 토론 질문에 원고 없이 답하기.",goal:"관심 주제를 원고 없이 약 1분 설명하기"},
-    lc:{name:"귀트영",prefix:"Lc",lang:"en",sections:["KEY PHRASE PREVIEW","Listening check-up","Listening PRACTICE / PART 01","Listening PRACTICE / PART 02","Listening PRACTICE / PART 03","KEY PHRASES","COMPREHENSION QUESTIONS"],guide:"스크립트 없이 첫 청취 → T/F 응답 → 놓친 구간만 스크립트 대조 → 반복 청취 → 문제의 근거를 찾아 확인.",goal:"다시 들었을 때 놓친 내용을 이해하고 근거를 찾기"},
-    ew:{name:"Easy Writing",prefix:"Ew",lang:"en",sections:["핵심 단어 살펴보기","오늘의 핵심 표현","핵심 문장 미리보기","오늘의 도전 문장","핵심 단어","주요 표현","오늘의 어순 영작","정답 확인 및 낭독","이런 느낌","입으로 하는 영작"],guide:"정답을 보지 않고 영작 → 교재와 비교·교정 → 어순 단서만 보고 말하기 → 새 상황에 같은 문형 사용.",goal:"답을 보지 않고 문장 생성하기"},
-    jp1:{name:"초급 일본어",prefix:"Jp1",lang:"jp",sections:["오늘의 집중 코어","코어 복기","핵심 단어 1200 시작","단어 싹 틔우기","문장 키우기","오늘의 문장 확장","오늘의 문장 재료","바로 꺼내 쓰는 일본어","가타카나 조각 모음"],guide:"코어 복기 → 단어·읽기 → 오늘의 문형과 활용 → 장소·시간 추가 또는 문답 → 장면 대화 따라 말하기 → 가타카나 쓰기.",goal:"기본 문형으로 질문하고 답하기"}
-  };
-  const NOTES_KEY="ebs_study_notes_v5", CATALOG_KEY="ebs_pdf_catalog_v1", REVIEW_KEY="ebs_review_v1", ARCHIVE_KEY="ebs_notes_legacy_archive_v1";
-  const readStore=(key,fallback)=>{try{const x=JSON.parse(localStorage.getItem(key));return x??fallback;}catch{return fallback;}};
-  function saveStore(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(e){alert("브라우저 저장 공간이 부족하거나 저장 권한이 없습니다. 먼저 JSON으로 백업하세요. 변경 내용은 이 세션에 남습니다.");return false;}}
-  const prior=readStore("ebs_study_notes_v4",null)??readStore("ebs_study_notes_v3",null)??readStore("ebs_study_notes_v2",null)??readStore("ebs_study_notes_v1",[]);
-  let legacyArchive=readStore(ARCHIVE_KEY,[]);
-  let studyNotes=readStore(NOTES_KEY,null);
-  if(!Array.isArray(studyNotes)){
-    const list=Array.isArray(prior)?prior:[];
-    const archived=list.filter(n=>Number(n.id)<=100000).map(n=>({...n,origin:"legacy"}));
-    legacyArchive=[...legacyArchive,...archived.filter(n=>!legacyArchive.some(x=>String(x.id)===String(n.id)))];
-    studyNotes=list.filter(n=>Number(n.id)>100000||!Number.isFinite(Number(n.id))).map(n=>({...n,origin:"personal"}));
-    // Keep old storage untouched; retain all historical defaults (including any edited copies) in archive.
-    if(saveStore(ARCHIVE_KEY,legacyArchive)) saveStore(NOTES_KEY,studyNotes);
-  }
-  let catalog=readStore(CATALOG_KEY,{}); if(!catalog||Array.isArray(catalog)||typeof catalog!=="object")catalog={};
-  let reviews=readStore(REVIEW_KEY,{});
-  let localPdfs=new Map(), activeNoteCourse="all",activeNoteIssue="all",activeNoteLesson="all",activeNoteSec="all",noteSearchQuery="", hideZh=false,hideKo=false,reviewOnly=false,showLegacy=false,editingNoteId=null;
-  const $=id=>document.getElementById(id);
-  const saveNotes=()=>saveStore(NOTES_KEY,studyNotes);
-  const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
-  function later(days){const d=new Date();d.setDate(d.getDate()+days);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-  function parsePdf(name){
-    const m=String(name).match(/^(Ch1|Ch2|Pe|Spk|Lc|Ew|Jp1)(20\d{2})(0[1-9]|1[0-2])_(\d{2,3})\.pdf$/i);
-    if(!m)return null;
-    const base=Object.keys(COURSE_INFO).find(k=>COURSE_INFO[k].prefix.toLowerCase()===m[1].toLowerCase());
-    return {base,issue:m[2].slice(2)+m[3],number:m[4],filename:COURSE_INFO[base].prefix+m[2]+m[3]+"_"+m[4]+".pdf"};
-  }
-  const fileKey=(p)=>p.base+":"+p.filename;
-  const courseID=(p)=>p.issue==="2606"?p.base:p.base+"_"+p.issue;
-  function ensureCatalogCourse(p){
-    let c=COURSES.find(c=>c.id===courseID(p));
-    if(!c){const info=COURSE_INFO[p.base];const template=COURSES.find(c=>c.id===p.base);c={id:courseID(p),baseId:p.base,issue:p.issue,format:"pdf",formatLabel:"📄 "+Number(p.issue.slice(2))+"월 · PDF",secondBtn:"PDF",lang:info.lang,langLabel:template.langLabel,name:info.name+" (20"+p.issue.slice(0,2)+"년 "+Number(p.issue.slice(2))+"월)",schedule:"구독 다시듣기 · 개인 복습",files:[]};COURSES.push(c);}
-    if(!c.files.includes(p.filename))c.files.push(p.filename);
-    c.files.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));return c;
-  }
-  for(const f of Object.values(catalog)){const p=parsePdf(f.filename);if(p)ensureCatalogCourse(p);}
-  function lessons(){
-    return COURSES.flatMap(c=>c.files.map((f,i)=>{const number=f.match(/_(\d+)/)?.[1]||String(i+1).padStart(2,"0");const p=parsePdf(f);return {label:getNoteLessonName(c,number),base:c.id==="ch1_2612"?"ch1":c.baseId||c.id,issue:c.issue,course:c,number,filename:f,key:p?fileKey(p):null,meta:p?catalog[fileKey(p)]:null};}));
-  }
-  function lessonMeta(label){return lessons().find(x=>x.label===label);}
-  function noteBase(n){return n.base||lessonMeta(n.lesson)?.base||(/^중급 중국어/.test(n.lesson)?"ch2":/^초급 중국어/.test(n.lesson)?"ch1":"");}
-  function option(value,label=value){return '<option value="'+escapeHtml(value)+'">'+escapeHtml(label)+'</option>';}
-  function setSelect(el,options,value){el.innerHTML=options.join("");el.value=[...el.options].some(o=>o.value===value)?value:el.options[0]?.value||"";}
-  function updateEditorSections(keep=""){
-    const b=lessonMeta($("note-lesson").value)?.base;
-    const items=[...(COURSE_INFO[b]?.sections||[]),"나만의 팁"];
-    if(keep&&!items.includes(keep))items.push(keep);
-    setSelect($("note-section"),items.map(x=>option(x)),keep);
-  }
-  function renderCatalog(){
-    const pdfs=COURSES.filter(c=>c.format==="pdf").reduce((s,c)=>s+c.files.length,0);
-    const ready=new Set(studyNotes.filter(n=>n.origin==="raw"||n.origin==="curated").map(n=>n.fileKey));
-    $("pdf-summary").textContent="PDF 회차 "+pdfs+"개 · 종이교재 "+COURSES.filter(c=>c.format==="book").reduce((s,c)=>s+c.files.length,0)+"개 · 교재 데이터가 들어온 PDF "+ready.size+"개. 학습 노트에서 로컬 자료를 연결하세요.";
-    $("study-coverage").textContent="교재 데이터 "+ready.size+" / "+pdfs+"회차 · 원문 자동추출 "+studyNotes.filter(n=>n.origin==="raw").length+"카드 · 대조 보고 학습노트 "+studyNotes.filter(n=>n.origin==="curated").length+"카드 · 미검증 이전 노트 "+legacyArchive.length+"개 (별도 보관)";
-    const issues=[...new Set(COURSES.map(c=>c.issue))].sort().reverse();
-    $("issue-filters").innerHTML=['<button class="pill '+(activeIssue==="all"?"active":"")+'" data-issue="all">전체 호수</button>',...issues.map(i=>'<button class="pill '+(activeIssue===i?"active":"")+'" data-issue="'+i+'">20'+i.slice(0,2)+'년 '+Number(i.slice(2))+'월</button>')].join("");
-    $("issue-filters").querySelectorAll(".pill").forEach(b=>b.addEventListener("click",()=>{activeIssue=b.dataset.issue;renderCatalog();renderCourses();}));
-    const old=$("note-lesson").value;
-    setSelect($("note-lesson"),lessons().map(l=>option(l.label,l.label+(l.meta?.title?" · "+l.meta.title:""))),old);
-    updateEditorSections($("note-section").value);
-  }
-  function renderGuide(){
-    $("guide-courses").innerHTML=Object.entries(COURSE_INFO).map(([id,c])=>'<div class="card guide-card"><h3><span class="badge '+c.lang+'">'+(c.lang==="zh"?"1순위":c.lang==="en"?"2순위":"3순위")+'</span> '+escapeHtml(c.name)+'</h3><p>'+escapeHtml(c.guide)+'</p><p><strong>완료 기준:</strong> '+escapeHtml(c.goal)+'</p><p class="course-meta">'+(id==="pe"?"교재 분석보고서: 2026년 6월 대화형 22회 · 기사형 4회. 타임스탬프는 녹취록이 있는 회차만 사용.":escapeHtml(c.sections.join(" · ")))+'</p></div>').join("");
-  }
-  function noteVisible(n){
-    const m=lessonMeta(n.lesson);
-    return (activeNoteCourse==="all"||noteBase(n)===activeNoteCourse)&&(activeNoteIssue==="all"||m?.issue===activeNoteIssue)&&(activeNoteLesson==="all"||n.lesson===activeNoteLesson)&&(activeNoteSec==="all"||n.section===activeNoteSec)&&(!noteSearchQuery||[n.lesson,n.section,n.zh,n.source,n.pinyin,n.keyword,n.pattern,n.example,n.practicePrompt].some(v=>String(v||"").toLowerCase().includes(noteSearchQuery.toLowerCase())))&&(!reviewOnly||isDue(n.id));
-  }
-  function isDue(id){return !!reviews[String(id)]&&reviews[String(id)].due<=today();}
-  function showPdf(key,page=1){
-    const f=localPdfs.get(key);if(!f){$("import-status").textContent="원본 PDF를 열려면 PDF 폴더를 먼저 연결하세요.";return;}
-    const u=URL.createObjectURL(f);window.open(u+"#page="+Math.max(1,Number(page)||1),"_blank","noopener");setTimeout(()=>URL.revokeObjectURL(u),120000);
-  }
-  function rate(id,rating){
-    const prev=reviews[id]||{};const days=rating==="hard"?1:rating==="medium"?Math.max(3,Math.round((prev.interval||1)*1.2)):Math.max(7,Math.round((prev.interval||1)*1.8));
-    reviews[id]={due:later(Math.min(days,90)),interval:Math.min(days,90),rating,last:today()};saveStore(REVIEW_KEY,reviews);renderNotes();
-  }
-  function renderNotes(){
-    const list=$("note-list"),all=lessons();
-    const cOptions=[option("all","전체 강좌"),...Object.entries(COURSE_INFO).map(([k,c])=>option(k,c.name))];
-    setSelect($("note-course-filter"),cOptions,activeNoteCourse);
-    const issueOptions=[...new Set(all.filter(l=>activeNoteCourse==="all"||l.base===activeNoteCourse).map(l=>l.issue))].sort().reverse();
-    setSelect($("note-issue-filter"),[option("all","전체 월호"),...issueOptions.map(i=>option(i,"20"+i.slice(0,2)+"년 "+Number(i.slice(2))+"월"))],activeNoteIssue);
-    const valid=all.filter(l=>(activeNoteCourse==="all"||l.base===activeNoteCourse)&&(activeNoteIssue==="all"||l.issue===activeNoteIssue));
-    setSelect($("note-lesson-filter"),[option("all","전체 회차 ("+valid.length+")"),...valid.map(l=>option(l.label,l.label+(l.meta?.title?" · "+l.meta.title:"")))],activeNoteLesson);
-    if(activeNoteLesson!=="all"&&!valid.some(l=>l.label===activeNoteLesson))activeNoteLesson="all";
-    const sectionBase=activeNoteCourse!=="all"?activeNoteCourse:lessonMeta(activeNoteLesson)?.base;
-    const sections=sectionBase?[...COURSE_INFO[sectionBase].sections,"나만의 팁","원문 자동 추출"]:[...new Set((showLegacy?legacyArchive:studyNotes).map(n=>n.section))];
-    if(activeNoteSec!=="all"&&!sections.includes(activeNoteSec))activeNoteSec="all";
-    $("note-section-filters").innerHTML=["all",...sections].map(s=>'<button class="pill '+(activeNoteSec===s?"active":"")+'" data-sec="'+escapeHtml(s)+'">'+escapeHtml(s==="all"?"전체 항목":s)+'</button>').join("");
-    $("note-section-filters").querySelectorAll(".pill").forEach(b=>b.addEventListener("click",()=>{activeNoteSec=b.dataset.sec;renderNotes();}));
-    $("btn-review-mode").textContent=(reviewOnly?"전체 노트 보기":"오늘 복습")+" ("+studyNotes.filter(n=>isDue(n.id)).length+")";
-    $("btn-legacy-mode").textContent=showLegacy?"일반 노트 보기":"이전 미검증 노트 ("+legacyArchive.length+")";
-    const meta=lessonMeta(activeNoteLesson);
-    $("lesson-source").hidden=!meta;
-    if(meta){
-      $("lesson-source").innerHTML="<strong>"+escapeHtml(meta.label+(meta.meta?.title?" · "+meta.meta.title:""))+"</strong> · "+escapeHtml(meta.filename)+(meta.meta?.broadcastDate?" · 방송일 "+escapeHtml(meta.meta.broadcastDate):"")+(meta.meta?.pageCount?" · "+Number(meta.meta.pageCount)+"쪽":"")+(meta.key?' <button class="btn-ghost" id="open-lesson-pdf">원본 PDF 열기</button>':"");
-      const btn=$("open-lesson-pdf");if(btn)btn.onclick=()=>showPdf(meta.key);
+    renderSummary();
+          renderCourses();
+          renderNotes();
+          alert("진도와 학습 노트를 모두 불러왔습니다!");
+        } catch {
+          alert("올바른 JSON 파일이 아닙니다.");
+        }
+      };
+      r.readAsText(file);
+    });
+
+    // --- Study Notes & Auto-Translate (Full 01~14강 PDF Data + Main Topics) ---
+    const DEFAULT_TOPIC_NOTES = [
+      { id: 10, lesson: "초급 중국어 6월 01강", section: "오늘의 주제", keyword: "现在几点", zh: "现在几点?  💬 现在两点一刻", pinyin: "Xiànzài jǐ diǎn?", source: "지금 몇 시야?", example: "[학습 목표]\n▶ …死了: ~해 죽을 지경이다 [정도의 극심함을 강조]\n▶ …以后: ~후에 [사건 이후의 시간]\n▶ 시간: 시(时), 분(分), 15분(刻), 30분(半)", createdAt: "2026-06-01" },
+      { id: 20, lesson: "초급 중국어 6월 02강", section: "오늘의 주제", keyword: "有空", zh: "明天你有空吗?  💬 我要去医院。", pinyin: "Míngtiān nǐ yǒu kòng ma?", source: "내일 시간 있니?", example: "[학습 목표]\n▶ 要: ~하려고 하다, ~해야 한다 [의지·필요]\n▶ 好像: 마치 ~인 것 같다 [추측·짐작]\n▶ 시간명사의 위치", createdAt: "2026-06-02" },
+      { id: 30, lesson: "초급 중국어 6월 03강", section: "오늘의 주제", keyword: "干嘛", zh: "你周末一般都干嘛?  💬 我一般在家看看电影。", pinyin: "Nǐ zhōumò yìbān dōu gànmá?", source: "너 주말에 보통 뭐 해?", example: "[학습 목표]\n▶ 干嘛?: 뭐 해? [구어체, 목적·이유 묻기]\n▶ 一般: 보통, 일반적으로 [평소 습관이나 일반적인 상황]\n▶ 有时候: 상황에 따른 빈도 표현", createdAt: "2026-06-03" },
+      { id: 40, lesson: "초급 중국어 6월 04강", section: "오늘의 주제", keyword: "属", zh: "你属什么?  💬 我属狗", pinyin: "Nǐ shǔ shénme?", source: "너 무슨 띠야?", example: "[학습 목표]\n▶ …吧?: 확신을 가진 추측성 질문\n▶ 厉害: 대단하다 [칭찬과 감탄의 구어 표현]\n▶ 띠 묻고 답하기: 십이간지 활용법", createdAt: "2026-06-08" },
+      { id: 50, lesson: "초급 중국어 6월 05강", section: "오늘의 주제", keyword: "还没", zh: "我们的菜还没上  💬 不好意思", pinyin: "Wǒmen de cài hái méi shàng", source: "우리 요리가 아직 안 나왔어요", example: "[학습 목표]\n▶ 多+형용사: 정도나 수량 묻기\n▶ 不好意思: 미안합니다, 실례합니다\n▶ 帮: 돕다, 거들다, 대신 ~해 주다", createdAt: "2026-06-09" },
+      { id: 60, lesson: "초급 중국어 6월 06강", section: "오늘의 주제", keyword: "一号", zh: "有没有大一号的?  💬 有啊", pinyin: "Yǒu méiyǒu dà yí hào de?", source: "더 큰 사이즈 있나요?", example: "[학습 목표]\n▶ 一下: 한번, 좀 (~하다) [동작의 가벼운 시도]\n▶ 可以: ~할 수 있다, ~해도 된다 [가능·허가]\n▶ 拿: (손으로) 쥐다, 잡다, 들다, 가져가다, 꺼내다", createdAt: "2026-06-10" },
+      { id: 70, lesson: "초급 중국어 6월 07강", section: "오늘의 주제", keyword: "不见了", zh: "我的钱包不见了  💬 别着急", pinyin: "Wǒ de qiánbāo bú jiàn le", source: "내 지갑이 없어졌어", example: "[학습 목표]\n▶ 不见了: 안 보여 [사라진 상태의 변화]\n▶ 别: ~하지 마 [금지·충고]\n▶ 到: 결과보어 [목적의 달성]", createdAt: "2026-06-15" },
+      { id: 80, lesson: "초급 중국어 6월 08강", section: "오늘의 주제", keyword: "怎么了", zh: "你膝盖怎么了?  💬 刚才摔了一下。", pinyin: "Nǐ xīgài zěnme le?", source: "너 무릎 왜 그래?", example: "[학습 목표]\n▶ 怎么了: 왜 그래 [상황이나 원인 묻기]\n▶ 要不要: 할래 말래? [제안과 선택의 의문문]\n▶ 不怎么: 별로, 그다지 [정도의 부정과 빈도 표현]", createdAt: "2026-06-16" },
+      { id: 90, lesson: "초급 중국어 6월 09강", section: "오늘의 주제", keyword: "出什么事", zh: "出什么事了吗?  💬 没有", pinyin: "Chū shénme shì le ma?", source: "무슨 일 생겼어?", example: "[학습 목표]\n▶ 才: 이제야 [동작이 늦음을 강조]\n▶ 睡着 vs 睡觉: 상태의 차이\n▶ 在: ~에서 [장소를 나타내는 전치사]", createdAt: "2026-06-17" },
+      { id: 10001, lesson: "초급 중국어 6월 10강", section: "오늘의 주제", keyword: "运动", zh: "你平时喜欢运动吗?  💬 喜欢", pinyin: "Nǐ píngshí xǐhuan yùndòng ma?", source: "너 평소에 운동하는 거 좋아하니?", example: "[학습 목표]\n▶ 每…都: 매번\n▶ 难怪: 어쩐지 [이유를 깨달았을 때]\n▶ 特别: 매우 vs 특별하다", createdAt: "2026-06-22" },
+      { id: 11001, lesson: "초급 중국어 6월 11강", section: "오늘의 주제", keyword: "贵姓", zh: "请问，您贵姓?  💬 我姓王", pinyin: "Qǐngwèn, nín guìxìng?", source: "실례지만 성함이 어떻게 되시나요?", example: "[학습 목표]\n▶ 请问: 예의 바른 질문\n▶ 您贵姓?: 성함 묻기\n▶ 跟: 따라가다, ~을 따라서", createdAt: "2026-06-23" },
+      { id: 12001, lesson: "초급 중국어 6월 12강", section: "오늘의 주제", keyword: "减肥", zh: "你怎么减的?  💬 晚上不吃饭", pinyin: "Nǐ zěnme jiǎn de?", source: "어떻게 뺀 거야?", example: "[학습 목표]\n▶ 형용사+了: 상태 변화\n▶ 在: (부사) ~하고 있다 [동작의 진행]\n▶ 快…了: 곧 일어날 일", createdAt: "2026-06-24" },
+      { id: 13001, lesson: "초급 중국어 6월 13강", section: "오늘의 주제", keyword: "机场", zh: "到机场要多久?  💬 四十分钟吧。", pinyin: "Dào jīchǎng yào duō jiǔ?", source: "공항까지 얼마나 걸리나요?", example: "[학습 목표]\n▶ 师傅: 기사, 전문가 [호칭]\n▶ …的话: 만약 ~라면 [가정]\n▶ 麻烦您: 죄송한데, 실례지만 [정중하게 부탁할 때]", createdAt: "2026-06-29" },
+      { id: 14001, lesson: "초급 중국어 6월 14강", section: "오늘의 주제", keyword: "今晚", zh: "今晚有空吗?  💬 怎么了?", pinyin: "Jīnwǎn yǒu kòng ma?", source: "오늘 밤에 시간 있니?", example: "[학습 목표]\n▶ 空: (kòng) 틈, 시간\n▶ 啊: 부드러운 어감 전달\n▶ 正好: ①때마침 ②딱 좋다", createdAt: "2026-06-30" }
+    ];
+
+    const DEFAULT_STUDY_NOTES = [
+      // 01강 (6/1)
+      { id: 100, lesson: "초급 중국어 6월 01강", section: "못 외운 단어", keyword: "下班", zh: "累(lèi) · 下班(xiàbān) · 刻(kè) · 半(bàn) · 啤酒(píjiǔ)", pinyin: "핵심 어휘", source: "피곤하다 · 퇴근하다 · 15분 · 반 · 맥주", example: "现在(지금) · 几(몇) · 点(시) · 以后(~후에) · 一起(같이) · 喝(마시다) · 杯(잔)", createdAt: "2026-06-01" },
+      { id: 101, lesson: "초급 중국어 6월 01강", section: "오늘의 대화", keyword: "现在几点", zh: "累死了！现在几点？ / 现在两点一刻，你几点下班？ / 五点半，你呢？ / 我也是，下班以后，一起去喝杯啤酒吧！", pinyin: "Lèisǐ le! Xiànzài jǐ diǎn?", source: "피곤해 죽겠어! 지금 몇 시야? / 2시 15분이야, 몇 시에 퇴근해? / 5시 반, 너는? / 나도 그래, 퇴근하고 같이 맥주 한잔하자!", example: "", createdAt: "2026-06-01" },
+      { id: 102, lesson: "초급 중국어 6월 01강", section: "어법 포인트", keyword: "累死了", zh: "…死了 / …以后", pinyin: "…sǐ le / …yǐhòu", source: "~해 죽겠다(정도 극심 강조) / ~한 후에(문두: 앞으로)", example: "饿死了(배고파 죽겠어) · 忙死了(바빠 죽겠어) · 气死了(열받아 죽겠어)\n下班以后，我去超市。(퇴근 후 마트 간다) · 以后别迟到。(앞으로 늦지 마)", createdAt: "2026-06-01" },
+      { id: 103, lesson: "초급 중국어 6월 01강", section: "고수가 되는 지름길", keyword: "一刻", zh: "八点零五分 / 十点半 / 六点三刻", pinyin: "bā diǎn líng wǔ fēn / shí diǎn bàn / liù diǎn sān kè", source: "시간 표현: 10분 미만 零(0) 필수, 15분=一刻, 30분=半, 45분=三刻", example: "两点零二分 (2시 2분) · 八点一刻开会。(8시 15분에 회의 시작)", createdAt: "2026-06-01" },
+      { id: 104, lesson: "초급 중국어 6월 01강", section: "표현 한 걸음 더", keyword: "吓死我了", zh: "最近北京热死了。 / 吓死我了。 / 以后别这样。", pinyin: "Zuìjìn Běijīng rèsǐ le. / Xiàsǐ wǒ le.", source: "요새 베이징은 더워 죽겠어. / 놀라 죽는 줄 알았어. / 앞으로 이러지 마.", example: "电影三点一刻开始。(영화 3시 15분 시작) · 毕业以后你想做什么？(졸업 후 뭐 하고 싶니?)", createdAt: "2026-06-01" },
+
+      // 02강 (6/2)
+      { id: 200, lesson: "초급 중국어 6월 02강", section: "못 외운 단어", keyword: "不好意思", zh: "空(kòng) · 不好意思(bù hǎoyìsi) · 不舒服(bù shūfu) · 有点儿(yǒudiǎnr) · 感冒(gǎnmào)", pinyin: "핵심 어휘", source: "시간/틈 · 미안하다 · 불편하다 · 조금 · 감기", example: "明天(내일) · 要(~하려고 하다) · 医院(병원) · 怎么了(왜 그래?) · 头(머리) · 疼(아프다) · 好像(~인 것 같다)", createdAt: "2026-06-02" },
+      { id: 201, lesson: "초급 중국어 6월 02강", section: "오늘의 대화", keyword: "有空", zh: "明天你有空吗？ / 不好意思，我要去医院。 / 怎么了？哪里不舒服？ / 头有点儿疼，好像感冒了。", pinyin: "Míngtiān nǐ yǒu kòng ma?", source: "내일 시간 있니? / 미안해, 병원에 가야 해. / 왜 그래? 어디가 불편해? / 머리가 좀 아파, 감기 걸린 것 같아.", example: "", createdAt: "2026-06-02" },
+      { id: 202, lesson: "초급 중국어 6월 02강", section: "어법 포인트", keyword: "好像", zh: "조동사 要 / 부사 好像", pinyin: "yào / hǎoxiàng", source: "~하려고 하다·~해야 한다(의지/의무) / 마치 ~인 것 같다(추측)", example: "我要学习汉语。(중국어 공부하려고 해) · 姐姐要喝咖啡。(누나는 커피 마시려고 해)\n我好像喜欢你。(나 널 좋아하는 것 같아) · 他好像不舒服。(그는 몸이 안 좋은 것 같아)", createdAt: "2026-06-02" },
+      { id: 203, lesson: "초급 중국어 6월 02강", section: "고수가 되는 지름길", keyword: "这个月", zh: "今年·明年·去年 / 这个月·下个月·上个月 / 今天·明天·昨天", pinyin: "시간명사 위치", source: "시간명사는 주어 앞·뒤 모두 가능 (주어 뒤가 더 일반적)", example: "我这个月去北京。(나 이번 달에 베이징 가) · 下星期你做什么？(다음 주에 너 뭐 해?)", createdAt: "2026-06-02" },
+      { id: 204, lesson: "초급 중국어 6월 02강", section: "표현 한 걸음 더", keyword: "有点儿", zh: "你要吃什么？ / 外面有点儿热。 / 这里的环境有点儿吵。", pinyin: "Wàimiàn yǒudiǎnr rè. / huánjìng yǒudiǎnr chǎo.", source: "너 뭐 먹을래? / 밖이 좀 더워. / 여기 환경이 좀 시끄럽네.", example: "那个苹果好像不好吃。(저 사과는 맛없을 것 같아) · 弟弟要回家休息。(남동생은 집에 가서 쉬려고 해)", createdAt: "2026-06-02" },
+
+      // 03강 (6/3)
+      { id: 300, lesson: "초급 중국어 6월 03강", section: "못 외운 단어", keyword: "干嘛", zh: "周末(zhōumò) · 一般(yìbān) · 干嘛(gànmá) · 有时候(yǒushíhou) · 自己(zìjǐ)", pinyin: "핵심 어휘", source: "주말 · 보통 · 뭐 해? · 어떨 때는 · 자기 자신", example: "在(~에서) · 电影(영화) · 一个人(혼자) · 跟(~와/과) · 朋友(친구)", createdAt: "2026-06-03" },
+      { id: 301, lesson: "초급 중국어 6월 03강", section: "오늘의 대화", keyword: "周末", zh: "你周末一般都干嘛？ / 我一般在家看看电影。 / 一个人看吗？ / 有时候自己，有时候跟朋友一起。", pinyin: "Nǐ zhōumò yìbān dōu gànmá?", source: "넌 주말에 보통 뭐 해? / 나 보통 집에서 영화 봐. / 혼자 봐? / 어떨 때는 혼자 보고, 어떨 때는 친구랑 같이 봐.", example: "", createdAt: "2026-06-03" },
+      { id: 302, lesson: "초급 중국어 6월 03강", section: "어법 포인트", keyword: "一般", zh: "干嘛 / 一般", pinyin: "gànmá / yìbān", source: "뭐 해?(구어체, 做什么보다 회화에서 다용) / 보통, 일반적으로", example: "你上网干嘛？(인터넷으로 뭐 해?) · 你们在干嘛呢？(너희 지금 뭐 해?)\n我一般七点起床。(보통 7시에 일어나) · 她一般不喝茶。(그녀는 보통 차 안 마셔)", createdAt: "2026-06-03" },
+      { id: 303, lesson: "초급 중국어 6월 03강", section: "고수가 되는 지름길", keyword: "有时候", zh: "有时候 A，有时候 B", pinyin: "yǒushíhou A, yǒushíhou B", source: "어떨 때는 A하고, 어떨 때는 B한다 (빈도·대조)", example: "我有时候去跑步。(어떨 땐 조깅해) · 我有时候喝咖啡，有时候喝茶。(어떨 땐 커피, 어떨 땐 차 마셔)", createdAt: "2026-06-03" },
+      { id: 304, lesson: "초급 중국어 6월 03강", section: "표현 한 걸음 더", keyword: "平时", zh: "你在教室干嘛？ / 我平时喜欢看视频。 / 跟谁一起喝？", pinyin: "Wǒ píngshí xǐhuan kàn shìpín.", source: "너 교실에서 뭐 해? / 난 평소에 영상 보는 거 좋아해. / 누구랑 같이 마셔?", example: "哥哥一般去图书馆学习。(형은 보통 도서관에서 공부해) · 我有时候写书法，有时候画画。(어떨 땐 서예, 어떨 땐 그림)", createdAt: "2026-06-03" },
+
+      // 04강 (6/8)
+      { id: 400, lesson: "초급 중국어 6월 04강", section: "못 외운 단어", keyword: "厉害", zh: "属(shǔ) · 猜(cāi) · 厉害(lìhai) · 其实(qíshí) · 一下(yíxià)", pinyin: "핵심 어휘", source: "~띠이다 · 추측하다 · 대단하다/심하다 · 사실은 · 한번 ~해 보다", example: "问(묻다) · 狗(개) · 对(맞다) · 吧(~지?) · 昨天(어제) · 姐姐(언니/누나) · 跟(~에게) · 说(말하다)", createdAt: "2026-06-08" },
+      { id: 401, lesson: "초급 중국어 6월 04강", section: "오늘의 대화", keyword: "你属什么", zh: "问一下，你属什么？ / 我属狗，我猜你也属狗，对吧？ / 厉害，猜对了！ / 其实昨天你姐跟我说了。", pinyin: "Wèn yíxià, nǐ shǔ shénme?", source: "뭐 좀 물어볼게, 너 무슨 띠야? / 나 개띠야, 너도 개띠지? / 대단하네, 맞혔어! / 사실 어제 네 언니가 말해 줬어.", example: "", createdAt: "2026-06-08" },
+      { id: 402, lesson: "초급 중국어 6월 04강", section: "어법 포인트", keyword: "厉害", zh: "…吧? / 厉害", pinyin: "…ba? / lìhai", source: "~이지?(확신 추측 질문) / 대단하다(칭찬)·심하다(통증/기세)", example: "你是韩国人吧？(한국인이지?) · 你汉语说得很厉害！(중국어 정말 잘한다!) · 肚子疼得很厉害。(배가 너무 심하게 아파)", createdAt: "2026-06-08" },
+      { id: 403, lesson: "초급 중국어 6월 04강", section: "고수가 되는 지름길", keyword: "属", zh: "鼠·牛·虎·兔·龙·蛇·马·羊·猴·鸡·狗·猪", pinyin: "십이간지 띠 표현 (属)", source: "쥐·소·호랑이·토끼·용·뱀·말·양·원숭이·닭·개·돼지", example: "我属龙，你呢？(나 용띠야, 너는?) · 姐姐属兔，弟弟属马。(언니는 토끼띠, 남동생은 말띠)", createdAt: "2026-06-08" },
+      { id: 404, lesson: "초급 중국어 6월 04강", section: "표현 한 걸음 더", keyword: "其实", zh: "我猜你是老师吧？ / 这次考试很难吧？ / 其实我不喜欢吃羊肉。", pinyin: "Qíshí wǒ bù xǐhuan chī yángròu.", source: "혹시 선생님이세요? / 이번 시험 많이 어렵지? / 사실 나 양고기 안 좋아해.", example: "你猜猜，她在家做什么？(한번 맞혀 봐, 그녀가 집에서 뭘 할까?)", createdAt: "2026-06-08" },
+
+      // 05강 (6/9)
+      { id: 500, lesson: "초급 중국어 6월 05강", section: "못 외운 단어", keyword: "服务员", zh: "服务员(fúwùyuán) · 上(shàng) · 客人(kèrén) · 多久(duō jiǔ) · 催(cuī)", pinyin: "핵심 어휘", source: "종업원 · (음식이) 나오다 · 손님 · 얼마나 오래 · 재촉하다", example: "菜(요리) · 还(아직) · 等(기다리다) · 帮(돕다/대신 해주다) · 行(괜찮다)", createdAt: "2026-06-09" },
+      { id: 501, lesson: "초급 중국어 6월 05강", section: "오늘의 대화", keyword: "多久", zh: "服务员，我们的菜还没上。 / 不好意思，今天客人有点儿多。 / 还要等多久？帮我们催一下，行吗？ / 好！我去问一下。", pinyin: "Wǒmen de cài hái méi shàng.", source: "여기요, 저희 요리가 아직 안 나왔는데요. / 죄송합니다, 손님이 좀 많아서요. / 얼마나 더 기다려야 하죠? 재촉해 주실래요? / 네, 물어볼게요.", example: "", createdAt: "2026-06-09" },
+      { id: 502, lesson: "초급 중국어 6월 05강", section: "어법 포인트", keyword: "多远", zh: "多 + 1음절 형용사 / 不好意思", pinyin: "duō… / bù hǎoyìsi", source: "얼마나 ~한가요?(거리·시간·나이) / 가벼운 사과·실례", example: "你家离这儿多远？(집이 여기서 얼마나 멀어?) · 这件衣服多贵？(이 옷 얼마야?) · 不好意思，我忘了你的名字。(미안, 이름 까먹었어)", createdAt: "2026-06-09" },
+      { id: 503, lesson: "초급 중국어 6월 05강", section: "고수가 되는 지름길", keyword: "帮我", zh: "帮 + 사람 + 동작", pinyin: "bāng…", source: "① 대상을 도와 ~하게 하다 ② 남을 대신하여 ~해 주다", example: "你帮我复习吧。(복습 좀 도와줘) · 帮我问一下。(내 대신 좀 물어봐 줘) · 帮我拿杯热水，行吗？(뜨거운 물 한 잔 갖다줄래요?)", createdAt: "2026-06-09" },
+      { id: 504, lesson: "초급 중국어 6월 05강", section: "표현 한 걸음 더", keyword: "多长时间", zh: "这里的人非常多。 / 从公司到家要多长时间？ / 非常抱歉。", pinyin: "Cóng gōngsī dào jiā yào duō cháng shíjiān?", source: "여기 사람 엄청 많아. / 회사에서 집까지 얼마나 걸려? / 정말 죄송합니다.", example: "你帮我看一下。(나 대신 한번 봐 줘) · 你要买什么东西？(무슨 물건 사려고?)", createdAt: "2026-06-09" },
+
+      // 06강 (6/10)
+      { id: 600, lesson: "초급 중국어 6월 06강", section: "못 외운 단어", keyword: "试衣间", zh: "件(jiàn) · 试(shì) · 试衣间(shìyījiān) · 号(hào) · 稍等(shāo děng) · 拿(ná)", pinyin: "핵심 어휘", source: "벌(옷 양사) · 입어보다 · 탈의실 · 사이즈 · 잠시 기다리다 · 가져오다/들다", example: "衣服(옷) · 一下(한번) · 可以(~해도 된다) · 边(쪽) · 给(~에게)", createdAt: "2026-06-10" },
+      { id: 601, lesson: "초급 중국어 6월 06강", section: "오늘의 대화", keyword: "试一下", zh: "这件衣服我能试一下吗？ / 可以啊，试衣间在那边。 / 这件有点儿小，有没有大一号的？ / 有啊，您稍等，我给您拿。", pinyin: "Zhè jiàn yīfu wǒ néng shì yíxià ma?", source: "이 옷 한번 입어 봐도 될까요? / 그럼요, 탈의실은 저쪽이에요. / 좀 작은데 한 치수 큰 거 있나요? / 잠시만요, 가져다 드릴게요.", example: "", createdAt: "2026-06-10" },
+      { id: 602, lesson: "초급 중국어 6월 06강", section: "어법 포인트", keyword: "可以", zh: "동사 + 一下 / 可以", pinyin: "yíxià / kěyǐ", source: "한번, 좀 ~하다(가벼운 시도) / ~할 수 있다·~해도 된다(가능/허가)", example: "看一下(한번 봐) · 等一下(잠시 기다려) · 现在可以走了。(지금 가도 돼) · 我可以坐这儿吗？(여기 앉아도 될까요?)", createdAt: "2026-06-10" },
+      { id: 603, lesson: "초급 중국어 6월 06강", section: "고수가 되는 지름길", keyword: "拿", zh: "拿 (들다 / 가져오다 / 꺼내다)", pinyin: "ná", source: "상황에 따라 들다·쥐다 / 가져오다 / 꺼내다로 해석", example: "他手里拿着书。(손에 책을 들고 있다) · 帮我拿手机。(폰 좀 가져다줘) · 帮我拿一下包。(가방 좀 들어 줘)", createdAt: "2026-06-10" },
+      { id: 604, lesson: "초급 중국어 6월 06강", section: "표현 한 걸음 더", keyword: "便宜", zh: "我想试一下这条裤子。 / 这里的鞋有点儿贵。 / 有没有便宜一点儿的？", pinyin: "Yǒu méiyǒu piányi yìdiǎnr de?", source: "이 바지 입어 보고 싶어. / 여기 신발 좀 비싸다. / 좀 더 저렴한 거 있나요?", example: "你能帮我拿那个杯子吗？(저 컵 좀 가져다줄 수 있어?)", createdAt: "2026-06-10" },
+
+      // 07강 (6/15)
+      { id: 700, lesson: "초급 중국어 6월 07강", section: "못 외운 단어", keyword: "着急", zh: "钱包(qiánbāo) · 别(bié) · 着急(zháojí) · 桌子(zhuōzi) · 找到(zhǎodào) · 就行(jiù xíng)", pinyin: "핵심 어휘", source: "지갑 · ~하지 마라 · 조급해하다 · 탁자 · 찾아내다 · ~면 됐어", example: "见(보이다) · 真的(정말로) · 这儿(여기) · 太(너무)", createdAt: "2026-06-15" },
+      { id: 701, lesson: "초급 중국어 6월 07강", section: "오늘의 대화", keyword: "不见了", zh: "我的钱包不见了。 / 别着急，看看桌子上有没有？ / 啊，真的在这儿。 / 太好了，找到了就行。", pinyin: "Wǒ de qiánbāo bú jiàn le.", source: "내 지갑이 없어졌어. / 서두르지 마, 탁자 위에 있나 봐 봐. / 와, 진짜 여기 있네. / 다행이다, 찾았으면 됐어.", example: "", createdAt: "2026-06-15" },
+      { id: 702, lesson: "초급 중국어 6월 07강", section: "어법 포인트", keyword: "别着急", zh: "不见了 / 别", pinyin: "bú jiàn le / bié", source: "원래 있었는데 없어짐(사라진 상태 변화) / ~하지 마라(금지)", example: "我的手机不见了。(폰이 없어졌어) · 别说话。(말하지 마) · 别喝咖啡了。(커피 그만 마셔)", createdAt: "2026-06-15" },
+      { id: 703, lesson: "초급 중국어 6월 07강", section: "고수가 되는 지름길", keyword: "找到", zh: "결과보어 到 (没找 vs 没找到)", pinyin: "dào (méi zhǎo vs méi zhǎodào)", source: "동작을 통해 목적 달성! 没找(안 찾음) vs 没找到(찾았지만 못 찾음)", example: "我买到票了。(표 샀어) · 我看到那个人了。(그 사람 봤어) · 还没买到玩具。(아직 장난감 못 샀어)", createdAt: "2026-06-15" },
+      { id: 704, lesson: "초급 중국어 6월 07강", section: "표현 한 걸음 더", keyword: "担心", zh: "钥匙不见了，我很担心。 / 别走，在那儿等我。 / 明天来就好。", pinyin: "Yàoshi bú jiàn le, wǒ hěn dānxīn.", source: "열쇠가 없어졌어, 걱정돼. / 가지 마, 거기서 기다려. / 내일 오시면 됩니다.", example: "今天我看到了那个明星。(오늘 그 연예인 봤어) · 还没买到那本书。(아직 그 책 못 샀어)", createdAt: "2026-06-15" },
+
+      // 08강 (6/16)
+      { id: 800, lesson: "초급 중국어 6월 08강", section: "못 외운 단어", keyword: "没事儿", zh: "膝盖(xīgài) · 刚才(gāngcái) · 摔(shuāi) · 严重(yánzhòng) · 没事儿(méishìr) · 不怎么(bù zěnme)", pinyin: "핵심 어휘", source: "무릎 · 방금 · 넘어지다 · 심각하다 · 괜찮다 · 별로", example: "怎么(어떻게/왜) · 要不要(~할래 말래?) · 医院(병원) · 疼(아프다)", createdAt: "2026-06-16" },
+      { id: 801, lesson: "초급 중국어 6월 08강", section: "오늘의 대화", keyword: "怎么了", zh: "你膝盖怎么了？ / 刚才摔了一下。 / 严重吗？要不要去医院看看？ / 没事儿，不怎么疼。", pinyin: "Nǐ xīgài zěnme le?", source: "너 무릎 왜 그래? / 방금 좀 넘어졌어. / 심각해? 병원 가 볼래? / 괜찮아, 별로 안 아파.", example: "", createdAt: "2026-06-16" },
+      { id: 802, lesson: "초급 중국어 6월 08강", section: "어법 포인트", keyword: "要不要", zh: "怎么了 / 要不要…", pinyin: "zěnme le / yào bu yào…", source: "왜 그래? 무슨 일이야?(걱정) / ~할래 말래?(정반의문문, 吗 안 붙임)", example: "你的脸怎么了？(얼굴 왜 그래?) · 你要不要喝茶？(차 마실래 말래?) · 我们要不要买这张票？(이 표 살까 말까?)", createdAt: "2026-06-16" },
+      { id: 803, lesson: "초급 중국어 6월 08강", section: "고수가 되는 지름길", keyword: "不怎么", zh: "不怎么 + 형용사 / 동사", pinyin: "bù zěnme", source: "① 형용사 앞: 그다지 ~않다(정도) ② 동사 앞: 자주 ~안 한다(빈도)", example: "今天的菜不怎么辣。(오늘 요리 별로 안 매워) · 我不怎么运动。(운동 자주 안 해) · 他最近不怎么看书。(요즘 책 잘 안 읽어)", createdAt: "2026-06-16" },
+      { id: 804, lesson: "초급 중국어 6월 08강", section: "표현 한 걸음 더", keyword: "修", zh: "你眼睛怎么了？ / 那家饭馆儿不怎么远。 / 这个电脑坏了，你要不要修一下？", pinyin: "Zhège diànnǎo huài le, nǐ yào bu yào xiū yíxià?", source: "너 눈 왜 그래? / 그 식당 별로 안 멀어. / 컴퓨터 고장 났는데 수리 좀 해 줄래?", example: "要不要和我一起去北京？(나랑 베이징 갈래?)", createdAt: "2026-06-16" },
+
+      // 09강 (6/17)
+      { id: 900, lesson: "초급 중국어 6월 09강", section: "못 외운 단어", keyword: "睡着", zh: "才(cái) · 晚(wǎn) · 早(zǎo) · 出(chū) · 事(shì) · 睡着(shuìzháo)", pinyin: "핵심 어휘", source: "이제야/겨우 · 늦다 · 이르다 · 발생하다 · 일/사건 · 잠들다", example: "现在(지금) · 来(오다) · 不好意思(미안하다) · 在(~에서)", createdAt: "2026-06-17" },
+      { id: 901, lesson: "초급 중국어 6월 09강", section: "오늘의 대화", keyword: "出什么事", zh: "你怎么现在才来啊？ / 不好意思，我来晚了！ / 出什么事了吗？ / 没有，我在家睡着了。", pinyin: "Nǐ zěnme xiànzài cái lái a?", source: "너 왜 이제야 와? / 미안해, 좀 늦었어! / 무슨 일 생겼어? / 아니, 집에서 잠들었어.", example: "", createdAt: "2026-06-17" },
+      { id: 902, lesson: "초급 중국어 6월 09강", section: "어법 포인트", keyword: "才", zh: "才 / 睡着 vs 睡觉", pinyin: "cái / shuìzháo vs shuìjiào", source: "기대보다 늦음 강조(문장 끝 了 안 씀!) / 睡着(잠든 상태) vs 睡觉(자는 동작)", example: "他十点才起床。(10시에야 일어났다) · 他每天十一点睡觉。(매일 11시에 자) · 孩子终于睡着了。(아이가 드디어 잠들었어)", createdAt: "2026-06-17" },
+      { id: 903, lesson: "초급 중국어 6월 09강", section: "고수가 되는 지름길", keyword: "在", zh: "전치사 在 + 장소 + 동사", pinyin: "zài…", source: "~에서 (동작이 행해지는 장소, 술어 앞에 위치)", example: "我们在学校见面。(학교에서 만나자) · 妈妈在厨房做饭。(엄마는 주방에서 요리하셔) · 我们在咖啡店聊天。(카페에서 수다 떨어)", createdAt: "2026-06-17" },
+      { id: 904, lesson: "초급 중국어 6월 09강", section: "표현 한 걸음 더", keyword: "不知不觉", zh: "他怎么这么晚才回家？ / 我刚才太累了，不知不觉就睡着了。", pinyin: "bùzhī-bùjué jiù shuìzháo le.", source: "그는 왜 이렇게 늦게야 집에 가? / 너무 피곤해서 나도 모르게 잠들었어.", example: "她在图书馆看书。(도서관에서 책 읽어) · 我们9点才吃晚饭。(9시에야 저녁 먹어)", createdAt: "2026-06-17" },
+
+      // 10강 (6/22)
+      { id: 1000, lesson: "초급 중국어 6월 10강", section: "못 외운 단어", keyword: "难怪", zh: "运动(yùndòng) · 跑步(pǎobù) · 难怪(nánguài) · 身体(shēntǐ) · 特别(tèbié) · 精神(jīngshen)", pinyin: "핵심 어휘", source: "운동하다 · 달리다 · 어쩐지 · 몸/건강 · 매우/특별하다 · 정신/활기", example: "平时(평소) · 喜欢(좋아하다) · 每天(매일) · 早上(아침) · 完(마치다)", createdAt: "2026-06-22" },
+      { id: 1001, lesson: "초급 중국어 6월 10강", section: "오늘의 대화", keyword: "运动", zh: "你平时喜欢运动吗？ / 喜欢，我每天早上都跑步。 / 难怪你身体这么好！ / 运动完特别有精神。", pinyin: "Nǐ píngshí xǐhuan yùndòng ma?", source: "평소에 운동 좋아해? / 응, 매일 아침 달리기 해. / 어쩐지 건강하더라! / 운동하고 나면 기운이 넘쳐.", example: "", createdAt: "2026-06-22" },
+      { id: 1002, lesson: "초급 중국어 6월 10강", section: "어법 포인트", keyword: "怪不得", zh: "每…都 / 难怪(=怪不得)", pinyin: "měi…dōu / nánguài", source: "~마다(반복 강조) / 어쩐지(이유를 뒤늦게 알았을 때)", example: "每天早上都喝牛奶。(매일 아침 우유 마셔) · 难怪他今天没来。(어쩐지 오늘 안 왔더라) · 怪不得这里这么冷。(어쩐지 춥더라니)", createdAt: "2026-06-22" },
+      { id: 1003, lesson: "초급 중국어 6월 10강", section: "고수가 되는 지름길", keyword: "特别", zh: "特别 (부사: 매우 vs 형용사: 특별하다)", pinyin: "tèbié", source: "① 형용사/심리동사 앞: 아주, 매우 ② 문장 끝 술어: 특별하다, 독특하다", example: "今天特别热。(오늘 무지 덥네) · 我特别想家。(집이 무척 그리워) · 他的衣服很特别。(그의 옷은 참 독특해)", createdAt: "2026-06-22" },
+      { id: 1004, lesson: "초급 중국어 6월 10강", section: "표현 한 걸음 더", keyword: "游泳", zh: "我每个星期六都去游泳。 / 这里的风景特别漂亮。 / 他的声音很特别。", pinyin: "Zhèlǐ de fēngjǐng tèbié piàoliang.", source: "난 토요일마다 수영하러 가. / 여기 풍경 무지 예쁘네. / 그의 목소리는 매우 독특해.", example: "每件毛衣都很贵。(스웨터마다 다 비싸네)", createdAt: "2026-06-22" },
+
+      // 11강 (6/23)
+      { id: 1100, lesson: "초급 중국어 6월 11강", section: "못 외운 단어", keyword: "贵姓", zh: "订(dìng) · 位子(wèizi) · 请问(qǐngwèn) · 贵姓(guìxìng) · 一共(yígòng) · 跟(gēn)", pinyin: "핵심 어휘", source: "예약하다 · 자리 · 말씀 좀 여쭐게요 · 성씨 · 모두/합계 · 따라가다", example: "先生(선생님/님) · 卫生间(화장실) · 称呼(호칭하다)", createdAt: "2026-06-23" },
+      { id: 1101, lesson: "초급 중국어 6월 11강", section: "오늘의 대화", keyword: "请问", zh: "你好，我们订了七点的位子。 / 好的，请问，您贵姓？ / 我姓王，一共四个人。 / 好的，王先生，请跟我来！", pinyin: "Hǎo de, qǐngwèn nín guìxìng?", source: "안녕하세요, 7시로 예약했는데요. / 네, 성함이 어떻게 되시나요? / 성은 왕이고, 총 4명입니다. / 왕 선생님, 따라오세요!", example: "", createdAt: "2026-06-23" },
+      { id: 1102, lesson: "초급 중국어 6월 11강", section: "어법 포인트", keyword: "您贵姓", zh: "请问 / 您贵姓?", pinyin: "qǐngwèn / nín guìxìng?", source: "정중한 질문 시작 / 격식 있게 성함 묻기 (대답은 贵 빼고 我姓…)", example: "请问，餐厅在哪儿？(식당 어디예요?) · 我姓李。(저는 이씨입니다) · 我姓张，叫张浩。(성은 장이고 장하오입니다)", createdAt: "2026-06-23" },
+      { id: 1103, lesson: "초급 중국어 6월 11강", section: "고수가 되는 지름길", keyword: "跟我来", zh: "跟 (동사: 따라가다 vs 전치사: ~와/과)", pinyin: "gēn", source: "① 동사: 뒤따르다, 따라가다 ② 전치사: ~와 함께", example: "请跟我走。(저를 따라오세요) · 小狗跟在他后边。(강아지가 뒤를 따라가요) · 我想跟你说话。(너랑 얘기하고 싶어)", createdAt: "2026-06-23" },
+      { id: 1104, lesson: "초급 중국어 6월 11강", section: "표현 한 걸음 더", keyword: "称呼", zh: "请问，卫生间在哪儿？ / 你跟我来一下。 / 怎么称呼您？", pinyin: "Zěnme chēnghu nín?", source: "실례지만 화장실 어디인가요? / 나 좀 따라와 봐. / 어떻게 부르면 될까요?", example: "请问一下，你的老师是谁？(선생님은 누구신가요?)", createdAt: "2026-06-23" },
+
+      // 12강 (6/24)
+      { id: 1200, lesson: "초급 중국어 6월 12강", section: "못 외운 단어", keyword: "减肥", zh: "最近(zuìjìn) · 瘦(shòu) · 减肥(jiǎnféi) · 减(jiǎn) · 快…了(kuài…le) · 饿(è)", pinyin: "핵심 어휘", source: "최근 · 살이 빠지다 · 다이어트하다 · 빼다 · 곧 ~하다 · 배고프다", example: "在(~하고 있다) · 晚上(저녁) · 吃饭(밥 먹다) · 死(~해 죽겠다)", createdAt: "2026-06-24" },
+      { id: 1201, lesson: "초급 중국어 6월 12강", section: "오늘의 대화", keyword: "瘦了", zh: "你最近怎么瘦了这么多？ / 我在减肥呢。 / 你怎么减的？ / 晚上不吃饭，快饿死我了。", pinyin: "Nǐ zuìjìn zěnme shòule zhème duō?", source: "요즘 왜 이렇게 많이 살 빠졌어? / 나 다이어트 중이야. / 어떻게 뺀 거야? / 저녁 안 먹어, 배고파 죽겠어.", example: "", createdAt: "2026-06-24" },
+      { id: 1202, lesson: "초급 중국어 6월 12강", section: "어법 포인트", keyword: "在", zh: "형용사 + 了 / 진행형 在…呢", pinyin: "형용사+le / zài…ne", source: "상태 변화(~해졌다) / 현재 진행 중(~하는 중이야)", example: "天黑了。(날이 어두워졌어) · 衣服旧了。(옷이 낡았어) · 我在喝咖啡呢。(커피 마시는 중이야) · 老师在开会呢。(선생님 회의 중이셔)", createdAt: "2026-06-24" },
+      { id: 1203, lesson: "초급 중국어 6월 12강", section: "고수가 되는 지름길", keyword: "快到了", zh: "快(要)…了 (임박태)", pinyin: "kuài (yào)…le", source: "과거형 아님! 곧 ~하다, 거의 다 ~되었다", example: "快下雨了。(곧 비 오겠어) · 电影快开始了。(영화 곧 시작해) · 我快到了。(나 거의 다 왔어) · 快要放假了。(곧 방학이야)", createdAt: "2026-06-24" },
+      { id: 1204, lesson: "초급 중국어 6월 12강", section: "표현 한 걸음 더", keyword: "已经", zh: "已经十一点了，快睡觉吧。 / 苹果变红了。 / 别说话，孩子在睡觉。", pinyin: "Yǐjīng shíyī diǎn le, kuài shuìjiào ba.", source: "벌써 11시야, 얼른 자자. / 사과가 빨갛게 변했어. / 말하지 마, 아이 자고 있어.", example: "妹妹在唱歌呢。(여동생 노래 부르는 중이야)", createdAt: "2026-06-24" },
+
+      // 13강 (6/29)
+      { id: 1300, lesson: "초급 중국어 6월 13강", section: "못 외운 단어", keyword: "堵车", zh: "师傅(shīfu) · 机场(jīchǎng) · 堵车(dǔchē) · …的话(dehuà) · 麻烦(máfan) · 迟到(chídào) · 尽量(jǐnliàng)", pinyin: "핵심 어휘", source: "기사님 · 공항 · 차가 막히다 · ~라면 · 번거롭게 하다 · 지각하다 · 최대한", example: "到(~까지) · 多久(얼마나 오래) · 分钟(분) · 快(빠르다/곧)", createdAt: "2026-06-29" },
+      { id: 1301, lesson: "초급 중국어 6월 13강", section: "오늘의 대화", keyword: "师傅", zh: "师傅，到机场要多久？ / 不堵车的话，四十分钟吧。 / 那麻烦您快点儿，我快迟到了。 / 好，我尽量！", pinyin: "Shīfu, dào jīchǎng yào duō jiǔ?", source: "기사님, 공항까지 얼마나 걸리나요? / 안 막히면 40분 정도요. / 번거로우시겠지만 좀 빨리 가 주세요, 늦겠어요. / 네, 최대한 해 볼게요!", example: "", createdAt: "2026-06-29" },
+      { id: 1302, lesson: "초급 중국어 6월 13강", section: "어법 포인트", keyword: "的话", zh: "师傅 / …的话", pinyin: "shīfu / …dehuà", source: "기사님·전문가 호칭 / 만약 ~라면(구절 끝 가정 표현)", example: "师傅，去火车站！(기사님, 기차역 가 주세요!) · 你有时间的话，我们一起去吧。(시간 있으면 같이 가자) · 你不舒服的话，就在家休息吧。(몸 안 좋으면 집에서 쉬어)", createdAt: "2026-06-29" },
+      { id: 1303, lesson: "초급 중국어 6월 13강", section: "고수가 되는 지름길", keyword: "麻烦您", zh: "麻烦您…", pinyin: "máfan nín…", source: "죄송한데, 번거로우시겠지만 (~해 주세요) — 정중한 부탁", example: "麻烦您再快一点儿。(조금만 더 빨리 해 주세요) · 麻烦您告诉他。(그에게 알려 주세요) · 麻烦您帮我拿一下包。(가방 좀 들어 주세요)", createdAt: "2026-06-29" },
+      { id: 1304, lesson: "초급 중국어 6월 13강", section: "표현 한 걸음 더", keyword: "改天", zh: "如果顺利的话，半个小时就够了。 / 要是方便的话，我们改天见。", pinyin: "Yàoshi fāngbiàn dehuà, wǒmen gǎitiān jiàn.", source: "잘하면 30분이면 충분해. / 괜찮으면 우리 다시 날 잡아서 만나자.", example: "麻烦您能不能告诉我手机号码？(휴대폰 번호 좀 알려 주실 수 있나요?)", createdAt: "2026-06-29" },
+
+      // 14강 (6/30)
+      { id: 1400, lesson: "초급 중국어 6월 14강", section: "못 외운 단어", keyword: "正好", zh: "今晚(jīnwǎn) · 空(kòng) · 正好(zhènghǎo) · 想(xiǎng)", pinyin: "핵심 어휘", source: "오늘 밤 · 시간/틈 · 때마침/딱 좋다 · ~하고 싶다", example: "怎么(왜) · 要不要(~할래?) · 一起(같이) · 电影(영화) · 带(가져오다)", createdAt: "2026-06-30" },
+      { id: 1401, lesson: "초급 중국어 6월 14강", section: "오늘의 대화", keyword: "今晚", zh: "今晚有空吗？ / 有啊，怎么了？ / 要不要一起去看电影？ / 好啊，我正好也想看！", pinyin: "Jīnwǎn yǒu kòng ma?", source: "오늘 밤에 시간 있니? / 응 있어, 왜? / 같이 영화 보러 갈래? / 좋아, 나도 마침 보고 싶었어!", example: "", createdAt: "2026-06-30" },
+      { id: 1402, lesson: "초급 중국어 6월 14강", section: "어법 포인트", keyword: "没空", zh: "空 (kòng) / 어기조사 啊", pinyin: "kòng / a", source: "4성 kòng=시간·틈(有空/没空) / 啊=부드럽고 친근한 어감", example: "我很忙，没空去旅行。(바빠서 여행 갈 시간 없어) · 这里的菜真好吃啊！(여기 요리 정말 맛있다!) · 你快点儿来啊！(좀 빨리 와!)", createdAt: "2026-06-30" },
+      { id: 1403, lesson: "초급 중국어 6월 14강", section: "고수가 되는 지름길", keyword: "正好", zh: "正好 (부사: 마침 vs 형용사: 딱 좋다)", pinyin: "zhènghǎo", source: "① 마침, 때마침(우연의 일치) ② 수량·크기가 딱 맞다", example: "我正好也要去超市。(나도 마침 마트 가려던 참이야) · 你来了，我正好有事找你。(마침 볼일 있어) · 这件衣服的大小正好。(이 옷 사이즈 딱 맞아)", createdAt: "2026-06-30" },
+      { id: 1404, lesson: "초급 중국어 6월 14강", section: "표현 한 걸음 더", keyword: "正好", zh: "下个星期六你有空吗？ / 我正好也没带钱。 / 你来得正好。", pinyin: "Wǒ zhènghǎo yě méi dài qián. / Nǐ lái de zhènghǎo.", source: "다음 주 토요일 시간 있니? / 나도 마침 돈 안 가져왔어. / 마침 잘 왔다.", example: "你找我有什么事啊？(무슨 일로 찾니?) · 你要不要喝咖啡啊？(커피 마실래?)", createdAt: "2026-06-30" }
+    ];
+
+    const NOTES_KEY = "ebs_study_notes_v4";
+    let studyNotes = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(NOTES_KEY));
+        if (Array.isArray(saved) && saved.length > 0) return saved;
+        const oldV3 = JSON.parse(localStorage.getItem("ebs_study_notes_v3"));
+        const oldV2 = JSON.parse(localStorage.getItem("ebs_study_notes_v2"));
+        const oldV1 = JSON.parse(localStorage.getItem("ebs_study_notes_v1"));
+        const old = Array.isArray(oldV3) ? oldV3 : (Array.isArray(oldV2) ? oldV2 : (Array.isArray(oldV1) ? oldV1 : []));
+        const customOld = old.filter(n => n.id > 100000);
+        return [...customOld, ...DEFAULT_TOPIC_NOTES, ...DEFAULT_STUDY_NOTES];
+      } catch {}
+      return [...DEFAULT_TOPIC_NOTES, ...DEFAULT_STUDY_NOTES];
+    })();
+    let editingNoteId = null;
+    let activeNoteSec = "all";
+    let activeNoteLesson = "all";
+    let noteSearchQuery = "";
+    let hideZh = false;
+    let hideKo = false;
+    const saveNotes = () => localStorage.setItem(NOTES_KEY, JSON.stringify(studyNotes));
+
+    function populateLessonFilter() {
+      const sel = document.getElementById("note-lesson-filter");
+      if (!sel) return;
+      const lessons = [...new Set(studyNotes.map(n => n.lesson))];
+      sel.innerHTML = `<option value="all">전체 회차 (${lessons.length}개)</option>` +
+        lessons.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join("");
+      sel.value = activeNoteLesson;
     }
-    const pool=showLegacy?legacyArchive:studyNotes, filtered=pool.filter(noteVisible);
-    if(!filtered.length){list.innerHTML='<div class="card" style="grid-column:1/-1;padding:24px;text-align:center;color:var(--muted)">'+(reviewOnly?"오늘 복습할 표현이 없습니다. 학습 카드에서 복습에 추가하세요.":showLegacy?"이전 미검증 노트가 없습니다.":"이 회차의 실제 학습 내용이 아직 연결되지 않았습니다. PDF 폴더를 연결하고 분석 JSON을 불러오세요. 자료가 없으면 내용을 만들지 않습니다.")+'</div>';return;}
-    list.innerHTML=filtered.map(n=>{
-      const b=noteBase(n),lang=COURSE_INFO[b]?.lang||"zh",id=String(n.id),r=reviews[id],raw=n.origin==="raw",legacy=n.origin==="legacy",label=raw?"자동 추출 · 검토 필요":legacy?"이전 미검증":n.origin==="curated"?"원문 대조 보고": "개인 노트";
-      const kw=n.keyword||String(n.zh||"").split(/\s+/)[0].slice(0,30),ylang=lang==="zh"?"chinese":lang==="jp"?"japanese":"english";
-      const dict=lang==="zh"?"https://zh.dict.naver.com/#/search?query=":lang==="jp"?"https://ja.dict.naver.com/#/search?query=":"https://en.dict.naver.com/#/search?query=";
-      const related=kw&&!raw?studyNotes.filter(x=>x.id!==n.id&&x.lesson!==n.lesson&&noteBase(x)===b&&(x.keyword===kw||String(x.zh||"").includes(kw))).slice(0,4):[];
-      const extras=[n.exampleZh,n.example].filter(Boolean).join("\n");
-      const action=(k,t)=>'<button class="link-btn" data-action="'+k+'" data-id="'+escapeHtml(id)+'">'+t+'</button>';
-      const reviewLabel=r?"다음 복습 "+r.due:"복습에 추가";
-      return '<article class="note-card" data-card="'+escapeHtml(id)+'"><div class="note-card-head"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge '+lang+'">'+escapeHtml(n.section)+'</span><span class="badge pdf">'+escapeHtml(n.lesson)+'</span><span class="course-meta">'+label+(n.recommendation?" · "+escapeHtml(n.recommendation):"")+'</span></div></div>'+
-        (n.zh?'<div class="note-zh '+(hideZh?"blur-hide":"")+'" data-reveal style="white-space:pre-wrap">'+escapeHtml(n.zh)+'</div>':"")+
-        (n.pinyin?'<div class="course-meta '+(hideZh?"blur-hide":"")+'" data-reveal style="white-space:pre-wrap">'+escapeHtml(n.pinyin)+'</div>':"")+
-        (n.source?'<div class="note-ko '+(hideKo?"blur-hide":"")+'" data-reveal style="white-space:pre-wrap">'+escapeHtml(n.source)+'</div>':"")+
-        (n.pattern?'<div class="note-extra"><strong>문장 구조 · AI 보충</strong><br>'+escapeHtml(n.pattern)+'</div>':"")+
-        (extras?'<div class="note-extra" style="white-space:pre-wrap"><strong>응용 / 개인 메모</strong><br>'+escapeHtml(extras)+'</div>':"")+
-        (n.practicePrompt?'<details class="note-extra"><summary>가리고 말하기 · '+escapeHtml(n.practicePrompt)+'</summary><div style="white-space:pre-wrap">'+escapeHtml(n.practiceAnswer||"자신의 답을 만들고 비교하세요.")+'</div></details>':"")+
-        (n.filename?'<div class="course-meta">출처 '+escapeHtml(n.filename)+' · PDF '+escapeHtml(n.page)+'쪽'+(n.sourceHeading?" · "+escapeHtml(n.sourceHeading):"")+' '+action("pdf","원본 열기")+'</div>':"")+
-        (related.length?'<div class="related-bar">관련 회차 '+related.map(x=>'<button class="rel-chip" data-related="'+escapeHtml(x.lesson)+'">'+escapeHtml(x.lesson)+'</button>').join("")+'</div>':"")+
-        '<div class="note-actions">'+(!raw&&!legacy&&n.zh?action("speak","🔊 발음"):"")+(!raw&&!legacy&&kw?'<a class="link-btn yg" href="https://youglish.com/pronounce/'+encodeURIComponent(kw)+'/'+ylang+'" target="_blank" rel="noopener">YouGlish</a><a class="link-btn nv" href="'+dict+encodeURIComponent(kw)+'" target="_blank" rel="noopener">사전</a>':"")+(!raw&&!legacy?action("practice","응용 연습")+action("review",escapeHtml(reviewLabel)):"")+(!raw&&n.origin==="personal"?action("edit","수정")+action("delete","삭제"):legacy?action("restore","개인 노트로 복사"):"")+'</div>'+
-        (!raw&&!legacy&&r?'<div class="note-actions">'+action("hard","어려움")+action("medium","헷갈림")+action("easy","쉬움")+'</div>':"")+
-        (!raw&&!legacy?'<div data-practice="'+escapeHtml(id)+'" hidden><p class="course-meta">새로운 상황에서 이 표현으로 문장을 말해 보세요. 필요하면 입력하고 교정 요청을 복사하세요.</p><textarea class="form-input" rows="2" placeholder="내가 만든 문장 (선택)"></textarea>'+action("copy","AI 교정 요청 복사")+'</div>':"")+'</article>';
-    }).join("");
-    list.querySelectorAll("[data-reveal]").forEach(e=>e.addEventListener("click",()=>e.classList.toggle("revealed")));
-    list.querySelectorAll("[data-related]").forEach(e=>e.addEventListener("click",()=>window.jumpToLessonNotes(e.dataset.related)));
-    list.querySelectorAll("[data-action]").forEach(e=>e.addEventListener("click",()=>handleAction(e,pool)));
-  }
-  function handleAction(el,pool){
-    const id=el.dataset.id,n=pool.find(n=>String(n.id)===id);if(!n)return;
-    switch(el.dataset.action){
-      case "pdf":showPdf(n.fileKey,n.page);break;
-      case "speak":if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(n.zh);u.lang=({zh:"zh-CN",en:"en-US",jp:"ja-JP"})[COURSE_INFO[noteBase(n)]?.lang||"zh"];u.rate=.9;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}else alert("이 브라우저에서는 음성 합성을 지원하지 않습니다.");break;
-      case "practice":{const box=el.closest("article").querySelector("[data-practice]");box.hidden=!box.hidden;break;}
-      case "copy":{const value=el.closest("[data-practice]").querySelector("textarea").value.trim();if(!value){alert("교정할 문장을 입력하세요.");break;}const p="다음 문장을 교정하고 자연스러운 대안과 이유를 알려 주세요. 학습 표현: "+(n.keyword||n.zh)+" / 내 문장: "+value; if(navigator.clipboard)navigator.clipboard.writeText(p).then(()=>{el.textContent="복사 완료 · AI 채팅에 붙여넣기";}).catch(()=>prompt("다음 내용을 복사하세요",p));else prompt("다음 내용을 복사하세요",p);break;}
-      case "review":if(!reviews[id]){reviews[id]={due:today(),interval:0,rating:"new"};saveStore(REVIEW_KEY,reviews);renderNotes();}else if(confirm("이 표현을 복습 목록에서 제외할까요?")){delete reviews[id];saveStore(REVIEW_KEY,reviews);renderNotes();}break;
-      case "hard":case "medium":case "easy":rate(id,el.dataset.action);break;
-      case "delete":if(confirm("개인 노트를 삭제할까요?")){studyNotes=studyNotes.filter(x=>String(x.id)!==id);saveNotes();renderCatalog();renderNotes();renderCourses();}break;
-      case "restore":studyNotes.unshift({...n,id:"personal-"+Date.now(),origin:"personal",source:"[이전 미검증 노트 복사] "+(n.source||"")});saveNotes();renderCatalog();renderNotes();renderCourses();break;
-      case "edit":editingNoteId=id;$("note-editor").open=true;$("note-lesson").value=n.lesson;updateEditorSections(n.section);$("note-zh").value=n.zh||"";$("note-pinyin").value=n.pinyin||"";$("note-source").value=n.source||"";$("note-example-zh").value=n.exampleZh||"";$("note-example").value=n.example||"";$("note-editor").scrollIntoView({behavior:"smooth"});break;
-    }
-  }
-  function resetEditor(){editingNoteId=null;["note-zh","note-pinyin","note-source","note-example-zh","note-example"].forEach(id=>$(id).value="");$("note-editor").open=false;}
-  $("note-lesson").addEventListener("change",()=>updateEditorSections());
-  $("btn-cancel-edit").addEventListener("click",resetEditor);
-  $("btn-add-note").addEventListener("click",()=>{
-    const zh=$("note-zh").value.trim(),source=$("note-source").value.trim();if(!zh&&!source){alert("원문 또는 뜻을 입력하세요.");return;}
-    const n={id:editingNoteId||"personal-"+Date.now(),lesson:$("note-lesson").value,base:lessonMeta($("note-lesson").value)?.base,section:$("note-section").value,zh,source,pinyin:$("note-pinyin").value,exampleZh:$("note-example-zh").value,example:$("note-example").value,origin:"personal",createdAt:today()};
-    studyNotes=[n,...studyNotes.filter(x=>String(x.id)!==String(n.id))];saveNotes();resetEditor();renderCatalog();renderNotes();renderCourses();
-  });
-  $("note-course-filter").addEventListener("change",e=>{activeNoteCourse=e.target.value;activeNoteLesson=activeNoteSec="all";activeNoteIssue="all";renderNotes();});
-  $("note-issue-filter").addEventListener("change",e=>{activeNoteIssue=e.target.value;activeNoteLesson=activeNoteSec="all";renderNotes();});
-  $("note-lesson-filter").addEventListener("change",e=>{activeNoteLesson=e.target.value;activeNoteSec="all";if(activeNoteLesson!=="all"){$("note-lesson").value=activeNoteLesson;updateEditorSections();}renderNotes();});
-  $("note-search").addEventListener("input",e=>{noteSearchQuery=e.target.value;renderNotes();});
-  $("btn-hide-zh").addEventListener("click",()=>{hideZh=!hideZh;$("btn-hide-zh").textContent=hideZh?"원문 보이기":"원문 가리기";renderNotes();});
-  $("btn-hide-ko").addEventListener("click",()=>{hideKo=!hideKo;$("btn-hide-ko").textContent=hideKo?"뜻 보이기":"뜻 가리기";renderNotes();});
-  $("btn-review-mode").addEventListener("click",()=>{reviewOnly=!reviewOnly;showLegacy=false;activeNoteCourse=activeNoteIssue=activeNoteLesson=activeNoteSec="all";noteSearchQuery="";$("note-search").value="";renderNotes();});
-  $("btn-legacy-mode").addEventListener("click",()=>{showLegacy=!showLegacy;reviewOnly=false;activeNoteCourse=activeNoteIssue=activeNoteLesson=activeNoteSec="all";noteSearchQuery="";$("note-search").value="";renderNotes();});
-  async function shaFile(f){const hash=await crypto.subtle.digest("SHA-256",await f.arrayBuffer());return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("");}
-  async function scanFolder(files){
-    let added=0,changed=0,seen=0,duplicates=0,unknown=0,failed=0;const map=new Map();
-    for(const f of files){if(!/\.pdf$/i.test(f.name))continue;const p=parsePdf(f.name);if(!p){unknown++;continue;}const k=fileKey(p);if(map.has(k)){duplicates++;continue;}map.set(k,f);seen++;
-      const prev=catalog[k];let hash;try{hash=await shaFile(f);}catch{failed++;continue;}
-      const c=ensureCatalogCourse(p);const wasKnown=!!prev;
-      if(!wasKnown)added++;
-      if(prev?.sha256&&prev.sha256!==hash){changed++;studyNotes=studyNotes.map(n=>n.fileKey===k&&n.origin!=="personal"?{...n,origin:"raw",recommendation:"PDF 변경 감지 · 재추출 필요"}:n);}
-      catalog[k]={...prev,filename:p.filename,base:p.base,issue:p.issue,relativePath:f.webkitRelativePath||f.name,sha256:hash,needsRefresh:!!(prev?.needsRefresh||prev?.sha256&&prev.sha256!==hash)};
-    }
-    localPdfs=map;saveStore(CATALOG_KEY,catalog);saveNotes();refreshAll();
-    $("import-status").textContent="폴더 확인 "+seen+"개 · 목록 신규 "+added+" · 변경 "+changed+" · 중복 파일명 "+duplicates+" · 미분류 "+unknown+" · 해시 실패 "+failed+" · 기존 학습 기록은 유지";
-  }
-  $("btn-pdf-folder").addEventListener("click",()=>$("pdf-folder").click());
-  $("pdf-folder").addEventListener("change",async e=>{$("import-status").textContent="폴더 스캔 중 (로컬 처리)...";try{await scanFolder([...e.target.files]);}catch(e){$("import-status").textContent="스캔 실패: "+String(e.message);}e.target.value="";});
-  function importBundle(data){
-    if(data?.schema!=="ebs-study-v1"||!Array.isArray(data.files))throw Error("지원하는 교재 분석 JSON 형식이 아닙니다.");
-    let imported=0,cards=0,rejected=0;
-    for(const f of data.files){
-      const p=parsePdf(f.filename);if(!p||!Number.isInteger(f.pageCount)||f.pageCount<1||!(/^[0-9a-f]{64}$/i.test(f.sha256||""))){rejected++;continue;}
-      const k=fileKey(p),prev=catalog[k],local=localPdfs.get(k);
-      if(local&&prev?.sha256&&prev.sha256!==f.sha256){rejected++;continue;}
-      const c=ensureCatalogCourse(p),lesson=getNoteLessonName(c,p.number);
-      const rows=Array.isArray(f.notes)?f.notes:[];
-      const next=[];const ids=new Set();
-      for(const row of rows){
-        if(!Number.isInteger(row.page)||row.page<1||row.page>f.pageCount||!String(row.text||"").trim()){rejected++;continue;}
-        const section=COURSE_INFO[p.base].sections.includes(row.section)?row.section:"원문 자동 추출";
-        const curated=row.kind==="curated"&&row.verified===true&&section!=="원문 자동 추출";
-        const stable=String(row.key||row.page+"-"+section+"-"+next.length);
-        const id="pdf:"+k+":"+stable;if(ids.has(id)){rejected++;continue;}ids.add(id);
-        next.push({id,lesson,base:p.base,section,zh:String(row.text),source:String(row.meaning||""),pinyin:String(row.pronunciation||""),example:String(row.example||""),exampleZh:String(row.exampleText||""),pattern:String(row.pattern||""),practicePrompt:String(row.practicePrompt||""),practiceAnswer:String(row.practiceAnswer||""),keyword:String(row.keyword||""),recommendation:String(row.recommendation||""),sourceHeading:String(row.sourceHeading||section),filename:p.filename,fileKey:k,page:row.page,origin:curated?"curated":"raw",sha256:f.sha256,createdAt:today()});
+
+    async function translateToChinese() {
+      const src = document.getElementById("note-source").value.trim();
+      const statusEl = document.getElementById("translate-status");
+      if (!src) { statusEl.textContent = "먼저 한글 또는 영어를 입력해 주세요."; return; }
+      const isKorean = /[가-힣]/.test(src);
+      const langpair = isKorean ? "ko|zh-CN" : "en|zh-CN";
+      statusEl.textContent = "중국어로 변환 중...";
+      try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(src)}&langpair=${langpair}`);
+        const data = await res.json();
+        const translated = data?.responseData?.translatedText;
+        if (translated) {
+          document.getElementById("note-zh").value = translated;
+          statusEl.textContent = "✅ 변환 완료! (필요하면 수정 후 저장하세요)";
+        } else {
+          statusEl.textContent = "변환 결과가 비어 있습니다. 직접 입력해 주세요.";
+        }
+      } catch {
+        statusEl.textContent = "네트워크 오류: 중국어를 직접 입력해 주세요.";
       }
-      const prevRows=studyNotes.filter(n=>n.fileKey===k&&n.origin!=="personal");
-      if(next.length){const retained=prevRows.filter(n=>n.origin==="curated"&&n.sha256===f.sha256&&!ids.has(String(n.id)));studyNotes=[...studyNotes.filter(n=>n.fileKey!==k||n.origin==="personal"),...retained,...next];cards+=next.length;}
-      catalog[k]={...prev,filename:p.filename,base:p.base,issue:p.issue,relativePath:String(f.relativePath||p.filename),sha256:f.sha256,pageCount:f.pageCount,title:String(f.title||prev?.title||""),broadcastDate:/^\d{4}-\d{2}-\d{2}$/.test(f.broadcastDate||"")?f.broadcastDate:null,needsRefresh:!next.length&&(!!prev?.needsRefresh||!!(prev?.sha256&&prev.sha256!==f.sha256))};
-      imported++;
     }
-    saveStore(CATALOG_KEY,catalog);saveNotes();refreshAll();return {imported,cards,rejected};
-  }
-  $("btn-study-import").addEventListener("click",()=>$("study-import").click());
-  $("study-import").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const result=importBundle(JSON.parse(await f.text()));$("import-status").textContent="교재 분석 불러오기: "+result.imported+"개 PDF · "+result.cards+"개 카드 · 제외 "+result.rejected+"건";}catch(err){$("import-status").textContent="불러오기 실패: "+err.message;}e.target.value="";});
-  function refreshAll(){renderCatalog();renderSummary();renderCourses();renderNotes();}
-  $("btn-export").addEventListener("click",()=>{const payload={schema:"ebs-backup-v5",progress:state,notes:studyNotes,catalog,review:reviews,legacyArchive,weekly:slotStatus};const b=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ebs-study-backup-"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
-  $("btn-import").addEventListener("click",()=>$("file-import").click());
-  $("file-import").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{
-    const p=JSON.parse(await f.text());if(p.schema==="ebs-study-v1"){const r=importBundle(p);alert("자료 "+r.imported+"개 불러옴");}
-    else if(p.progress&&typeof p.progress==="object"&&!Array.isArray(p.progress)){
-      state={...state,...p.progress};saveState();
-      if(Array.isArray(p.notes)){const incoming=p.notes.filter(n=>n&&n.id!=null);const safe=incoming.filter(n=>n.origin||Number(n.id)>100000).map(n=>({...n,origin:n.origin||"personal"}));studyNotes=[...new Map([...studyNotes,...safe].map(n=>[String(n.id),n])).values()];const legacy=incoming.filter(n=>!n.origin&&Number(n.id)<=100000).map(n=>({...n,origin:"legacy"}));legacyArchive=[...new Map([...legacyArchive,...legacy].map(n=>[String(n.id),n])).values()];}
-      if(p.catalog&&typeof p.catalog==="object"){for(const f of Object.values(p.catalog)){const parsed=parsePdf(f?.filename);if(parsed){catalog[fileKey(parsed)]=f;ensureCatalogCourse(parsed);}}}
-      if(p.review&&typeof p.review==="object")reviews={...reviews,...p.review};
-      if(p.weekly&&typeof p.weekly==="object"){slotStatus={...slotStatus,...p.weekly};saveStore(SLOT_STATUS_KEY,slotStatus);}
-      saveNotes();saveStore(CATALOG_KEY,catalog);saveStore(REVIEW_KEY,reviews);saveStore(ARCHIVE_KEY,legacyArchive);refreshAll();renderSchedule();alert("백업을 기존 기록과 병합했습니다.");
-    }else if(p&&typeof p==="object"&&!Array.isArray(p)&&Object.values(p).every(v=>v&&typeof v==="object"&&("audio" in v||"pdf" in v||"missed" in v))){state={...state,...p};saveState();refreshAll();alert("이전 진도 기록을 병합했습니다.");}
-    else throw Error("지원하는 백업 형식이 아닙니다.");
-  }catch(err){alert("불러오기 실패: "+err.message);}e.target.value="";});
-  $("btn-refresh").addEventListener("click",()=>window.location.reload());
-  $("today-date-badge").textContent="📅 "+new Date().toLocaleDateString("ko-KR",{weekday:"short",year:"numeric",month:"long",day:"numeric"});
-  renderGuide();refreshAll();renderSchedule();
-  if(localStorage.getItem(GCAL_URL_KEY))window.syncGoogleCalendar();
 
+    async function translateToKorean() {
+      const zh = document.getElementById("note-zh").value.trim();
+      const statusEl = document.getElementById("translate-status");
+      if (!zh) { statusEl.textContent = "먼저 중국어를 입력해 주세요."; return; }
+      statusEl.textContent = "한국어 뜻으로 변환 중...";
+      try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(zh)}&langpair=zh-CN|ko`);
+        const data = await res.json();
+        const translated = data?.responseData?.translatedText;
+        if (translated) {
+          document.getElementById("note-source").value = translated;
+          statusEl.textContent = "✅ 한국어 뜻 변환 완료!";
+        } else {
+          statusEl.textContent = "변환 결과가 비어 있습니다. 직접 입력해 주세요.";
+        }
+      } catch {
+        statusEl.textContent = "네트워크 오류: 뜻을 직접 입력해 주세요.";
+      }
+    }
+
+    document.getElementById("btn-translate").addEventListener("click", translateToChinese);
+    document.getElementById("btn-translate-ko").addEventListener("click", translateToKorean);
+
+    window.editNote = (id) => {
+      const n = studyNotes.find(x => x.id === id);
+      if (!n) return;
+      editingNoteId = id;
+      const sel = document.getElementById("note-lesson");
+      if ([...sel.options].some(o => o.value === n.lesson)) sel.value = n.lesson;
+      document.getElementById("note-section").value = n.section || "오늘의 주제";
+      document.getElementById("note-source").value = n.source || "";
+      document.getElementById("note-zh").value = n.zh || "";
+      document.getElementById("note-pinyin").value = n.pinyin || "";
+      document.getElementById("note-example-zh").value = n.exampleZh || "";
+      document.getElementById("note-example").value = n.example || "";
+      document.getElementById("btn-add-note").textContent = "✓ 수정 저장";
+      document.getElementById("btn-cancel-edit").style.display = "inline-block";
+      document.getElementById("translate-status").textContent = "✏️ 수정 모드입니다. 수정 후 '✓ 수정 저장'을 눌러주세요.";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    function resetNoteForm() {
+      editingNoteId = null;
+      document.getElementById("note-source").value = "";
+      document.getElementById("note-zh").value = "";
+      document.getElementById("note-pinyin").value = "";
+      document.getElementById("note-example-zh").value = "";
+      document.getElementById("note-example").value = "";
+      document.getElementById("btn-add-note").textContent = "+ 노트에 저장";
+      document.getElementById("btn-cancel-edit").style.display = "none";
+    }
+    document.getElementById("btn-cancel-edit").addEventListener("click", () => {
+      resetNoteForm();
+      document.getElementById("translate-status").textContent = "";
+    });
+
+    document.getElementById("btn-add-note").addEventListener("click", () => {
+      const lesson = document.getElementById("note-lesson").value.trim() || "기타";
+      const section = document.getElementById("note-section").value;
+      const source = document.getElementById("note-source").value.trim();
+      const zh = document.getElementById("note-zh").value.trim();
+      const pinyin = document.getElementById("note-pinyin").value.trim();
+      const exampleZh = document.getElementById("note-example-zh").value.trim();
+      const example = document.getElementById("note-example").value.trim();
+      if (!source && !zh) { alert("뜻(한글/영어) 또는 중국어를 입력해 주세요!"); return; }
+      if (editingNoteId !== null) {
+        studyNotes = studyNotes.map(n => n.id === editingNoteId ? { ...n, lesson, section, source, zh, pinyin, exampleZh, example } : n);
+        document.getElementById("translate-status").textContent = "✅ 수정 완료!";
+      } else {
+        studyNotes.unshift({
+          id: Date.now(),
+          lesson, section, source, zh, pinyin, exampleZh, example,
+          createdAt: new Date().toISOString().slice(0, 10)
+        });
+        document.getElementById("translate-status").textContent = "✅ 저장되었습니다!";
+      }
+      saveNotes();
+      resetNoteForm();
+      renderNotes();
+      renderCourses();
+    });
+
+    window.speakZh = (text) => {
+      if (!text || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-CN";
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    };
+
+    window.deleteNote = (id) => {
+      if (!confirm("이 학습 노트를 삭제할까요?")) return;
+      studyNotes = studyNotes.filter(n => n.id !== id);
+      saveNotes();
+      renderNotes();
+    };
+
+    const RELATED_LINKS = [
+      { match: "不好意思", query: "不好意思", lessons: ["02강", "05강", "09강"], note: "유의어: 抱歉 · 对不起" },
+      { match: "有空", query: "空", lessons: ["02강", "14강"], note: "반대어: 没空(시간 없다)" },
+      { match: "没空", query: "空", lessons: ["02강", "14강"], note: "반대어: 有空(시간 있다)" },
+      { match: "一下", query: "一下", lessons: ["04강", "06강", "08강"], note: "" },
+      { match: "跟", query: "跟", lessons: ["03강", "04강", "11강"], note: "함께(03) · ~에게(04) · 따라가다(11)" },
+      { match: "快", query: "快", lessons: ["12강", "13강"], note: "임박태(곧 ~하다)" },
+      { match: "干嘛", query: "干嘛", lessons: ["03강"], note: "유의어: 做什么(뭐 해?)" },
+      { match: "难怪", query: "难怪", lessons: ["10강"], note: "유의어: 怪不得(어쩐지)" },
+      { match: "怪不得", query: "难怪", lessons: ["10강"], note: "유의어: 难怪(어쩐지)" },
+      { match: "不怎么", query: "不怎么", lessons: ["08강"], note: "유의어: 不太(그다지 ~않다)" },
+      { match: "要不要", query: "要不要", lessons: ["08강", "14강"], note: "" },
+      { match: "睡着", query: "睡着", lessons: ["09강"], note: "비교: 睡觉(자는 동작) · 반대어: 晚↔早" },
+      { match: "有点儿", query: "有点儿", lessons: ["02강", "05강", "06강"], note: "" }
+    ];
+
+    function getRelatedHtml(n) {
+      const text = `${n.keyword || ""} ${n.zh || ""}`;
+      const curNum = (n.lesson || "").match(/(\d+강)/)?.[1] || "";
+      const hit = RELATED_LINKS.find(r => text.includes(r.match));
+      if (!hit) return "";
+      const otherLessons = hit.lessons.filter(l => l !== curNum);
+      if (!otherLessons.length && !hit.note) return "";
+      const chips = otherLessons.map(l =>
+        `<button class="rel-chip" onclick="filterNoteByLessonNum('${l}')" title="${l} 노트로 이동">${l}</button>`
+      ).join("");
+      const compareBtn = otherLessons.length > 0
+        ? `<button class="rel-chip" onclick="searchNoteKeyword('${escapeHtml(hit.query)}')" title="'${escapeHtml(hit.query)}' 포함 카드 모아보기">모아보기</button>`
+        : "";
+      const noteSpan = hit.note ? `<span class="rel-tag">${escapeHtml(hit.note)}</span>` : "";
+      return `<div class="related-bar"><span>🔗</span>${chips}${compareBtn}${noteSpan}</div>`;
+    }
+
+    window.filterNoteByLessonNum = (numStr) => {
+      const target = `초급 중국어 6월 ${numStr}`;
+      activeNoteSec = "all";
+      activeNoteLesson = target;
+      noteSearchQuery = "";
+      const searchEl = document.getElementById("note-search");
+      if (searchEl) searchEl.value = "";
+      document.querySelectorAll("#note-section-filters .pill").forEach(b => b.classList.toggle("active", b.dataset.sec === "all"));
+      renderNotes();
+      const listEl = document.getElementById("note-list");
+      if (listEl) listEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    window.searchNoteKeyword = (kw) => {
+      activeNoteSec = "all";
+      activeNoteLesson = "all";
+      noteSearchQuery = kw;
+      const searchEl = document.getElementById("note-search");
+      if (searchEl) searchEl.value = kw;
+      document.querySelectorAll("#note-section-filters .pill").forEach(b => b.classList.toggle("active", b.dataset.sec === "all"));
+      renderNotes();
+      const listEl = document.getElementById("note-list");
+      if (listEl) listEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    function extractShortKeyword(n) {
+      if (n.keyword) return n.keyword;
+      const raw = (n.zh || n.source || "").replace(/[()（）\[\]·。！？?!,，/]/g, " ").trim();
+      return raw.split(/\s+/)[0].slice(0, 8);
+    }
+
+    function renderNotes() {
+      populateLessonFilter();
+      const list = document.getElementById("note-list");
+      const filtered = studyNotes.filter(n => {
+        const matchSec = activeNoteSec === "all" || n.section === activeNoteSec;
+        const matchLesson = activeNoteLesson === "all" || n.lesson === activeNoteLesson;
+        const q = noteSearchQuery.toLowerCase();
+        const matchQ = !q || [n.lesson, n.section, n.source, n.zh, n.pinyin, n.example, n.keyword].some(v => (v || "").toLowerCase().includes(q));
+        return matchSec && matchLesson && matchQ;
+      });
+      if (!filtered.length) {
+        list.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted); padding:28px;">조건에 맞는 학습 노트가 없습니다.</div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(n => {
+        const kw = extractShortKeyword(n);
+        const qKw = encodeURIComponent(kw);
+        const ygUrl = `https://youglish.com/pronounce/${qKw}/chinese/cn`;
+        const naverUrl = `https://zh.dict.naver.com/#/search?range=example&query=${qKw}`;
+        const etyUrl = `https://hanja.dict.naver.com/#/search?query=${qKw}`;
+        const exText = [n.exampleZh, n.example].filter(Boolean).join("\n");
+        return `
+          <div class="note-card">
+            <div class="note-card-head">
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <span class="badge ${n.section === "나만의 팁" ? "book" : "zh"}">${n.section === "나만의 팁" ? "💡 나만의 팁" : escapeHtml(n.section)}</span>
+                <span class="badge pdf">${escapeHtml(n.lesson)}</span>
+              </div>
+              <span class="course-meta">${n.createdAt || ""}</span>
+            </div>
+            ${n.zh ? `<div class="note-zh ${hideZh ? "blur-hide" : ""}" onclick="this.classList.toggle('revealed')">${escapeHtml(n.zh)} ${n.pinyin ? `<span style="font-size:0.78rem; font-weight:600; opacity:0.85;">[${escapeHtml(n.pinyin)}]</span>` : ""}</div>` : ""}
+            ${n.source ? `<div class="note-ko ${hideKo ? "blur-hide" : ""}" onclick="this.classList.toggle('revealed')">${escapeHtml(n.source)}</div>` : ""}
+            ${exText ? `<div class="note-extra">${escapeHtml(exText)}</div>` : ""}
+            ${getRelatedHtml(n)}
+            <div class="note-actions">
+              ${n.zh ? `<button class="link-btn" onclick="speakZh('${escapeHtml(n.zh).replace(/'/g, "\\'")}')">🔊 발음</button>` : ""}
+              <a class="link-btn yg" href="${ygUrl}" target="_blank" rel="noopener">▶ YouGlish(${escapeHtml(kw)})</a>
+              <a class="link-btn nv" href="${naverUrl}" target="_blank" rel="noopener">📖 네이버 예문(${escapeHtml(kw)})</a>
+              ${n.section === "못 외운 단어" ? `<a class="link-btn" href="${etyUrl}" target="_blank" rel="noopener">🔎 한자 어원(${escapeHtml(kw)})</a>` : ""}
+              <button class="link-btn" style="margin-left:auto;" onclick="editNote(${n.id})">✏️ 수정</button>
+              <button class="link-btn" onclick="deleteNote(${n.id})">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("note-lesson-filter").addEventListener("change", e => {
+      activeNoteLesson = e.target.value;
+      renderNotes();
+    });
+
+    document.querySelectorAll("#note-section-filters .pill").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll("#note-section-filters .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeNoteSec = btn.dataset.sec;
+      renderNotes();
+    }));
+    document.getElementById("note-search").addEventListener("input", e => {
+      noteSearchQuery = e.target.value.trim();
+      renderNotes();
+    });
+    document.getElementById("btn-hide-zh").addEventListener("click", (e) => {
+      hideZh = !hideZh;
+      e.target.textContent = hideZh ? "👀 중국어 보이기" : "🙈 중국어 가리기";
+      renderNotes();
+    });
+    document.getElementById("btn-hide-ko").addEventListener("click", (e) => {
+      hideKo = !hideKo;
+      e.target.textContent = hideKo ? "👀 뜻 보이기" : "🙈 뜻 가리기";
+      renderNotes();
+    });
+
+    document.getElementById("btn-refresh").addEventListener("click", () => {
+      window.location.reload();
+    });
+    (() => {
+      const now = new Date();
+      const days = ["일", "월", "화", "수", "목", "금", "토"];
+      const el = document.getElementById("today-date-badge");
+      if (el) el.textContent = `📅 ${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+    })();
+
+    renderSummary();
+    renderCourses();
+    renderSchedule();
+    renderNotes();
   </script>
 </body>
 </html>
