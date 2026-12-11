@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 외국어 학습센터 · PDF 회차 노트</title>
+  <style>
+    /* Warm Stone / Paper Light Mode (No glaring pure white!) */
+    :root {
+      --bg: #e6e2da;
+      --surface: #f2efe9;
+      --surface-2: #e9e5dc;
+      --surface-3: #dfd9ce;
+      --text: #1c1a17;
+      --muted: #57524a;
+      --border: #cbc4b8;
+      --border-strong: #b8b0a2;
+
+      --header-bg: #232733;
+      --header-text: #f3f1ec;
+
+      --zh: #c23535;
+      --zh-bg: #f3dfdd;
+      --zh-border: #dfa8a4;
+      --zh-text: #7f1d1d;
+
+      --en: #2550c4;
+      --en-bg: #dee7f6;
+      --en-border: #a5bce8;
+      --en-text: #1e3a8a;
+
+      --jp: #117a5b;
+      --jp-bg: #dceee7;
+      --jp-border: #97ccb8;
+      --jp-text: #064e3b;
+
+      --ballet: #6c38cc;
+      --ballet-bg: #e9e1f7;
+      --ballet-border: #bfa8eb;
+      --ballet-text: #4c1d95;
+
+      --all-card: #282e3d;
+      --accent: #282e3d;
+      --radius: 14px;
+      --shadow: 0 3px 10px rgba(28, 26, 23, 0.08);
+    }
+
+    /* High-Contrast GitHub Dark Dimmed / Linear Style Dark Mode */
+    body.dark {
+      --bg: #1c2128;
+      --surface: #262c36;
+      --surface-2: #2f3642;
+      --surface-3: #384150;
+      --text: #f0f3f6;
+      --muted: #b0bac6;
+      --border: #424c5c;
+      --border-strong: #58657a;
+
+      --header-bg: #14181f;
+      --header-text: #f0f3f6;
+
+      --zh: #f26d6d;
+      --zh-bg: #3b2429;
+      --zh-border: #7a3b42;
+      --zh-text: #ffb8b8;
+
+      --en: #6ca0ff;
+      --en-bg: #212e45;
+      --en-border: #3c5c8f;
+      --en-text: #bfd6ff;
+
+      --jp: #3fd1a2;
+      --jp-bg: #1d3632;
+      --jp-border: #2e6b5e;
+      --jp-text: #a7f3d0;
+
+      --ballet: #b58cff;
+      --ballet-bg: #302545;
+      --ballet-border: #624696;
+      --ballet-text: #ddd0ff;
+
+      --all-card: #323c4e;
+      --accent: #6ca0ff;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 64px;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 2px solid var(--border-strong);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 15px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.18rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 0.79rem; color: #b8c0d0; margin-top: 2px; }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: rgba(255,255,255,0.1);
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 13px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #c7cedb;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #e6e2da;
+      color: #1c1a17;
+    }
+    .theme-btn {
+      border: 1px solid #566075;
+      background: #313847;
+      color: #f0f3f6;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    main { max-width: 1120px; margin: 20px auto 0; padding: 0 18px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .stat-card-all { background: var(--all-card); color: #f3f1ec; border-color: #465066; }
+    .stat-card-all .stat-label, .stat-card-all .stat-sub { color: #cbd3e0; }
+    .stat-card-all .progress-bar { background: rgba(255,255,255,0.18); }
+    .stat-card-all .progress-fill { background: #7dd3fc; }
+
+    .stat-card-zh { background: var(--zh-bg); border: 1.5px solid var(--zh-border); }
+    .stat-card-en { background: var(--en-bg); border: 1.5px solid var(--en-border); }
+    .stat-card-jp { background: var(--jp-bg); border: 1.5px solid var(--jp-border); }
+
+    .stat-label { font-size: 0.82rem; font-weight: 800; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .stat-card-zh .stat-label { color: var(--zh-text); }
+    .stat-card-en .stat-label { color: var(--en-text); }
+    .stat-card-jp .stat-label { color: var(--jp-text); }
+
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
+    .badge.zh { background: var(--zh); color: #fff; }
+    .badge.en { background: var(--en); color: #fff; }
+    .badge.jp { background: var(--jp); color: #fff; }
+    .badge.ballet { background: var(--ballet); color: #fff; }
+    .badge.book { background: #b45309; color: #fef3c7; }
+    .badge.pdf { background: #4b5563; color: #f3f4f6; }
+
+    .stat-value { font-size: 1.65rem; font-weight: 800; margin: 6px 0 10px; letter-spacing: -0.02em; }
+    .stat-sub { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .progress-bar { height: 9px; background: rgba(0,0,0,0.12); border-radius: 999px; overflow: hidden; }
+    body.dark .progress-bar { background: rgba(255,255,255,0.14); }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .fill-zh { background: var(--zh); }
+    .fill-en { background: var(--en); }
+    .fill-jp { background: var(--jp); }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 13px;
+      box-shadow: var(--shadow);
+    }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-ghost {
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Course Cards */
+    .course-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .course-card.lang-zh { border-left: 6px solid var(--zh); }
+    .course-card.lang-en { border-left: 6px solid var(--en); }
+    .course-card.lang-jp { border-left: 6px solid var(--jp); }
+
+    .course-header {
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      border-bottom: 1.5px solid transparent;
+    }
+    .course-card.open .course-header { border-bottom-color: var(--border); }
+    .course-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .course-title { font-size: 0.98rem; font-weight: 800; }
+    .course-meta { font-size: 0.79rem; color: var(--muted); font-weight: 500; }
+    .course-right { display: flex; align-items: center; gap: 12px; min-width: 170px; justify-content: flex-end; }
+    .mini-bar { width: 84px; height: 7px; background: rgba(0,0,0,0.12); border-radius: 999px; overflow: hidden; }
+    body.dark .mini-bar { background: rgba(255,255,255,0.15); }
+    .course-body { display: none; padding: 14px 16px 16px; background: var(--surface-2); }
+    .course-card.open .course-body { display: block; }
+
+    .lesson-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .lesson-pill {
+      display: inline-flex;
+      align-items: center;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      overflow: hidden;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .lesson-pill-main {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .lesson-pill.done.zh { background: var(--zh); border-color: var(--zh); }
+    .lesson-pill.done.en { background: var(--en); border-color: var(--en); }
+    .lesson-pill.done.jp { background: var(--jp); border-color: var(--jp); }
+    .lesson-pill.done .lesson-pill-main { color: #fff; }
+    .lesson-pill.missed {
+      background: #c8c4bc;
+      border-style: dashed;
+      border-color: #8c8880;
+    }
+    body.dark .lesson-pill.missed {
+      background: #23272e;
+      border-color: #555e6e;
+    }
+    .lesson-pill.missed .lesson-pill-main {
+      color: #57534e;
+      text-decoration: line-through;
+    }
+    body.dark .lesson-pill.missed .lesson-pill-main { color: #8b949e; }
+    .lesson-pill-note {
+      border: none;
+      border-left: 1px solid rgba(0,0,0,0.12);
+      background: rgba(0,0,0,0.05);
+      color: var(--muted);
+      padding: 6px 7px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lesson-pill.done .lesson-pill-note {
+      color: rgba(255,255,255,0.9);
+      border-left-color: rgba(255,255,255,0.25);
+      background: rgba(0,0,0,0.12);
+    }
+    .lesson-item.done { background: var(--surface-3); }
+    .lesson-item.missed {
+      background: #d5d2cc;
+      border-style: dashed;
+      border-color: #9e9a92;
+      opacity: 0.72;
+    }
+    body.dark .lesson-item.missed {
+      background: #23272e;
+      border-color: #555e6e;
+      opacity: 0.65;
+    }
+    .chk-btn.on.missed {
+      background: #6b7280;
+      border-color: #6b7280;
+      color: #fff;
+    }
+    .slot.done-slot {
+      opacity: 0.78;
+      border-style: solid;
+    }
+    .slot.missed-slot {
+      background: #d5d2cc !important;
+      border-color: #9e9a92 !important;
+      color: #57534e !important;
+      opacity: 0.72;
+      text-decoration: line-through;
+    }
+    .weekly-review-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .weekly-review-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .weekly-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .weekly-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .weekly-table th, .weekly-table td {
+      border: 1px solid var(--border);
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .weekly-table th {
+      background: var(--surface-2);
+      font-weight: 800;
+    }
+    .weekly-table td.today-col {
+      background: var(--en-bg);
+      font-weight: 800;
+    }
+    body.dark .slot.missed-slot {
+      background: #23272e !important;
+      border-color: #555e6e !important;
+      color: #8b949e !important;
+    }
+    .slot { cursor: pointer; }
+    .lesson-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
+    .lesson-name { font-size: 0.9rem; font-weight: 800; white-space: nowrap; }
+    .lesson-item.done .lesson-name { text-decoration: line-through; color: var(--muted); }
+    .checks { display: flex; gap: 6px; flex-shrink: 0; }
+    .chk-btn {
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chk-btn.on.zh { background: var(--zh); border-color: var(--zh); color: #fff; }
+    .chk-btn.on.en { background: var(--en); border-color: var(--en); color: #fff; }
+    .chk-btn.on.jp { background: var(--jp); border-color: var(--jp); color: #fff; }
+    .memo-input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 0.77rem;
+      color: var(--text);
+      background: var(--surface-2);
+    }
+    .memo-input::placeholder { color: var(--muted); }
+    .memo-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .memo-save-btn {
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .memo-save-btn.saved {
+      background: var(--jp);
+      border-color: var(--jp);
+      color: #fff;
+    }
+
+    /* Schedule */
+    .schedule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .day-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+    .day-card.today { border: 2.5px solid var(--accent); }
+    .day-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1.5px solid var(--border); }
+    .day-title { font-size: 1rem; font-weight: 800; }
+    .slot {
+      display: flex;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      align-items: flex-start;
+      border: 1px solid transparent;
+    }
+    .slot:last-child { margin-bottom: 0; }
+    .slot-time { font-weight: 800; min-width: 86px; font-size: 0.79rem; white-space: nowrap; }
+    .slot.zh { background: var(--zh-bg); border-color: var(--zh-border); color: var(--zh-text); }
+    .slot.en { background: var(--en-bg); border-color: var(--en-border); color: var(--en-text); }
+    .slot.jp { background: var(--jp-bg); border-color: var(--jp-border); color: var(--jp-text); }
+    .slot.ballet { background: var(--ballet-bg); border-color: var(--ballet-border); color: var(--ballet-text); }
+    .slot-desc { font-size: 0.77rem; opacity: 0.9; margin-top: 2px; }
+
+    /* Guide */
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .guide-card h3 { font-size: 1rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .guide-card ul { padding-left: 18px; font-size: 0.88rem; color: var(--muted); }
+    .guide-card li { margin-bottom: 7px; }
+    .guide-card strong { color: var(--text); }
+    .tip-box {
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-left: 5px solid var(--ballet);
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      box-shadow: var(--shadow);
+    }
+
+    /* Study Notes & Review Tab */
+    .note-form-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-left: 6px solid var(--zh);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .note-form-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .field-label {
+      display: block;
+      font-size: 0.77rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      color: var(--text);
+      background: var(--surface-2);
+      font-family: inherit;
+    }
+    .form-textarea { min-height: 58px; resize: vertical; }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+    .translate-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .btn-primary {
+      border: none;
+      background: var(--zh);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-secondary {
+      border: 1.5px solid var(--en);
+      background: var(--en-bg);
+      color: var(--en-text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .note-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 12px;
+    }
+    .note-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .note-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .note-zh {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--zh-text);
+      background: var(--zh-bg);
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--zh-border);
+      cursor: pointer;
+    }
+    .note-ko {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .note-extra {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 6px 9px;
+      border-radius: 7px;
+      white-space: pre-wrap;
+    }
+    .blur-hide {
+      filter: blur(6px);
+      user-select: none;
+    }
+    .blur-hide.revealed {
+      filter: none;
+    }
+    .note-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .link-btn {
+      text-decoration: none;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .link-btn.yg { border-color: var(--zh-border); color: var(--zh-text); background: var(--zh-bg); }
+    .link-btn.nv { border-color: var(--jp-border); color: var(--jp-text); background: var(--jp-bg); }
+    .related-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+    .rel-chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rel-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .rel-tag {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    button.course-title { border:0; background:none; padding:3px; color:var(--text); cursor:pointer; text-align:left; }
+    .private-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    .private-bar .course-meta { flex:1 1 200px; }
+    .filter-field { display:flex; flex-direction:column; gap:4px; min-width:7rem; }
+    .filter-field select, .filter-field input { width:100%; }
+    .note-controls { align-items:end; }
+    .note-list:empty { display:none; }
+    .note-card h3 { margin:0 0 8px; font-size:1.05rem; }
+    .note-card .note-actions { flex-wrap:wrap; }
+    .source-links { display:flex; flex-wrap:wrap; gap:5px; margin:8px 0; }
+    .source-links a { color:var(--text); }
+    .origin-block { margin-top:10px; padding:8px 10px; background:var(--surface-2); border-radius:8px; }
+    .origin-block.ai { border-inline-start:3px solid var(--jp); }
+    .origin-block p { margin:3px 0; white-space:pre-wrap; }
+    .card button.reveal { border:0; color:inherit; background:transparent; padding:0; text-align:left; font:inherit; cursor:pointer; }
+    .note-card .note-zh, .note-card .note-ko, .note-card a { overflow-wrap:anywhere; }
+    .note-form-card summary { cursor:pointer; font-weight:700; }
+    .note-form-card[open] summary { margin-bottom:12px; }
+    .routine-conflict { display:block; color:var(--zh-text); margin-top:4px; }
+    .secondary-copy { color:var(--muted); font-size:.84rem; margin:6px 0; }
+    .badge.suggested { background:var(--jp-bg); color:var(--jp-text); border:1px solid var(--jp-border); }
+    .practice-box { margin-top:12px; padding:10px; border:1px solid var(--border); border-radius:9px; }
+    .practice-box summary { cursor:pointer; font-weight:700; }
+    .practice-box textarea { min-height:4em; }
+    .recall-prompt { margin:8px 0; padding:8px; background:var(--surface-2); border-radius:7px; }
+    .practice-box .filter-group { margin-top:8px; }
+    .review-due { margin-inline-start:auto; }
+    .source-details { margin-top:8px; }
+    .source-details summary { cursor:pointer; }
+    .note-form-card textarea { min-height:4em; }
+    .pagination { display:flex; align-items:center; justify-content:center; gap:12px; margin:14px 0; }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <h1>AI 외국어 학습센터</h1>
+          <span id="today-date-badge" style="background:rgba(255,255,255,.16);padding:3px 10px;border-radius:999px;font-size:.78rem"></span>
+        </div>
+        <p>교재 기반 학습 · 문장 응용 · 말하기 · 누적 복습</p>
+      </div>
+      <div class="header-right">
+        <nav class="tabs" aria-label="주 메뉴">
+          <a class="tab-btn" href="./index.html" style="text-decoration:none">기존 학습센터</a>
+          <button class="tab-btn active" data-tab="notes">학습 노트</button>
+          <button class="tab-btn" data-tab="progress">학습 현황</button>
+          <button class="tab-btn" data-tab="schedule">주간 루틴</button>
+          <button class="tab-btn" data-tab="guide">공부 가이드</button>
+        </nav>
+        <button class="theme-btn" id="btn-refresh">새로고침</button>
+        <button class="theme-btn" id="btn-theme">다크 모드</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="card private-bar">
+      <span class="course-meta" id="library-status" role="status">로컬 PDF 목록 확인 중</span>
+      <button class="btn-ghost" id="rescan" hidden>PDF 다시 스캔</button>
+    </div>
+    <section id="tab-progress" class="panel">
+      <div class="summary-grid" id="summary-grid"></div>
+      <div class="toolbar">
+        <div id="issue-filters" class="filter-group" aria-label="월호"></div>
+        <div id="lang-filters" class="filter-group" aria-label="언어">
+          <button class="pill active" data-lang="all">전체 언어</button>
+          <button class="pill" data-lang="zh">중국어</button>
+          <button class="pill" data-lang="en">영어</button>
+          <button class="pill" data-lang="jp">일본어</button>
+          <button class="pill" data-lang="missed">못함·보류</button>
+        </div>
+        <div class="filter-group">
+          <button class="btn-ghost" id="btn-export">학습 기록 백업</button>
+          <button class="btn-ghost" id="btn-import">학습 기록 불러오기</button>
+          <input type="file" id="file-import" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <div id="course-list"></div>
+    </section>
+    <section id="tab-notes" class="panel active">
+      <div class="toolbar note-controls">
+        <label class="filter-field">강좌<select class="form-select" id="note-course"></select></label>
+        <label class="filter-field">월호<select class="form-select" id="note-issue"></select></label>
+        <label class="filter-field">회차<select class="form-select" id="note-lesson-filter"></select></label>
+        <label class="filter-field">교재 항목<select class="form-select" id="note-section-filter"></select></label>
+        <label class="filter-field">검색<input class="form-input" id="note-search" type="search" placeholder="주제·표현·뜻"></label>
+        <div class="filter-group">
+          <button class="pill" id="sample-toggle" aria-pressed="false">검증 샘플</button>
+          <button class="pill" id="due-toggle" aria-pressed="false">오늘 복습 0</button>
+          <label class="filter-field">표현 출처<select class="form-select" id="note-origin">
+            <option value="all">전체 출처</option><option value="printed">교재 지정</option><option value="suggested">본문 추가 추천</option>
+          </select></label>
+          <label class="filter-field" id="focus-filter" hidden>내 추천 우선순위<select class="form-select" id="note-focus">
+            <option value="balanced">강좌 기본 순서</option><option value="swap">단어 교체부터</option><option value="expand">절·문장 확장부터</option>
+          </select></label>
+          <button class="btn-ghost" id="btn-hide-zh" aria-pressed="false">원문 가리기</button>
+          <button class="btn-ghost" id="btn-hide-ko" aria-pressed="false">뜻 가리기</button>
+        </div>
+      </div>
+      <div id="note-list" class="note-list"></div>
+      <div id="note-pagination" class="pagination" hidden></div>
+      <details class="note-form-card" id="note-form">
+        <summary>내 노트 작성</summary>
+        <div class="form-row">
+          <label class="filter-field">교재 / 회차<select class="form-select" id="note-lesson"></select></label>
+          <label class="filter-field">학습 항목<select class="form-select" id="note-section"></select></label>
+        </div>
+        <div class="form-row">
+          <label class="filter-field">원문<input class="form-input" id="note-original"></label>
+          <label class="filter-field">발음<input class="form-input" id="note-pronunciation"></label>
+          <label class="filter-field">뜻<input class="form-input" id="note-meaning"></label>
+        </div>
+        <label class="filter-field">응용 예문<textarea class="form-input" id="note-example"></textarea></label>
+        <div class="filter-group">
+          <button class="btn-primary" id="save-note">저장</button>
+          <button class="btn-ghost" id="cancel-note" hidden>수정 취소</button>
+          <span class="course-meta" id="note-save-status" role="status"></span>
+        </div>
+      </details>
+      <details class="note-form-card" id="archive-panel" hidden>
+        <summary id="archive-title">노트 보관함</summary>
+        <div class="note-list" id="archive-list"></div>
+      </details>
+    </section>
+    <section id="tab-schedule" class="panel">
+      <div class="card private-bar">
+        <span class="course-meta" id="calendar-status" role="status">캘린더 상태 확인 중</span>
+        <a class="btn-ghost" id="calendar-connect" href="http://127.0.0.1:8767/api/calendar/authorize" target="_blank" rel="noopener" hidden>Google 캘린더 연결</a>
+        <button class="btn-ghost" id="calendar-sync" hidden>지금 동기화</button>
+      </div>
+      <div class="weekly-review-card" id="weekly-review-card"></div>
+      <div class="schedule-grid" id="schedule-grid"></div>
+    </section>
+    <section id="tab-guide" class="panel"><div class="guide-grid" id="guide-grid"></div></section>
+  </main>
+  <script type="application/json" id="local-library"></script>
+  <script type="application/json" id="legacy-signatures">{}</script>
+  <script src="./study.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
