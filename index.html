@@ -578,14 +578,6 @@
       flex-direction: column;
       gap: 8px;
     }
-    .collapsible-note { display:block; align-self:start; }
-    .collapsible-note > summary { cursor:pointer; list-style:none; }
-    .collapsible-note > summary::-webkit-details-marker { display:none; }
-    .note-card-meta { display:flex; align-items:center; gap:6px; }
-    .note-card-meta::after { content:"▸"; color:var(--muted); }
-    .collapsible-note[open] > summary .note-card-meta::after { content:"▾"; }
-    .collapsible-note:not([open]) > .note-card-content { display:none; }
-    .collapsible-note[open] > .note-card-content { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
     .note-card-head {
       display: flex;
       align-items: center;
@@ -617,6 +609,10 @@
       border-radius: 7px;
       white-space: pre-wrap;
     }
+    details.note-extra > summary { cursor: pointer; }
+    .note-supplement { white-space: normal; }
+    .note-supplement > summary { font-weight: 600; }
+    .note-supplement[open] > summary { margin-bottom: 5px; }
     .blur-hide {
       filter: blur(6px);
       user-select: none;
@@ -2379,15 +2375,9 @@
       return raw.split(/\s+/)[0].slice(0, 8);
     }
 
-    const expandedNotes = new Set();
     function renderNotes() {
       populateLessonFilter();
       const list = document.getElementById("note-list");
-      for(const card of list.querySelectorAll("details[data-card-id]")){
-        const id=card.dataset.cardId;
-        if(card.open)expandedNotes.add(id);
-        else expandedNotes.delete(id);
-      }
       const filtered = studyNotes.filter(n => {
         const matchSec = activeNoteSec === "all" || n.section === activeNoteSec;
         const matchLesson = activeNoteLesson === "all" || n.lesson === activeNoteLesson;
@@ -2410,25 +2400,25 @@
         const more=n.section==="표현 한 걸음 더";
         const exText=more?"":[n.exampleZh,n.examplePinyin,topic&&parts.oldGoals?"":n.example].filter(Boolean).join("\n");
         return `
-          <details class="note-card collapsible-note ${more?"more-card":""} ${/일본어|^jp1|^Japanese/i.test(n.lesson || "") ? "is-held" : ""}" data-card-id="${escapeHtml(n.id)}"${expandedNotes.has(String(n.id))?" open":""}>
-            <summary class="note-card-head">
+          <article class="note-card ${more?"more-card":""} ${/일본어|^jp1|^Japanese/i.test(n.lesson || "") ? "is-held" : ""}">
+            <div class="note-card-head">
               <span style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                 <span class="badge ${n.section === "나만의 팁" ? "book" : "zh"}">${escapeHtml(SECTION_LABELS[n.section]?.name||n.section)}</span>
                 <span class="badge pdf">${escapeHtml(n.lesson)}</span>${/일본어|^jp1|^Japanese/i.test(n.lesson || "") ? '<span class="badge hold">⏸ 보류</span>' : ""}
               </span>
-              <span class="course-meta note-card-meta">${escapeHtml(n.createdAt || "")}</span>
-            </summary>
-            <div class="note-card-content">
+              <span class="course-meta">${escapeHtml(n.createdAt || "")}</span>
+            </div>
             ${topic?'<div class="note-zh '+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(shownZh)+'</div>'+(n.pinyin?'<div class="entry-reading '+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.pinyin)+'</div>':"")+(n.source?'<div class="entry-meaning '+(hideKo?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.source)+'</div>':""):entriesHtml(n)}
-            ${n.sourceVerified===true&&n.pdfFilename&&n.pdfPage?'<div class="course-meta">'+escapeHtml(n.pdfFilename)+' · PDF '+escapeHtml(n.pdfPage)+'쪽</div>':'<div class="course-meta">교재 원문 대조 전 · 기존/개인 학습 노트</div>'}
             ${topic&&parts.bubble ? `<div class="topic-bubble ${hideZh?"blur-hide":""}" onclick="this.classList.toggle('revealed')">💬 ${escapeHtml(parts.bubble)}</div>` : ""}
             ${topic ? `<div class="note-extra"><strong>학습 목표</strong><div class="topic-goals">${goalRowsFor(n)?goalsHtml(goalRowsFor(n),true):parts.goals?escapeHtml(parts.goals):'<span class="course-meta">학습 목표 미등록 · 교재 확인 후 추가</span>'}</div></div>` : ""}
-            ${(topic||more)&&(n.pattern||n.context||exText)?'<details class="note-extra"><summary>추가 설명</summary>':""}
-            ${n.pattern ? `<div class="note-extra"><strong>문장 구조 · 보충</strong><div>${escapeHtml(n.pattern)}</div></div>` : ""}
-            ${n.context ? `<div class="note-extra"><strong>사용 맥락 · 보충</strong><div>${escapeHtml(n.context)}</div></div>` : ""}
-            ${exText ? `<div class="note-extra" style="white-space:pre-wrap"><strong>응용 예문</strong>${n.supplementOrigin ? ` · ${escapeHtml(n.supplementOrigin)}` : ""}\n${escapeHtml(exText)}</div>` : ""}
-            ${(topic||more)&&(n.pattern||n.context||exText)?"</details>":""}
-            ${more?(getRelatedHtml(n)?`<details class="note-extra"><summary>관련 표현</summary>${getRelatedHtml(n)}</details>`:""):getRelatedHtml(n)}
+            <details class="note-extra note-supplement">
+              <summary>보충 자료</summary>
+              ${n.sourceVerified===true&&n.pdfFilename&&n.pdfPage?'<div class="course-meta">'+escapeHtml(n.pdfFilename)+' · PDF '+escapeHtml(n.pdfPage)+'쪽</div>':'<div class="course-meta">교재 원문 대조 전 · 기존/개인 학습 노트</div>'}
+              ${n.pattern ? `<div class="note-extra"><strong>문장 구조 · 보충</strong><div>${escapeHtml(n.pattern)}</div></div>` : ""}
+              ${n.context ? `<div class="note-extra"><strong>사용 맥락 · 보충</strong><div>${escapeHtml(n.context)}</div></div>` : ""}
+              ${exText ? `<div class="note-extra" style="white-space:pre-wrap"><strong>응용 예문</strong>${n.supplementOrigin ? ` · ${escapeHtml(n.supplementOrigin)}` : ""}\n${escapeHtml(exText)}</div>` : ""}
+              ${getRelatedHtml(n)}
+            </details>
             <div class="note-actions">
               ${shownZh ? `<button class="link-btn" onclick="speakZh('${escapeHtml(shownZh).replace(/'/g, "\\'")}')">🔊 발음</button>` : ""}
               <a class="link-btn yg" href="${ygUrl}" target="_blank" rel="noopener">${more?"YouGlish":`▶ YouGlish(${escapeHtml(kw)})`}</a>
@@ -2438,8 +2428,7 @@
               <button class="link-btn" style="margin-left:auto;" data-note-action="edit" data-note-id="${escapeHtml(n.id)}">✏️ 수정</button>
               <button class="link-btn" data-note-action="delete" data-note-id="${escapeHtml(n.id)}">삭제</button>
             </div>
-            </div>
-          </details>
+          </article>
         `;
       }).join("");
       list.querySelectorAll("[data-note-action]").forEach(b=>b.addEventListener("click",()=>{const n=studyNotes.find(x=>String(x.id)===b.dataset.noteId);if(!n)return;if(b.dataset.noteAction==="edit")window.editNote(n.id);else if(b.dataset.noteAction==="move")window.moveToMainPage(n.id);else if(b.dataset.noteAction==="delete")window.deleteNote(n.id);}));
@@ -2499,4 +2488,5 @@
   </script>
 </body>
 </html>
+
 
