@@ -2539,7 +2539,7 @@
       detail("원래 보충 설명·예문은 삭제하지 않고 접힌 추가 메모로 보존합니다.");
     };
 
-    function showSavedNotes(lesson,section){activeNoteLesson=lesson;activeNoteSec=section;noteSearchQuery="";document.getElementById("note-search").value="";document.querySelectorAll("#note-section-filters .pill").forEach(b=>b.classList.toggle("active",b.dataset.sec===section));setNoteView("list");}
+    function showSavedNotes(lesson,section){activeNoteLesson="all";activeNoteSec="all";noteSearchQuery="";document.getElementById("note-search").value="";renderSectionFilters();setNoteView("list");}
     function resetNoteForm() {
       resetMatch();
       editingNoteId = null;
@@ -2583,41 +2583,27 @@
         return;
       }
       if(topicMode()){
-        if(matching||dirtyInput){status("제목 자동 매칭을 완료하거나 제목을 직접 입력한 후 저장하세요.");return;}
         const zh=read("note-zh"),pinyin=read("note-pinyin"),source=read("note-source"),learningGoals=read("note-learning-goals"),topicBubble=read("note-topic-bubble");
-        if(!zh&&!source){status("교재 제목을 입력하세요.");return;}
-        if(zh&&!H.test(zh)){status("병음·한국어·영어로 입력했다면 자동 매칭을 먼저 누르세요.");return;}
-        if(source&&!K.test(source)){status("제목 한국어 뜻을 확인하세요.");return;}
-        if(pinyin&&H.test(pinyin)){status("제목 병음에 한자가 들어 있습니다.");return;}
-        // Allow a partial main page rather than inventing a missing textbook objective.
-        if(existingTopic()){status("이 회차의 메인 페이지가 이미 있습니다. ‘기존 메인 페이지 수정’을 이용하세요.");syncTopicForm();return;}
+        if(!zh&&!source){alert("교재 제목을 입력하세요.");return;}
+        if(existingTopic()){alert("이 회차의 메인 페이지가 이미 있습니다. ‘기존 메인 페이지 수정’을 이용하세요.");syncTopicForm();return;}
         const prior=editingNoteId!=null?studyNotes.find(n=>n.id===editingNoteId):null;
         const parts=prior?topicParts(prior):null;
-        // Match a newly typed objective on Save as well, without touching the title.
-        if(learningGoals&&learningGoals!==parts?.goals&&!validGoalCache(goalCache,learningGoals)){
-          if(!await matchLearningGoals())return;
-          if(read("note-learning-goals")!==learningGoals||read("note-lesson")!==lesson||!topicMode()||read("note-zh")!==zh||read("note-pinyin")!==pinyin||read("note-source")!==source||read("note-topic-bubble")!==topicBubble)return;
-        }
         const matchedGoals=validGoalCache(goalCache,learningGoals)?clone(goalCache):null;
-        const incomplete=matchedGoals?.rows.some(r=>r.state==="partial"||r.state==="mixed");
         const updated={...(prior||{}),id:prior?prior.id:uniqueNoteId(),lesson,section,zh,pinyin,source,topicBubble,learningGoals,...(matchedGoals?{learningGoalMatches:matchedGoals}:learningGoals!==parts?.goals?{learningGoalMatches:null}:{}),inputText:read("note-input"),createdAt:prior?.createdAt||new Date().toISOString().slice(0,10)};
         if(parts?.oldGoals)updated.example="";
         if(!prior||prior.lesson!==lesson||prior.section!==section||parts.title!==zh||parts.goals!==learningGoals||parts.bubble!==topicBubble||prior.source!==source||prior.pinyin!==pinyin)updated.sourceVerified=false;
         if(prior)studyNotes=studyNotes.map(n=>n.id===prior.id?updated:n);else studyNotes.unshift(updated);
-        if(!saveNotes()){status(storageProblem);return;}resetNoteForm();showSavedNotes(lesson,section);renderNotes();renderCourses();status(incomplete?"✅ 메인 페이지 저장 · 일부 목표 매칭 미완료":learningGoals?"✅ 메인 페이지 저장 완료":"✅ 제목 저장 완료 · 학습 목표 미등록");return;
+        if(!saveNotes()){alert(storageProblem||"저장 실패");return;}
+        resetNoteForm();showSavedNotes(lesson,section);renderNotes();renderCourses();renderReview();
+        status("✅ 저장되었습니다!");
+        return;
       }
       const source = document.getElementById("note-source").value;
       const zh = document.getElementById("note-zh").value.trim();
       const pinyin = document.getElementById("note-pinyin").value;
       const exampleZh = document.getElementById("note-example-zh").value.trim();
       const example = document.getElementById("note-example").value.trim();
-      if(matching||dirtyInput){status("새 입력의 매칭이 끝나지 않았습니다. 매칭 또는 직접 수정 후 저장하세요.");return;}
       if(!source.trim()&&!zh&&!(section==="표현 한 걸음 더"&&vocabRows(read("note-vocabulary")).length)){alert("중국어·한국어 뜻 또는 하단 단어를 입력하세요.");return;}
-      if(editingNoteId===null&&source.trim()&&!K.test(source)){status("한국어 뜻란에 영어 또는 병음이 남아 있습니다. 다시 매칭하세요.");return;}
-      if(zh&&splitEntries(zh,section).some(x=>x&&!H.test(x))&&!(editingNoteId!==null&&studyNotes.some(n=>n.id===editingNoteId&&n.zh===zh))){status("병음·한국어·영어 입력은 자동 매칭을 먼저 누르세요.");return;}
-      if(editingNoteId===null&&pinyin.trim()&&H.test(pinyin)){status("병음란에 한자가 있습니다. 다시 매칭하세요.");return;}
-      if(editingNoteId===null&&checkContext().some(n=>n.section===section)&&!confirm("같은 회차·항목에 동일 표현이 있습니다. 별도 저장할까요?"))return;
-      if((!zh||entryView({zh,pinyin,source,section}).rows.some(x=>!x.pinyin||!x.meaning)||lastMatch!==signature())&&!confirm("누락 또는 직접 수정된 항목이 있습니다. 현재 내용으로 저장할까요?"))return;
       const extra={inputText:read("note-input")||zh||source,pattern:read("note-pattern"),context:read("note-context"),examplePinyin:read("note-example-pinyin"),supplementOrigin:supplementOrigin||"개인 입력 · 교재 원문 미확인",...(section==="표현 한 걸음 더"?{vocabulary:vocabRows(read("note-vocabulary"))}:{})};
       if (editingNoteId !== null) {
         studyNotes = studyNotes.map(n => n.id === editingNoteId ? { ...n, lesson, section, source, zh, pinyin, exampleZh, example, ...extra, ...(n.zh!==zh?{sourceVerified:false}:{}) } : n);
@@ -2630,10 +2616,10 @@
         });
         document.getElementById("translate-status").textContent = "✅ 저장되었습니다!";
       }
-      if(!saveNotes()){status(storageProblem);return;}
+      if(!saveNotes()){alert(storageProblem||"저장 실패");return;}
       resetNoteForm();
       showSavedNotes(lesson,section);renderNotes();
-      renderCourses();
+      renderCourses();renderReview();
     });
 
     window.speakZh = (text, lang = "zh-CN") => {
