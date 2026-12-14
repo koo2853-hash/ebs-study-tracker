@@ -783,9 +783,10 @@
     <section id="tab-notes" class="panel active">
       <div class="toolbar" style="margin-bottom:12px;">
         <div class="filter-group" id="note-lang-tabs">
-          <button class="pill active" data-note-lang="zh">🇨🇳 중국어 (초급 · 중급)</button>
-          <button class="pill" data-note-lang="en">🇺🇸 영어 (EW · 입트영 · PE · 귀트영)</button>
-          <button class="pill" data-note-lang="jp">🇯🇵 일본어 (초급 · 보류)</button>
+          <button class="pill active" data-note-lang="zh_basic">🇨🇳 초급 중국어</button>
+          <button class="pill" data-note-lang="zh_mid">🇨🇳 중급 중국어</button>
+          <button class="pill" data-note-lang="en">🇺🇸 영어</button>
+          <button class="pill" data-note-lang="jp">🇯🇵 일본어 (보류)</button>
         </div>
       </div>
 
@@ -1124,13 +1125,14 @@
       return `${course.name} ${dayNum}강`;
     }
 
+    function isMidZh(lesson) { return /중급 중국어|^ch2/i.test(String(lesson || "")); }
     function getNoteLang(lesson) {
       const s = String(lesson || "");
       if (/영어|Easy Writing|입이 트이는 영어|Power English|귀가 트이는 영어|^ew|^spk|^pe|^lc/i.test(s)) return "en";
       if (/일본어|^jp1|^Japanese/i.test(s)) return "jp";
-      return "zh";
+      return isMidZh(s) ? "zh_mid" : "zh_basic";
     }
-    function isMidZh(lesson) { return /중급 중국어|^ch2/i.test(String(lesson || "")); }
+    function isZhLang(lang) { return lang === "zh_basic" || lang === "zh_mid"; }
 
     window.jumpToLessonNotes = (lessonName, hasNotes) => {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -1748,7 +1750,7 @@
     if(!persistVault(vault))storageProblem="저장 영역 초기화 실패 · 이전 기록은 읽기 전용으로 유지됩니다.";
     let studyNotes=activeFrom(vault);
     let savedBaseline=clone(studyNotes);
-    let editingNoteId=null,activeNoteLang="zh",activeNoteSec="all",activeNoteLesson="all",noteSearchQuery="",hideZh=false,hideKo=false;
+    let editingNoteId=null,activeNoteLang="zh_basic",activeNoteSec="all",activeNoteLesson="all",noteSearchQuery="",hideZh=false,hideKo=false;
     function saveNotes(){
       // Apply only changes relative to this tab's last read; don't erase another tab's additions.
       const fresh=loadJSON(NOTES_KEY),next=clone(validVault(fresh)?fresh:vault);
@@ -1893,16 +1895,14 @@
       en:["오늘의 주제","핵심 어휘","본문 / 대화","핵심 표현 / 영작","나만의 팁"],
       jp:["오늘의 주제","단어 / 한자","오늘의 회화","문법 / 표현","나만의 팁"]
     };
-    function getSectionSetFor(lang, lesson) {
-      if (lang === "en") return LANG_SECTION_SETS.en;
-      if (lang === "jp") return LANG_SECTION_SETS.jp;
-      return isMidZh(lesson) ? LANG_SECTION_SETS.zh_mid : LANG_SECTION_SETS.zh_basic;
+    function getSectionSetFor(lang) {
+      return LANG_SECTION_SETS[lang] || LANG_SECTION_SETS.zh_basic;
     }
     function syncSectionOptions() {
       const sel = N("note-section");
       if (!sel) return;
       const cur = sel.value;
-      const list = getSectionSetFor(activeNoteLang, read("note-lesson"));
+      const list = getSectionSetFor(activeNoteLang);
       sel.innerHTML = list.map(k => {
         const meta = SECTION_LABELS[k] || { name: k, purpose: "" };
         return `<option value="${escapeHtml(k)}">${escapeHtml(meta.name)}${meta.purpose ? ` (${escapeHtml(meta.purpose)})` : ""}</option>`;
@@ -1912,16 +1912,7 @@
     function renderSectionFilters() {
       const wrap = document.getElementById("note-section-filters");
       if (!wrap) return;
-      let keys;
-      if (activeNoteLang === "zh") {
-        if (activeNoteLesson === "all") {
-          keys = [...new Set([...LANG_SECTION_SETS.zh_basic, ...LANG_SECTION_SETS.zh_mid])];
-        } else {
-          keys = isMidZh(activeNoteLesson) ? LANG_SECTION_SETS.zh_mid : LANG_SECTION_SETS.zh_basic;
-        }
-      } else {
-        keys = LANG_SECTION_SETS[activeNoteLang] || LANG_SECTION_SETS.zh_basic;
-      }
+      const keys = getSectionSetFor(activeNoteLang);
       if (activeNoteSec !== "all" && !keys.includes(activeNoteSec)) activeNoteSec = "all";
       wrap.innerHTML = `<button class="pill ${activeNoteSec === "all" ? "active" : ""}" data-sec="all">전체</button>` +
         keys.map(k => {
@@ -1942,11 +1933,15 @@
     function syncNoteLangUI() {
       document.querySelectorAll("#note-lang-tabs .pill").forEach(b => b.classList.toggle("active", b.dataset.noteLang === activeNoteLang));
       const heading = N("note-form-heading");
-      if (heading) heading.textContent = activeNoteLang === "zh" ? "📝 중국어 학습 노트 (초급 · 중급)" : activeNoteLang === "en" ? "📝 영어 학습 노트" : "📝 일본어 학습 노트 (⏸ 보류)";
+      if (heading) heading.textContent = activeNoteLang === "zh_basic" ? "📝 초급 중국어 학습 노트" : activeNoteLang === "zh_mid" ? "📝 중급 중국어 학습 노트" : activeNoteLang === "en" ? "📝 영어 학습 노트" : "📝 일본어 학습 노트 (⏸ 보류)";
       const lessonSel = N("note-lesson");
       if (lessonSel) {
         const cur = lessonSel.value;
-        const langCourses = COURSES.filter(c => c.lang === activeNoteLang);
+        const langCourses = activeNoteLang === "zh_basic"
+          ? COURSES.filter(c => c.id === "ch1_2612" || c.id === "ch1")
+          : activeNoteLang === "zh_mid"
+            ? COURSES.filter(c => c.id === "ch2")
+            : COURSES.filter(c => c.lang === activeNoteLang);
         lessonSel.innerHTML = langCourses.map(c => {
           const opts = c.files.map((f, idx) => {
             const dayNum = f.match(/_(\d+)/)?.[1] || String(idx + 1).padStart(2, "0");
@@ -1957,7 +1952,7 @@
         }).join("");
         if ([...lessonSel.options].some(o => o.value === cur)) lessonSel.value = cur;
       }
-      const isZh = activeNoteLang === "zh";
+      const isZh = isZhLang(activeNoteLang);
       N("btn-translate").hidden = !isZh;
       N("note-match-info").hidden = !isZh;
       N("btn-match-goals").hidden = !isZh;
@@ -2474,7 +2469,7 @@
       const lesson = document.getElementById("note-lesson").value.trim() || "기타";
       const section = document.getElementById("note-section").value;
       const noteLang = getNoteLang(lesson);
-      if (noteLang !== "zh") {
+      if (!isZhLang(noteLang)) {
         const source = document.getElementById("note-source").value.trim();
         const zh = document.getElementById("note-zh").value.trim();
         const pinyin = document.getElementById("note-pinyin").value.trim();
@@ -2633,7 +2628,7 @@
         return matchLang && matchSec && matchLesson && matchQ;
       });
       if (!filtered.length) {
-        const emptyHint = activeNoteLang === "zh" ? "조건에 맞는 중국어 학습 노트가 없습니다." : activeNoteLang === "en" ? "아직 등록된 영어 학습 노트가 없습니다. 위 입력창에서 첫 노트를 추가해 보세요!" : "아직 등록된 일본어 학습 노트가 없습니다. (현재 보류 상태 · 필요 시 위 입력창에서 추가 가능)";
+        const emptyHint = activeNoteLang === "zh_basic" ? "조건에 맞는 초급 중국어 학습 노트가 없습니다." : activeNoteLang === "zh_mid" ? "조건에 맞는 중급 중국어 학습 노트가 없습니다." : activeNoteLang === "en" ? "아직 등록된 영어 학습 노트가 없습니다. 위 입력창에서 첫 노트를 추가해 보세요!" : "아직 등록된 일본어 학습 노트가 없습니다. (현재 보류 상태 · 필요 시 위 입력창에서 추가 가능)";
         list.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted); padding:28px;">${emptyHint}</div>`;
         return;
       }
@@ -2711,7 +2706,7 @@
     });
     document.getElementById("btn-hide-zh").addEventListener("click", (e) => {
       hideZh = !hideZh;
-      const langWord = activeNoteLang === "zh" ? "중국어" : activeNoteLang === "en" ? "영어" : "일본어";
+      const langWord = isZhLang(activeNoteLang) ? "중국어" : activeNoteLang === "en" ? "영어" : "일본어";
       e.target.textContent = hideZh ? `👀 ${langWord} 보이기` : `🙈 ${langWord} 가리기`;
       renderNotes();
     });
