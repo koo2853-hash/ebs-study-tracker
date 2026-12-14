@@ -713,6 +713,24 @@
     .more-pinyin {color:var(--muted);}
     .more-meaning {color:var(--text);font-weight:600;}
     .more-audio {border:0;background:transparent;color:var(--text);font-size:.82rem;padding:3px 2px;cursor:pointer;border-radius:4px;min-height:24px;}
+
+    .dlg-bar {display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0 8px;padding:6px 8px;background:var(--surface-2);border-radius:10px;border:1px solid var(--border);}
+    .dlg-mode-btn {border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:.74rem;font-weight:700;padding:4px 8px;border-radius:999px;cursor:pointer;}
+    .dlg-mode-btn.active {background:var(--zh);color:#fff;border-color:var(--zh);}
+    .dlg-play-btn {border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:.74rem;font-weight:700;padding:4px 8px;border-radius:8px;cursor:pointer;margin-left:auto;}
+    .dlg-chat {display:flex;flex-direction:column;gap:8px;margin:4px 0;}
+    .dlg-turn {display:flex;flex-direction:column;max-width:92%;}
+    .dlg-turn.side-a {align-self:flex-start;}
+    .dlg-turn.side-b {align-self:flex-end;align-items:flex-end;}
+    .dlg-speaker {font-size:.72rem;font-weight:800;color:var(--muted);margin:0 4px 3px;}
+    .dlg-bubble {padding:9px 11px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface-2);width:100%;}
+    .dlg-turn.side-a .dlg-bubble {border-top-left-radius:3px;background:var(--zh-bg);border-color:rgba(180,83,9,.22);}
+    .dlg-turn.side-b .dlg-bubble {border-top-right-radius:3px;background:var(--surface-2);}
+    .dlg-row-top {display:flex;align-items:flex-start;justify-content:space-between;gap:6px;}
+    .dlg-zh {font-size:1rem;font-weight:800;line-height:1.4;color:var(--zh-text);cursor:pointer;overflow-wrap:anywhere;}
+    .dlg-py {font-size:.82rem;color:var(--muted);margin-top:2px;cursor:pointer;overflow-wrap:anywhere;}
+    .dlg-ko {font-size:.86rem;font-weight:600;color:var(--text);margin-top:4px;cursor:pointer;overflow-wrap:anywhere;}
+    .dlg-hint {font-size:.74rem;color:var(--muted);margin-bottom:4px;}
     .more-card .entry-vocab {padding:2px 0;gap:5px;font-size:.8rem;line-height:1.35;}
     .more-card .note-extra {padding:5px 7px;margin:0;white-space:normal;line-height:1.4;}
     .more-card details.note-extra summary {cursor:pointer;font-size:.78rem;}
@@ -728,6 +746,27 @@
     .goal-match-ko{font-size:.85rem}
     #note-goal-preview[hidden]{display:none!important}
     #note-goal-preview details summary{cursor:pointer;font-size:.76rem}
+
+    /* Dialogue (오늘의 대화 / 课文) Chat UI */
+    .dlg-toolbar {display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px;align-items:center;}
+    .dlg-mode-btn {border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:.74rem;font-weight:700;padding:4px 8px;border-radius:999px;cursor:pointer;transition:all .15s;}
+    .dlg-mode-btn:hover {border-color:var(--zh);}
+    .dlg-mode-btn.active {background:var(--zh);color:#fff;border-color:var(--zh);}
+    .dlg-chat {display:flex;flex-direction:column;gap:8px;margin:4px 0 6px;}
+    .dlg-turn {display:flex;align-items:flex-start;gap:8px;max-width:94%;}
+    .dlg-turn.is-b {align-self:flex-end;flex-direction:row-reverse;}
+    .dlg-avatar {flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.74rem;font-weight:800;color:#fff;background:var(--zh);margin-top:2px;}
+    .dlg-turn.is-b .dlg-avatar {background:var(--en,#3b6ea5);}
+    .dlg-bubble {flex:1;min-width:0;padding:8px 11px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface-2,rgba(0,0,0,.03));position:relative;}
+    .dlg-turn.is-a .dlg-bubble {border-top-left-radius:3px;}
+    .dlg-turn.is-b .dlg-bubble {border-top-right-radius:3px;background:var(--zh-soft,rgba(180,68,58,.08));border-color:rgba(180,68,58,.24);}
+    .dlg-bubble-head {display:flex;align-items:flex-start;justify-content:space-between;gap:6px;}
+    .dlg-zh {font-size:1rem;font-weight:800;line-height:1.42;color:var(--zh-text);cursor:pointer;overflow-wrap:anywhere;}
+    .dlg-py {font-size:.8rem;color:var(--muted);margin-top:2px;cursor:pointer;overflow-wrap:anywhere;}
+    .dlg-ko {font-size:.85rem;font-weight:600;color:var(--text);margin-top:4px;padding-top:4px;border-top:1px dashed var(--border-strong);cursor:pointer;overflow-wrap:anywhere;}
+    .dlg-speak {flex:0 0 auto;border:0;background:transparent;color:var(--text);font-size:.86rem;padding:2px 4px;cursor:pointer;border-radius:6px;line-height:1;}
+    .dlg-speak:hover {background:rgba(0,0,0,.08);}
+    .dlg-hint {font-size:.72rem;color:var(--muted);margin-top:2px;}
   </style>
 </head>
 <body>
@@ -2368,7 +2407,91 @@
     if(compact)return '<div class="more-row"><span class="more-index">'+(i+1)+'.</span><div><div class="more-zh'+zhCls+'" data-reveal-entry>'+z+'</div><div class="more-pinyin'+zhCls+'" data-reveal-entry>'+reading+'</div><div class="more-meaning'+koCls+'" data-reveal-entry>'+meaning+'</div></div>'+(H.test(raw)?'<button class="more-audio" title="이 문장 발음" aria-label="이 문장 발음" data-entry-speak="'+safeSpeech+'">🔊</button>':'<span></span>')+'</div>';
     return '<div class="learning-entry"><div class="entry-number">'+(i+1)+'</div><div class="note-zh'+zhCls+'" data-reveal-entry>'+z+'</div><div class="entry-reading'+zhCls+'" data-reveal-entry>'+reading+'</div><div class="entry-meaning'+koCls+'" data-reveal-entry>'+meaning+'</div>'+(H.test(raw)?'<div class="entry-actions"><button class="link-btn" data-entry-speak="'+safeSpeech+'">🔊 발음</button><a class="link-btn yg" href="https://youglish.com/pronounce/'+safeSpeech+'/chinese/cn" target="_blank" rel="noopener">YouGlish</a></div>':'')+'</div>';
   }
+  const dialogueModes = {};
+  window.setDialogueMode = (noteId, mode) => {
+    dialogueModes[String(noteId)] = mode;
+    renderNotes();
+  };
+  window.playDialogue = (noteId, rate = 0.9) => {
+    const n = studyNotes.find(x => String(x.id) === String(noteId));
+    if (!n || !("speechSynthesis" in window)) return;
+    const v = entryView(n);
+    const lines = v.rows.map(r => String(r.zh || "").replace(/^[A-Z珍杰]\s*[:：]\s*/, "").trim()).filter(Boolean);
+    if (!lines.length) return;
+    const lang = getNoteLang(n.lesson) === "en" ? "en-US" : getNoteLang(n.lesson) === "jp" ? "ja-JP" : "zh-CN";
+    window.speechSynthesis.cancel();
+    let idx = 0;
+    const next = () => {
+      if (idx >= lines.length) return;
+      const u = new SpeechSynthesisUtterance(lines[idx++]);
+      u.lang = lang;
+      u.rate = rate;
+      u.onend = () => setTimeout(next, 350);
+      window.speechSynthesis.speak(u);
+    };
+    next();
+  };
+  function dialogueHtml(n) {
+    const v = entryView(n);
+    if (!v.rows.length) return "";
+    const nid = String(n.id);
+    const mode = dialogueModes[nid] || "all";
+    const modeBtns = [
+      { id: "listen", label: "🎧 가리고 듣기" },
+      { id: "all", label: "📖 전체" },
+      { id: "speak", label: "🗣️ 한→중 말하기" },
+      { id: "roleA", label: "🎭 A 가리기" },
+      { id: "roleB", label: "🎭 B 가리기" }
+    ];
+    const hintMap = {
+      listen: "1단계: 원문을 가린 채 🔊 전체 듣기로 먼저 귀로 들어보세요. (말풍선 클릭 시 확인)",
+      all: "2단계: A ↔ B 대화 흐름과 뜻을 함께 확인하세요.",
+      speak: "3단계: 한국어 뜻만 보고 중국어로 말해본 뒤, 말풍선을 눌러 정답을 확인하세요.",
+      roleA: "역할극: A 대사를 가렸습니다. 한국어를 보고 직접 중국어로 먼저 말해 보세요.",
+      roleB: "역할극: B 대사를 가렸습니다. A 대사를 듣고 중국어로 받아쳐 보세요."
+    };
+    const bubbles = v.rows.map((r, i) => {
+      const rawZh = String(r.zh || "").trim();
+      const rawKo = String(r.meaning || "").trim();
+      const spMatch = rawZh.match(/^([A-Z珍杰])\s*[:：]\s*/);
+      const speaker = spMatch ? spMatch[1] : (i % 2 === 0 ? "A" : "B");
+      const cleanZh = spMatch ? rawZh.slice(spMatch[0].length).trim() : rawZh;
+      const cleanKo = rawKo.replace(/^[A-Z진걸珍杰]\s*[:：]\s*/, "").trim();
+      const isA = i % 2 === 0;
+      const maskZh = hideZh || mode === "listen" || mode === "speak" || (mode === "roleA" && isA) || (mode === "roleB" && !isA);
+      const maskKo = hideKo || mode === "listen";
+      const safeSpeech = escapeHtml(encodeURIComponent(cleanZh));
+      return `
+        <div class="dlg-turn ${isA ? "side-a" : "side-b"}">
+          <div class="dlg-speaker">${escapeHtml(speaker)}</div>
+          <div class="dlg-bubble">
+            <div class="dlg-row-top">
+              <div style="flex:1;min-width:0;">
+                <div class="dlg-zh${maskZh ? " blur-hide" : ""}" data-reveal-entry>${escapeHtml(cleanZh)}</div>
+                ${r.pinyin ? `<div class="dlg-py${maskZh ? " blur-hide" : ""}" data-reveal-entry>${escapeHtml(r.pinyin)}</div>` : ""}
+              </div>
+              <button class="more-audio" title="이 문장 발음" aria-label="이 문장 발음" data-entry-speak="${safeSpeech}">🔊</button>
+            </div>
+            ${cleanKo ? `<div class="dlg-ko${maskKo ? " blur-hide" : ""}" data-reveal-entry>${escapeHtml(cleanKo)}</div>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+    return `
+      <div class="dlg-bar">
+        ${modeBtns.map(b => `<button class="dlg-mode-btn ${mode === b.id ? "active" : ""}" type="button" onclick="setDialogueMode('${escapeHtml(nid)}','${b.id}')">${b.label}</button>`).join("")}
+        <button class="dlg-play-btn" type="button" onclick="playDialogue('${escapeHtml(nid)}', 0.9)" title="대화 전체 연속 재생">🔊 전체 듣기</button>
+        <button class="dlg-mode-btn" type="button" onclick="playDialogue('${escapeHtml(nid)}', 0.7)" title="천천히 따라 말하기">🐢 천천히</button>
+      </div>
+      <div class="dlg-hint">${hintMap[mode] || ""}</div>
+      <div class="dlg-chat">${bubbles}</div>
+    `;
+  }
   function entriesHtml(n){
+    if (n.section === "오늘의 대화" || n.section === "课文") {
+      const dlg = dialogueHtml(n);
+      if (dlg) return dlg;
+    }
     const v=entryView(n),word=n.section==="못 외운 단어";
     const old=oldExampleRows(n);
     const compact=n.section==="표현 한 걸음 더";
@@ -2552,6 +2675,80 @@
       window.speechSynthesis.speak(u);
     };
 
+    const dialogueModes = {};
+    let dialoguePlayToken = 0;
+    window.setDialogueMode = (noteId, mode) => {
+      dialogueModes[String(noteId)] = mode;
+      renderNotes();
+    };
+    window.playFullDialogue = (noteId, ttsLang = "zh-CN") => {
+      if (!("speechSynthesis" in window)) return;
+      const n = studyNotes.find(x => String(x.id) === String(noteId));
+      if (!n) return;
+      const rows = entryView(n).rows.map(r => String(r.zh || "").replace(/^(?:[AB珍杰]\s*[:：]\s*)/, "").trim()).filter(Boolean);
+      if (!rows.length) return;
+      const token = ++dialoguePlayToken;
+      window.speechSynthesis.cancel();
+      let idx = 0;
+      const next = () => {
+        if (token !== dialoguePlayToken || idx >= rows.length) return;
+        const u = new SpeechSynthesisUtterance(rows[idx++]);
+        u.lang = ttsLang;
+        u.rate = 0.88;
+        u.onend = () => { if (token === dialoguePlayToken) setTimeout(next, 350); };
+        window.speechSynthesis.speak(u);
+      };
+      next();
+    };
+    function dialogueHtml(n, ttsLang) {
+      const mode = dialogueModes[String(n.id)] || "all";
+      const v = entryView(n);
+      const rows = v.rows;
+      if (!rows.length) return entriesHtml(n);
+      const modeBtns = [
+        ["all", "📖 전체"],
+        ["ko-only", "🗣️ 한→중 말하기"],
+        ["hide-a", "🎭 A 가리기"],
+        ["hide-b", "🎭 B 가리기"]
+      ].map(([m, label]) => `<button type="button" class="dlg-mode-btn ${mode === m ? "active" : ""}" onclick="setDialogueMode('${escapeHtml(n.id)}','${m}')">${label}</button>`).join("");
+      const turns = rows.map((r, i) => {
+        const rawZh = String(r.zh || "").trim();
+        const rawKo = String(r.meaning || "").trim();
+        const mSpeaker = rawZh.match(/^([AB珍杰])\s*[:：]\s*([\s\S]*)$/);
+        const speaker = mSpeaker ? mSpeaker[1] : (i % 2 === 0 ? "A" : "B");
+        const cleanZh = mSpeaker ? mSpeaker[2].trim() : rawZh;
+        const cleanKo = rawKo.replace(/^(?:[AB진걸]\s*[:：]\s*)/, "").trim();
+        const isB = speaker === "B" || speaker === "杰" || (!mSpeaker && i % 2 === 1);
+        const maskZh = hideZh || mode === "ko-only" || (mode === "hide-a" && !isB) || (mode === "hide-b" && isB);
+        const maskKo = hideKo && mode !== "ko-only";
+        const safeSpeech = escapeHtml(encodeURIComponent(cleanZh));
+        return `
+          <div class="dlg-turn ${isB ? "is-b" : "is-a"}">
+            <div class="dlg-avatar" title="화자 ${escapeHtml(speaker)}">${escapeHtml(speaker)}</div>
+            <div class="dlg-bubble">
+              <div class="dlg-bubble-head">
+                <div style="flex:1;min-width:0;">
+                  <div class="dlg-zh ${maskZh ? "blur-hide" : ""}" data-reveal-entry title="${maskZh ? "클릭해서 중국어 확인" : ""}">${escapeHtml(cleanZh)}</div>
+                  ${r.pinyin ? `<div class="dlg-py ${maskZh ? "blur-hide" : ""}" data-reveal-entry>${escapeHtml(r.pinyin)}</div>` : ""}
+                </div>
+                ${cleanZh ? `<button type="button" class="dlg-speak" data-entry-speak="${safeSpeech}" title="이 대사 듣기">🔊</button>` : ""}
+              </div>
+              ${cleanKo ? `<div class="dlg-ko ${maskKo ? "blur-hide" : ""}" data-reveal-entry>${escapeHtml(cleanKo)}</div>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+      const modeTip = mode === "ko-only" ? `<div class="dlg-hint">💡 한국어 해석을 보고 먼저 중국어로 말해본 뒤, 흐린 말풍선을 눌러 정답을 확인하세요.</div>` : (mode === "hide-a" || mode === "hide-b") ? `<div class="dlg-hint">💡 가려진 역할의 대사를 직접 말해보고 클릭해 확인하세요.</div>` : "";
+      return `
+        <div class="dlg-toolbar">
+          ${modeBtns}
+          <button type="button" class="dlg-mode-btn" onclick="playFullDialogue('${escapeHtml(n.id)}','${ttsLang}')">🎧 전체 듣기</button>
+        </div>
+        ${modeTip}
+        <div class="dlg-chat">${turns}</div>
+      `;
+    }
+
     window.deleteNote = (id) => {
       if (!confirm("이 학습 노트를 삭제할까요?")) return;
       studyNotes = studyNotes.filter(n => n.id !== id);
@@ -2645,6 +2842,7 @@
         const more=n.section==="표현 한 걸음 더";
         const exText=more?"":[n.exampleZh,n.examplePinyin,topic&&parts.oldGoals?"":n.example].filter(Boolean).join("\n");
         const badgeCls = n.section === "나만의 팁" ? "book" : (nLang === "en" ? "en" : nLang === "jp" ? "hold" : "zh");
+        const isDialogue = n.section === "오늘의 대화" || n.section === "课文";
         return `
           <article class="note-card ${more?"more-card":""} ${nLang === "jp" ? "is-held" : ""}">
             <div class="note-card-head">
@@ -2654,7 +2852,7 @@
               </span>
               <span class="course-meta">${escapeHtml(n.createdAt || "")}</span>
             </div>
-            ${topic?'<div class="note-zh '+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(shownZh)+'</div>'+(n.pinyin?'<div class="entry-reading '+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.pinyin)+'</div>':"")+(n.source?'<div class="entry-meaning '+(hideKo?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.source)+'</div>':""):entriesHtml(n)}
+            ${topic?'<div class="note-zh '+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(shownZh)+'</div>'+(n.pinyin?'<div class="entry-reading '+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.pinyin)+'</div>':"")+(n.source?'<div class="entry-meaning '+(hideKo?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.source)+'</div>':""):isDialogue?dialogueHtml(n,ttsLang):entriesHtml(n)}
             ${topic&&parts.bubble ? `<div class="topic-bubble ${hideZh?"blur-hide":""}" onclick="this.classList.toggle('revealed')">💬 ${escapeHtml(parts.bubble)}</div>` : ""}
             ${topic ? `<div class="note-extra"><strong>${isMidZh(n.lesson) ? "본문 해설 포인트" : "학습 목표"}</strong><div class="topic-goals">${goalRowsFor(n)?goalsHtml(goalRowsFor(n),true):parts.goals?escapeHtml(parts.goals):'<span class="course-meta">학습 목표 미등록 · 교재 확인 후 추가</span>'}</div></div>` : ""}
             ${!topic && !more && exText ? `<div class="note-extra" style="white-space:pre-wrap"><strong>예문 · 설명</strong>${n.supplementOrigin ? ` <span class="course-meta">· ${escapeHtml(n.supplementOrigin)}</span>` : ""}\n${escapeHtml(exText)}</div>` : ""}
