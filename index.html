@@ -763,6 +763,32 @@
     .dlg-bubble-head {display:flex;align-items:flex-start;justify-content:space-between;gap:6px;}
     .dlg-zh {font-size:1rem;font-weight:800;line-height:1.42;color:var(--zh-text);cursor:pointer;overflow-wrap:anywhere;}
     .dlg-py {font-size:.8rem;color:var(--muted);margin-top:2px;cursor:pointer;overflow-wrap:anywhere;}
+
+    /* Cumulative Retrieval Review Quiz */
+    .rev-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px;}
+    .rev-stat {background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;}
+    .rev-stat-label {font-size:.76rem;color:var(--muted);font-weight:700;}
+    .rev-stat-val {font-size:1.35rem;font-weight:900;margin-top:4px;color:var(--text);}
+    .rev-card {background:var(--surface);border:1px solid var(--border-strong);border-radius:16px;padding:22px 20px;max-width:720px;margin:0 auto;box-shadow:0 4px 16px rgba(0,0,0,.04);}
+    .rev-head {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+    .rev-prompt-box {background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:18px 16px;text-align:center;margin-bottom:16px;}
+    .rev-prompt-guide {font-size:.78rem;color:var(--muted);margin-bottom:8px;font-weight:700;}
+    .rev-prompt-ko {font-size:1.25rem;font-weight:800;line-height:1.5;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;}
+    .rev-answer-box {background:var(--zh-bg);border:1px solid rgba(180,83,9,.25);border-radius:12px;padding:16px;margin-bottom:16px;}
+    .rev-answer-zh {font-size:1.3rem;font-weight:900;color:var(--zh-text);line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;}
+    .rev-answer-py {font-size:.92rem;color:var(--muted);margin-top:6px;white-space:pre-wrap;}
+    .rev-answer-ex {font-size:.86rem;color:var(--text);margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-strong);white-space:pre-wrap;line-height:1.5;}
+    .rev-actions {display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;}
+    .rev-btn {border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:.86rem;font-weight:800;padding:10px 16px;border-radius:10px;cursor:pointer;}
+    .rev-btn.primary {background:var(--zh);color:#fff;border-color:var(--zh);}
+    .rev-btn.again {background:#fee2e2;color:#991b1b;border-color:#fca5a5;}
+    .rev-btn.hard {background:#fef3c7;color:#92400e;border-color:#fcd34d;}
+    .rev-btn.good {background:#dcfce7;color:#166534;border-color:#86efac;}
+    body.dark .rev-btn.again {background:#451a1a;color:#fca5a5;border-color:#7f1d1d;}
+    body.dark .rev-btn.hard {background:#453110;color:#fcd34d;border-color:#78350f;}
+    body.dark .rev-btn.good {background:#143824;color:#86efac;border-color:#166534;}
+    .link-btn.is-essential {background:#fef3c7;color:#92400e;border-color:#f59e0b;font-weight:800;}
+    body.dark .link-btn.is-essential {background:#453110;color:#fcd34d;border-color:#b45309;}
     .dlg-ko {font-size:.85rem;font-weight:600;color:var(--text);margin-top:4px;padding-top:4px;border-top:1px dashed var(--border-strong);cursor:pointer;overflow-wrap:anywhere;}
     .dlg-speak {flex:0 0 auto;border:0;background:transparent;color:var(--text);font-size:.86rem;padding:2px 4px;cursor:pointer;border-radius:6px;line-height:1;}
     .dlg-speak:hover {background:rgba(0,0,0,.08);}
@@ -782,6 +808,7 @@
       <div class="header-right">
         <div class="tabs">
           <button class="tab-btn active" data-tab="notes">📝 학습 노트</button>
+          <button class="tab-btn" data-tab="review" id="tab-btn-review">🧠 누적 복습</button>
           <button class="tab-btn" data-tab="progress">학습 현황</button>
           <button class="tab-btn" data-tab="schedule">주간 루틴</button>
           <button class="tab-btn" data-tab="guide">공부 가이드</button>
@@ -973,6 +1000,25 @@
       </div>
 
       <div class="note-list" id="note-list"></div>
+    </section>
+
+    <section id="tab-review" class="panel">
+      <div class="rev-stats" id="rev-stats"></div>
+      <div class="toolbar" style="margin-bottom:12px;">
+        <div class="filter-group" id="rev-lang-filters">
+          <button class="pill active" data-rev-lang="all">전체 언어</button>
+          <button class="pill" data-rev-lang="zh_basic">🇨🇳 초급 중국어</button>
+          <button class="pill" data-rev-lang="zh_mid">🇨🇳 중급 중국어</button>
+          <button class="pill" data-rev-lang="en">🇺🇸 영어</button>
+        </div>
+        <div class="filter-group" id="rev-mode-filters">
+          <button class="pill active" data-rev-mode="due">📅 오늘 복습</button>
+          <button class="pill" data-rev-mode="essential">⭐ 필수만</button>
+          <button class="pill" data-rev-mode="again">✕ 모름 집중</button>
+          <button class="pill" data-rev-mode="all">전체 카드</button>
+        </div>
+      </div>
+      <div id="rev-stage"></div>
     </section>
 
     <section id="tab-schedule" class="panel">
@@ -2864,6 +2910,7 @@
               ${getRelatedHtml(n)}
             </details>
             <div class="note-actions">
+              <button class="link-btn ${isNoteEssential(n.id) ? "is-essential" : ""}" type="button" onclick="toggleEssential('${escapeHtml(n.id)}')" title="누적 복습 필수 표현 지정">${isNoteEssential(n.id) ? "⭐ 필수" : "☆ 선택"}</button>
               ${shownZh ? `<button class="link-btn" onclick="speakZh('${escapeHtml(shownZh).replace(/'/g, "\\'")}', '${ttsLang}')">🔊 발음</button>` : ""}
               <a class="link-btn yg" href="${ygUrl}" target="_blank" rel="noopener">${more?"YouGlish":`▶ YouGlish(${escapeHtml(kw)})`}</a>
               <a class="link-btn nv" href="${naverUrl}" target="_blank" rel="noopener">${more?"사전·예문":`📖 네이버 예문(${escapeHtml(kw)})`}</a>
@@ -2930,12 +2977,220 @@
       if(editingNoteId!==null){document.getElementById("note-storage-status").textContent="다른 탭에서 기록 변경 · 현재 편집본 저장 시 병합합니다.";return;}
       const v=loadJSON(NOTES_KEY);if(validVault(v)){vault=v;studyNotes=activeFrom(v);savedBaseline=clone(studyNotes);renderRecovery();renderNotes();renderCourses();}
     });
+    // --- 1단계: 누적 복습 인출 퀴즈 (1일 · 3일 · 7일 · 30일) & ⭐ 필수 표현 ---
+    const REVIEW_KEY = "ebs_review_v1";
+    const REVIEW_INTERVALS = [1, 3, 7, 30];
+    let reviewState = (() => { const d = loadJSON(REVIEW_KEY); return d && typeof d === "object" && !Array.isArray(d) ? d : {}; })();
+    let revLangFilter = "all", revModeFilter = "due", revIndex = 0, revRevealed = false, revCountdownTimer = null;
+
+    function saveReviewState() {
+      try { localStorage.setItem(REVIEW_KEY, JSON.stringify(reviewState)); } catch {}
+    }
+    function todayStr() { return new Date().toISOString().slice(0, 10); }
+    function addDaysStr(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+    function getRevMeta(id) {
+      return reviewState[String(id)] || { essential: false, stage: 0, nextDue: "", lastResult: "", lastReviewed: "", count: 0 };
+    }
+    function isNoteEssential(id) { return !!getRevMeta(id).essential; }
+    window.toggleEssential = (id) => {
+      const k = String(id);
+      const cur = getRevMeta(k);
+      reviewState[k] = { ...cur, essential: !cur.essential };
+      saveReviewState();
+      renderNotes();
+      renderReview();
+    };
+    function getReviewPool() {
+      const today = todayStr();
+      return studyNotes.filter(n => {
+        if (!n.zh || !n.source) return false;
+        const lang = getNoteLang(n.lesson);
+        if (lang === "jp") return false;
+        if (revLangFilter !== "all" && lang !== revLangFilter) return false;
+        const m = getRevMeta(n.id);
+        if (revModeFilter === "essential") return !!m.essential;
+        if (revModeFilter === "again") return m.lastResult === "again" || m.lastResult === "hard";
+        if (revModeFilter === "due") {
+          if (m.lastResult === "again") return true;
+          if (!m.nextDue) return m.essential || n.section === "오늘의 주제" || n.section === "어법 포인트" || n.section === "课文解说" || n.section === "怎么说? 这么说!";
+          return m.nextDue <= today;
+        }
+        return true;
+      }).sort((a, b) => {
+        const ma = getRevMeta(a.id), mb = getRevMeta(b.id);
+        const sa = (ma.lastResult === "again" ? 0 : ma.essential ? 1 : 2);
+        const sb = (mb.lastResult === "again" ? 0 : mb.essential ? 1 : 2);
+        return sa - sb;
+      });
+    }
+    function stopRevTimer() { if (revCountdownTimer) { clearInterval(revCountdownTimer); revCountdownTimer = null; } }
+    window.startRevCountdown = () => {
+      stopRevTimer();
+      let sec = 3;
+      const btn = document.getElementById("rev-btn-timer");
+      if (btn) btn.textContent = `⏳ ${sec}초... (소리 내어 말해 보세요)`;
+      revCountdownTimer = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          if (btn) btn.textContent = `⏳ ${sec}초...`;
+        } else {
+          stopRevTimer();
+          window.revealReviewAnswer(true);
+        }
+      }, 1000);
+    };
+    window.revealReviewAnswer = (autoSpeak = false) => {
+      stopRevTimer();
+      revRevealed = true;
+      renderReview();
+      if (autoSpeak) {
+        const pool = getReviewPool();
+        const cur = pool[revIndex % pool.length];
+        if (cur) {
+          const lang = getNoteLang(cur.lesson) === "en" ? "en-US" : "zh-CN";
+          const txt = cur.section === "오늘의 주제" ? topicParts(cur).title : cur.zh;
+          window.speakZh(txt, lang);
+        }
+      }
+    };
+    window.gradeReviewCard = (noteId, grade) => {
+      stopRevTimer();
+      const k = String(noteId);
+      const cur = getRevMeta(k);
+      let stage = cur.stage || 0;
+      let days = 0;
+      if (grade === "good") {
+        stage = Math.min(stage + 1, 4);
+        days = REVIEW_INTERVALS[stage - 1];
+      } else if (grade === "hard") {
+        stage = Math.max(1, stage);
+        days = 1;
+      } else {
+        stage = 0;
+        days = 0;
+      }
+      reviewState[k] = { ...cur, stage, nextDue: addDaysStr(days), lastResult: grade, lastReviewed: todayStr(), count: (cur.count || 0) + 1 };
+      saveReviewState();
+      revRevealed = false;
+      if (grade === "again") revIndex++;
+      renderReview();
+    };
+    window.skipReviewCard = () => {
+      stopRevTimer();
+      revRevealed = false;
+      revIndex++;
+      renderReview();
+    };
+    function renderReview() {
+      const statsEl = document.getElementById("rev-stats");
+      const stageEl = document.getElementById("rev-stage");
+      if (!statsEl || !stageEl) return;
+      const today = todayStr();
+      const allMeta = Object.values(reviewState);
+      const essentialCnt = allMeta.filter(m => m.essential).length;
+      const againCnt = allMeta.filter(m => m.lastResult === "again" || m.lastResult === "hard").length;
+      const totalDone = allMeta.reduce((acc, m) => acc + (m.count || 0), 0);
+      const pool = getReviewPool();
+      const tabBtn = document.getElementById("tab-btn-review");
+      if (tabBtn) tabBtn.textContent = pool.length ? `🧠 누적 복습 (${pool.length})` : "🧠 누적 복습";
+
+      statsEl.innerHTML = `
+        <div class="rev-stat"><div class="rev-stat-label">📅 현재 복습 대기</div><div class="rev-stat-val">${pool.length}개</div></div>
+        <div class="rev-stat"><div class="rev-stat-label">⭐ 필수 지정</div><div class="rev-stat-val">${essentialCnt}개</div></div>
+        <div class="rev-stat"><div class="rev-stat-label">✕ 모름 · 애매</div><div class="rev-stat-val">${againCnt}개</div></div>
+        <div class="rev-stat"><div class="rev-stat-label">✓ 누적 인출 횟수</div><div class="rev-stat-val">${totalDone}회</div></div>
+      `;
+
+      if (!pool.length) {
+        stageEl.innerHTML = `<div class="rev-card" style="text-align:center; padding:36px 20px;">
+          <div style="font-size:1.5rem; margin-bottom:8px;">🎉</div>
+          <div style="font-weight:800; font-size:1.05rem; margin-bottom:6px;">현재 조건의 복습 카드를 모두 완료했습니다!</div>
+          <div class="course-meta">상단 필터에서 ‘전체 카드’를 선택하거나, 학습 노트에서 복습할 표현에 ⭐ 필수를 눌러 추가해 보세요.</div>
+        </div>`;
+        return;
+      }
+      if (revIndex >= pool.length) revIndex = 0;
+      const n = pool[revIndex];
+      const m = getRevMeta(n.id);
+      const stageLabels = ["신규 · 오늘", "1일차", "3일차", "7일차", "30일차"];
+      const nextDays = REVIEW_INTERVALS[Math.min((m.stage || 0), 3)];
+      const nLang = getNoteLang(n.lesson);
+      const ttsLang = nLang === "en" ? "en-US" : "zh-CN";
+      const zhText = n.section === "오늘의 주제" ? topicParts(n).title : n.zh;
+      const safeZh = escapeHtml(zhText).replace(/'/g, "\\'");
+
+      stageEl.innerHTML = `
+        <div class="rev-card">
+          <div class="rev-head">
+            <span style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <span class="badge ${nLang === "en" ? "en" : "zh"}">${escapeHtml(SECTION_LABELS[n.section]?.name || n.section)}</span>
+              <span class="badge pdf">${escapeHtml(n.lesson)}</span>
+              <span class="badge book">${stageLabels[m.stage || 0] || "신규"}</span>
+            </span>
+            <span style="display:flex; gap:6px; align-items:center;">
+              <span class="course-meta">${revIndex + 1} / ${pool.length}</span>
+              <button class="link-btn ${m.essential ? "is-essential" : ""}" type="button" onclick="toggleEssential('${escapeHtml(n.id)}')">${m.essential ? "⭐ 필수" : "☆ 선택"}</button>
+            </span>
+          </div>
+
+          <div class="rev-prompt-box">
+            <div class="rev-prompt-guide">🗣️ 먼저 한국어를 보고 소리 내어 말해 보세요 (하나, 둘, 셋!)</div>
+            <div class="rev-prompt-ko">${escapeHtml(n.source)}</div>
+          </div>
+
+          ${!revRevealed ? `
+            <div class="rev-actions">
+              <button class="rev-btn" id="rev-btn-timer" type="button" onclick="startRevCountdown()">⏱️ 3초 타이머</button>
+              <button class="rev-btn primary" type="button" onclick="revealReviewAnswer(true)">👀 정답 · 🔊 발음 확인</button>
+              <button class="rev-btn" type="button" onclick="skipReviewCard()">건너뛰기 →</button>
+            </div>
+          ` : `
+            <div class="rev-answer-box">
+              <div class="rev-answer-zh">${escapeHtml(zhText)}</div>
+              ${n.pinyin ? `<div class="rev-answer-py">${escapeHtml(n.pinyin)}</div>` : ""}
+              ${n.example ? `<div class="rev-answer-ex">${escapeHtml(n.example)}</div>` : ""}
+              <div style="display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;">
+                <button class="link-btn" type="button" onclick="speakZh('${safeZh}', '${ttsLang}')">🔊 다시 듣기</button>
+                <button class="link-btn" type="button" onclick="(() => { const u = new SpeechSynthesisUtterance('${safeZh}'); u.lang='${ttsLang}'; u.rate=0.7; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); })()">🐢 천천히</button>
+              </div>
+            </div>
+            <div class="rev-actions">
+              <button class="rev-btn again" type="button" onclick="gradeReviewCard('${escapeHtml(n.id)}', 'again')">✕ 모름 (오늘 다시)</button>
+              <button class="rev-btn hard" type="button" onclick="gradeReviewCard('${escapeHtml(n.id)}', 'hard')">△ 애매함 (내일)</button>
+              <button class="rev-btn good" type="button" onclick="gradeReviewCard('${escapeHtml(n.id)}', 'good')">✓ 바로 말함 (+${nextDays}일)</button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    document.querySelectorAll("#rev-lang-filters .pill").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll("#rev-lang-filters .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      revLangFilter = btn.dataset.revLang;
+      revIndex = 0; revRevealed = false; stopRevTimer();
+      renderReview();
+    }));
+    document.querySelectorAll("#rev-mode-filters .pill").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll("#rev-mode-filters .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      revModeFilter = btn.dataset.revMode;
+      revIndex = 0; revRevealed = false; stopRevTimer();
+      renderReview();
+    }));
+
     syncNoteLangUI();
     renderRecovery();
     renderSummary();
     renderCourses();
     renderSchedule();
-    renderNotes();restoreDraft();
+    renderNotes();
+    renderReview();
+    restoreDraft();
   </script>
 </body>
 </html>
