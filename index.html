@@ -847,16 +847,20 @@
     </section>
 
     <section id="tab-notes" class="panel active">
-      <div class="toolbar" style="margin-bottom:12px;">
+      <div class="toolbar" style="margin-bottom:12px; justify-content:space-between;">
         <div class="filter-group" id="note-lang-tabs">
           <button class="pill active" data-note-lang="zh_basic">🇨🇳 초급 중국어</button>
           <button class="pill" data-note-lang="zh_mid">🇨🇳 중급 중국어</button>
           <button class="pill" data-note-lang="en">🇺🇸 영어</button>
           <button class="pill" data-note-lang="jp">🇯🇵 일본어 (보류)</button>
         </div>
+        <div class="filter-group" id="note-view-tabs">
+          <button class="pill active" data-note-view="list">📚 노트 보기</button>
+          <button class="pill" data-note-view="form">✍️ 노트 입력</button>
+        </div>
       </div>
 
-      <div class="note-form-card">
+      <div class="note-form-card" id="note-form-wrap" hidden>
         <div class="note-form-title">
           <span id="note-form-heading">📝 중국어 학습 노트</span>
           <span class="course-meta" id="translate-status" role="status" aria-live="polite"></span>
@@ -978,6 +982,7 @@
         </div>
       </div>
 
+      <div id="note-list-wrap">
       <div class="toolbar">
         <div class="filter-group" id="note-section-filters">
           <button class="pill active" data-sec="all">전체</button>
@@ -1000,6 +1005,7 @@
       </div>
 
       <div class="note-list" id="note-list"></div>
+      </div>
     </section>
 
     <section id="tab-review" class="panel">
@@ -1241,6 +1247,7 @@
       }
 
       if (hasNotes) {
+        if (typeof setNoteView === "function") setNoteView("list");
         activeNoteSec = "all";
         activeNoteLesson = lessonName;
         noteSearchQuery = "";
@@ -1248,9 +1255,9 @@
         if (searchEl) searchEl.value = "";
         if (typeof renderSectionFilters === "function") renderSectionFilters();
         renderNotes();
-        const listEl = document.getElementById("note-list");
-        if (listEl) listEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
+        if (typeof setNoteView === "function") setNoteView("form");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     };
@@ -2517,7 +2524,7 @@
       document.getElementById("btn-add-note").textContent = "✓ 수정 저장";
       document.getElementById("btn-cancel-edit").style.display = "inline-block";
       document.getElementById("translate-status").textContent = "✏️ 수정 모드입니다. 수정 후 '✓ 수정 저장'을 눌러주세요.";
-      persistDraft();window.scrollTo({ top: 0, behavior: "smooth" });return true;
+      persistDraft();setNoteView("form");window.scrollTo({ top: 0, behavior: "smooth" });return true;
     };
 
     window.moveToMainPage=(id)=>{
@@ -2532,7 +2539,7 @@
       detail("원래 보충 설명·예문은 삭제하지 않고 접힌 추가 메모로 보존합니다.");
     };
 
-    function showSavedNotes(lesson,section){activeNoteLesson=lesson;activeNoteSec=section;noteSearchQuery="";document.getElementById("note-search").value="";document.querySelectorAll("#note-section-filters .pill").forEach(b=>b.classList.toggle("active",b.dataset.sec===section));}
+    function showSavedNotes(lesson,section){activeNoteLesson=lesson;activeNoteSec=section;noteSearchQuery="";document.getElementById("note-search").value="";document.querySelectorAll("#note-section-filters .pill").forEach(b=>b.classList.toggle("active",b.dataset.sec===section));setNoteView("list");}
     function resetNoteForm() {
       resetMatch();
       editingNoteId = null;
@@ -2548,6 +2555,7 @@
     document.getElementById("btn-cancel-edit").addEventListener("click", () => {
       resetNoteForm();
       document.getElementById("translate-status").textContent = "";
+      setNoteView("list");
     });
 
     document.getElementById("btn-add-note").addEventListener("click", async () => {
@@ -2844,6 +2852,19 @@
       list.querySelectorAll("[data-note-related]").forEach(e=>e.addEventListener("click",()=>window.jumpToLessonNotes(decodeURIComponent(e.dataset.noteRelated),true)));
     }
 
+    let activeNoteView = "list";
+    function setNoteView(view) {
+      activeNoteView = view === "form" ? "form" : "list";
+      const formWrap = document.getElementById("note-form-wrap");
+      const listWrap = document.getElementById("note-list-wrap");
+      if (formWrap) formWrap.hidden = activeNoteView !== "form";
+      if (listWrap) listWrap.hidden = activeNoteView !== "list";
+      document.querySelectorAll("#note-view-tabs .pill").forEach(b => b.classList.toggle("active", b.dataset.noteView === activeNoteView));
+    }
+    document.querySelectorAll("#note-view-tabs .pill").forEach(btn => btn.addEventListener("click", () => {
+      setNoteView(btn.dataset.noteView);
+    }));
+
     document.querySelectorAll("#note-lang-tabs .pill").forEach(btn => btn.addEventListener("click", () => {
       activeNoteLang = btn.dataset.noteLang;
       activeNoteSec = "all";
@@ -3100,6 +3121,7 @@
     }));
 
     syncNoteLangUI();
+    setNoteView("list");
     renderRecovery();
     renderSummary();
     renderCourses();
