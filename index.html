@@ -2657,12 +2657,12 @@
             ${topic?'<div class="note-zh '+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(shownZh)+'</div>'+(n.pinyin?'<div class="entry-reading '+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.pinyin)+'</div>':"")+(n.source?'<div class="entry-meaning '+(hideKo?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.source)+'</div>':""):entriesHtml(n)}
             ${topic&&parts.bubble ? `<div class="topic-bubble ${hideZh?"blur-hide":""}" onclick="this.classList.toggle('revealed')">💬 ${escapeHtml(parts.bubble)}</div>` : ""}
             ${topic ? `<div class="note-extra"><strong>${isMidZh(n.lesson) ? "본문 해설 포인트" : "학습 목표"}</strong><div class="topic-goals">${goalRowsFor(n)?goalsHtml(goalRowsFor(n),true):parts.goals?escapeHtml(parts.goals):'<span class="course-meta">학습 목표 미등록 · 교재 확인 후 추가</span>'}</div></div>` : ""}
+            ${!topic && !more && exText ? `<div class="note-extra" style="white-space:pre-wrap"><strong>예문 · 설명</strong>${n.supplementOrigin ? ` <span class="course-meta">· ${escapeHtml(n.supplementOrigin)}</span>` : ""}\n${escapeHtml(exText)}</div>` : ""}
             <details class="note-extra note-supplement">
               <summary>보충 자료</summary>
               ${n.sourceVerified===true&&n.pdfFilename&&n.pdfPage?'<div class="course-meta">'+escapeHtml(n.pdfFilename)+' · PDF '+escapeHtml(n.pdfPage)+'쪽</div>':'<div class="course-meta">교재 원문 대조 전 · 기존/개인 학습 노트</div>'}
               ${n.pattern ? `<div class="note-extra"><strong>문장 구조 · 보충</strong><div>${escapeHtml(n.pattern)}</div></div>` : ""}
               ${n.context ? `<div class="note-extra"><strong>사용 맥락 · 보충</strong><div>${escapeHtml(n.context)}</div></div>` : ""}
-              ${exText ? `<div class="note-extra" style="white-space:pre-wrap"><strong>응용 예문</strong>${n.supplementOrigin ? ` · ${escapeHtml(n.supplementOrigin)}` : ""}\n${escapeHtml(exText)}</div>` : ""}
               ${getRelatedHtml(n)}
             </details>
             <div class="note-actions">
