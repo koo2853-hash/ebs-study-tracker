@@ -1090,6 +1090,7 @@
           <button class="btn-ghost" id="btn-hide-zh">🙈 중국어 가리기</button>
           <button class="btn-ghost" id="btn-hide-ko">🙈 뜻 가리기</button>
           <button class="btn-ghost" id="btn-gh-mp3" type="button" title="비공개 GitHub 저장소(ebs-audio) 토큰을 1회 등록하면 PC·모바일 어디서든 MP3가 자동 연결됩니다">☁️ 클라우드 MP3</button>
+          <button class="btn-ghost" id="btn-gh-mp3-link" type="button" hidden title="아이패드·모바일에서 클릭 한 번으로 MP3 토큰을 자동 등록하는 전용 링크 복사">🔗 기기 연동 링크</button>
           <button class="btn-ghost" id="btn-mp3-folder" type="button" title="로컬 EBS MP3 폴더를 선택하면 오늘의 대화에 원어민 음원이 자동 연결됩니다">🎵 로컬 MP3</button>
           <input type="file" id="mp3-folder-input" webkitdirectory multiple accept="audio/*" hidden />
         </div>
@@ -3734,6 +3735,13 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
     });
     const GH_AUDIO_TOKEN_KEY = "ebs_gh_audio_token_v1";
     const GH_AUDIO_REPO = "koo2853-hash/ebs-audio";
+    (() => {
+      const m = String(location.hash || "").match(/mp3token=([^&]+)/);
+      if (m && m[1]) {
+        try { localStorage.setItem(GH_AUDIO_TOKEN_KEY, decodeURIComponent(m[1]).trim()); } catch {}
+        try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+      }
+    })();
     const mp3Registry = [];
     const cloudMp3Registry = [];
     const cloudBlobCache = new Map();
@@ -3756,6 +3764,8 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
     async function syncCloudMp3List(silent = false) {
       const token = (localStorage.getItem(GH_AUDIO_TOKEN_KEY) || "").trim();
       const btn = document.getElementById("btn-gh-mp3");
+      const linkBtn = document.getElementById("btn-gh-mp3-link");
+      if (linkBtn) linkBtn.hidden = !token;
       if (!token) { if (btn) btn.textContent = "☁️ 클라우드 MP3"; return; }
       if (btn) btn.textContent = "☁️ MP3 불러오는 중...";
       try {
@@ -3812,6 +3822,17 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
       }
       localStorage.setItem(GH_AUDIO_TOKEN_KEY, trimmed);
       syncCloudMp3List(false);
+    });
+    document.getElementById("btn-gh-mp3-link").addEventListener("click", async () => {
+      const token = (localStorage.getItem(GH_AUDIO_TOKEN_KEY) || "").trim();
+      if (!token) return;
+      const magicUrl = `${location.origin}${location.pathname}#mp3token=${encodeURIComponent(token)}`;
+      try {
+        await navigator.clipboard.writeText(magicUrl);
+        alert("✅ 기기 연동 링크가 복사되었습니다!\n\n카톡 '나에게 보내기' 등에 붙여넣고 아이패드·핸드폰에서 열면 토큰이 자동 등록됩니다.\n(타인에게 공유하지 마세요!)");
+      } catch {
+        prompt("아래 링크를 복사해서 아이패드·핸드폰에서 여세요:", magicUrl);
+      }
     });
     syncCloudMp3List(true);
     document.getElementById("btn-mp3-folder").addEventListener("click", () => {
