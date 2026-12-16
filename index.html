@@ -2938,13 +2938,17 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
         if (!items.length) { st.textContent = "일치하는 표현을 찾지 못했습니다."; return; }
         st.textContent = `조회 결과 ${items.length}개 · 원하는 항목을 눌러 노트에 추가하세요.`;
         const sec = read("note-section");
+        const isTopic = sec === "오늘의 주제";
         const showVocabBtn = sec === "표현 한 걸음 더" || sec === "고수가 되는 지름길" || sec === "어법 포인트" || sec === "못 외운 단어";
+        const mainBtnLabel = isTopic ? "+ 제목에 넣기" : sec === "못 외운 단어" ? "+ 교재 단어" : sec === "오늘의 대화" ? "+ 대화 문장" : sec === "어법 포인트" ? "+ 어법·예문" : sec === "고수가 되는 지름길" ? "+ 패턴 예문" : sec === "표현 한 걸음 더" ? "+ 추가 표현" : "+ 본문 추가";
+        const vocabBtnLabel = sec === "못 외운 단어" ? "+ 📻 라디오 단어" : sec === "어법 포인트" || sec === "고수가 되는 지름길" ? "+ 새 단어" : "+ 하단 단어";
         resBox.innerHTML = items.map((it, idx) => `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--border);font-size:0.84rem;">
             <div><strong>${escapeHtml(it.zh)}</strong> <span class="course-meta">${escapeHtml(it.pinyin)}</span> · ${escapeHtml(it.meaning)}</div>
-            <div style="display:flex;gap:4px;">
-              <button type="button" class="dlg-mode-btn" data-ql-add="${idx}">+ 본문 추가</button>
-              ${showVocabBtn ? `<button type="button" class="dlg-mode-btn" data-ql-vocab="${idx}">+ 하단 단어</button>` : ""}
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              <button type="button" class="dlg-mode-btn" data-ql-add="${idx}">${mainBtnLabel}</button>
+              ${isTopic ? `<button type="button" class="dlg-mode-btn" data-ql-goal="${idx}">+ 학습 목표</button>` : ""}
+              ${showVocabBtn ? `<button type="button" class="dlg-mode-btn" data-ql-vocab="${idx}">${vocabBtnLabel}</button>` : ""}
             </div>
           </div>
         `).join("");
@@ -2955,17 +2959,29 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
         };
         resBox.querySelectorAll("[data-ql-add]").forEach(btn => btn.addEventListener("click", () => {
           const it = items[Number(btn.dataset.qlAdd)]; if (!it) return;
-          appendLine("note-zh", it.zh);
-          appendLine("note-pinyin", it.pinyin);
-          appendLine("note-source", it.meaning);
+          if (isTopic) {
+            N("note-zh").value = it.zh;
+            N("note-pinyin").value = it.pinyin;
+            N("note-source").value = it.meaning;
+          } else {
+            appendLine("note-zh", it.zh);
+            appendLine("note-pinyin", it.pinyin);
+            appendLine("note-source", it.meaning);
+          }
           persistDraft();
-          st.textContent = `✅ '${it.zh}' 항목을 본문에 추가했습니다.`;
+          st.textContent = `✅ '${it.zh}' 항목을 추가했습니다.`;
+        }));
+        resBox.querySelectorAll("[data-ql-goal]").forEach(btn => btn.addEventListener("click", () => {
+          const it = items[Number(btn.dataset.qlGoal)]; if (!it) return;
+          appendLine("note-learning-goals", `${it.zh}${it.pinyin ? ` (${it.pinyin})` : ""}: ${it.meaning}`);
+          persistDraft();
+          st.textContent = `✅ '${it.zh}' 항목을 학습 목표에 추가했습니다.`;
         }));
         resBox.querySelectorAll("[data-ql-vocab]").forEach(btn => btn.addEventListener("click", () => {
           const it = items[Number(btn.dataset.qlVocab)]; if (!it) return;
           appendLine("note-vocabulary", `${it.zh} | ${it.pinyin} | ${it.meaning}`);
           persistDraft();
-          st.textContent = `✅ '${it.zh}' 항목을 하단 단어에 추가했습니다.`;
+          st.textContent = `✅ '${it.zh}' 항목을 ${vocabBtnLabel.replace(/^\+\s*/, "")}에 추가했습니다.`;
         }));
       } catch (e) {
         st.textContent = "조회 실패 · " + String(e.message || e);
