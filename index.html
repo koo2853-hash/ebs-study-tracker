@@ -2395,7 +2395,8 @@
       for(let j=i+1;j<=Math.min(key.length,i+d.maxLen);j++){
         const words=d.index.get(key.slice(i,j));if(!words)continue;
         for(const w of words.slice(0,12)){
-          const score=Math.log(w.f+.001)-16+(bounds.has(j)?0:-2);
+          const boundPen=(bounds.has(i)?0:-8)+(bounds.has(j)?0:-8);
+          const score=Math.log(w.f+.001)-16+boundPen;
           for(const st of paths)states[j].push({zh:st.zh+w.zh,score:st.score+score});
         }
         if(states[j].length>beam*40)states[j]=bestUnique(states[j],beam*2);
