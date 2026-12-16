@@ -2479,6 +2479,18 @@
         text=annotated[1].trim();providedMeaning=annotated[2].trim();
       }
     }
+    const gramPrefix=text.match(/^((?:동사|형용사|명사|주어|술어|목적어|부사|전치사|조동사|시간명사|1음절\s*형용사|동사\/형용사|형용사\/동사))\s*\+\s*(.+)$/);
+    if(gramPrefix&&!K.test(gramPrefix[2])){
+      const prefix=gramPrefix[1].trim(), rhs=gramPrefix[2].trim();
+      try{
+        const a=await resolveEntry(chosenZh||rhs,"",providedMeaning,chosenZh?"zh":mode);
+        const rZh=H.test(a.zh||"")?String(a.zh):"";
+        const rPy=rZh&&isReading(a.pinyin)?String(a.pinyin):"";
+        const rMean=providedMeaning||(K.test(a.meaning||"")?String(a.meaning):"");
+        const choices=Array.isArray(a.choices)?[...new Set(a.choices.filter(x=>typeof x==="string"&&H.test(x)))].slice(0,5):[];
+        return {raw,zh:rZh?`${prefix} + ${rZh}`:"",pinyin:rPy,meaning:rMean,english:"",choices,ambiguous:false,state:!rZh||!rPy||!rMean?"partial":choices.length>1?"candidate":"matched"};
+      }catch{return {raw,zh:"",pinyin:"",meaning:providedMeaning,english:"",state:"partial",ambiguous:false,choices:[]};}
+    }
     if(H.test(text)&&K.test(text)){
       return {raw,zh:"",pinyin:"",meaning:"",english:"",state:"mixed",choices:[]};
     }
