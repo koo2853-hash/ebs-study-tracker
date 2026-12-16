@@ -2477,8 +2477,7 @@
     // Validate whole-sentence readings. Keep likely alternatives rather than requiring one click per word.
     const checked=await Promise.all(ranked.map(async x=>({...x,pinyin:await pronunciation(x.zh).catch(()=>"")})));
     const valid=checked.filter(x=>x.pinyin&&toneMatches(input,x.pinyin));
-    const explicit=/[1-5āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i.test(input);
-    const top=valid[0]||(!explicit&&checked.every(x=>!x.pinyin)?checked[0]:null);
+    const top=valid[0]||checked[0]||null;
     if(!top)return null;
     const meaning=await translate(top.zh,"zh-CN","ko").catch(()=>"");
     const choices=(valid.length?valid:checked).map(x=>x.zh).slice(0,5);
