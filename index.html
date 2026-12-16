@@ -764,6 +764,9 @@
     .dlg-zh {font-size:1rem;font-weight:800;line-height:1.42;color:var(--zh-text);cursor:pointer;overflow-wrap:anywhere;}
     .dlg-py {font-size:.8rem;color:var(--muted);margin-top:2px;cursor:pointer;overflow-wrap:anywhere;}
 
+    .link-btn.yg.is-missing {background:#d6d3cd!important;color:#78716c!important;border-color:#a8a29e!important;opacity:.62;text-decoration:line-through;}
+    body.dark .link-btn.yg.is-missing {background:#2b3038!important;color:#8b949e!important;border-color:#555e6e!important;}
+
     /* Weekly Routine Visual Timeline */
     .tl-box {position:relative;height:520px;margin:6px 0 8px;padding-left:42px;border-radius:10px;background:var(--surface-2);border:1px dashed var(--border-strong);overflow:visible;}
     .tl-hour {position:absolute;left:0;right:0;border-top:1px solid var(--border);pointer-events:none;}
@@ -2935,6 +2938,25 @@ ${rawInput}`;
       return raw.split(/\s+/)[0].slice(0, 8);
     }
 
+    const YG_MISSING_KEY = "ebs_yg_missing_v1";
+    let ygMissingSet = new Set((() => { const d = loadJSON(YG_MISSING_KEY); return Array.isArray(d) ? d : []; })());
+    window.toggleYgMissing = (e, kw) => {
+      e.preventDefault();
+      if (!kw) return;
+      if (ygMissingSet.has(kw)) ygMissingSet.delete(kw);
+      else ygMissingSet.add(kw);
+      try { localStorage.setItem(YG_MISSING_KEY, JSON.stringify([...ygMissingSet])); } catch {}
+      renderNotes();
+    };
+    function isYgUnlikely(kw, lang) {
+      if (!kw || ygMissingSet.has(kw)) return true;
+      if (isZhLang(lang)) {
+        const hanOnly = kw.replace(/[^\p{Script=Han}]/gu, "");
+        return !hanOnly || hanOnly.length > 8;
+      }
+      return false;
+    }
+
     function renderNotes() {
       populateLessonFilter();
       const list = document.getElementById("note-list");
@@ -2989,7 +3011,7 @@ ${rawInput}`;
             <div class="note-actions">
               <button class="link-btn ${isNoteEssential(n.id) ? "is-essential" : ""}" type="button" onclick="toggleEssential('${escapeHtml(n.id)}')" title="누적 복습 필수 표현 지정">${isNoteEssential(n.id) ? "⭐ 필수" : "☆ 선택"}</button>
               ${shownZh ? `<button class="link-btn" onclick="speakZh('${escapeHtml(shownZh).replace(/'/g, "\\'")}', '${ttsLang}')">🔊 발음</button>` : ""}
-              <a class="link-btn yg" href="${ygUrl}" target="_blank" rel="noopener">${more?"YouGlish":`▶ YouGlish(${escapeHtml(kw)})`}</a>
+              <a class="link-btn yg ${isYgUnlikely(kw, nLang) ? "is-missing" : ""}" href="${ygUrl}" target="_blank" rel="noopener" oncontextmenu="toggleYgMissing(event, '${escapeHtml(kw).replace(/'/g, "\\'")}')" title="${isYgUnlikely(kw, nLang) ? "YouGlish 검색 결과 없음/긴 문장 (우클릭: 음영 해제)" : "클릭: YouGlish 열기 · 우클릭: 결과 없음 음영 처리"}">${more?"YouGlish":`▶ YouGlish(${escapeHtml(kw)})`}</a>
               <a class="link-btn nv" href="${naverUrl}" target="_blank" rel="noopener">${more?"사전·예문":`📖 네이버 예문(${escapeHtml(kw)})`}</a>
               ${(n.section === "못 외운 단어" || n.section === "生词") ? `<a class="link-btn" href="${etyUrl}" target="_blank" rel="noopener">🔎 한자 어원(${escapeHtml(kw)})</a>` : ""}
               ${canMove?`<button class="link-btn" data-note-action="move" data-note-id="${escapeHtml(n.id)}">⭐ 메인 페이지로 변경</button>`:""}
