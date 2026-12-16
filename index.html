@@ -1007,6 +1007,7 @@
             <div><label class="field-label" for="note-example-zh">응용 예문 · 중국어</label><div class="translate-row"><input class="form-input" id="note-example-zh"/><button class="btn-secondary" id="btn-match-example" type="button">예문 매칭</button></div></div>
             <div><label class="field-label" for="note-example-pinyin">응용 예문 · 병음</label><input class="form-input" id="note-example-pinyin"/></div>
           </div>
+          <div style="margin-bottom:8px"><label class="field-label" for="note-synonyms">유사 · 동일 · 반대 표현 (선택)</label><input class="form-input" id="note-synonyms" placeholder="예: 适合(동사: ~에 맞다) · 对不起(잘못에 대한 사과)"/></div>
           <div style="margin-bottom:8px"><label class="field-label" for="note-example">응용 예문 · 한국어 뜻 / 기존 메모</label><textarea class="form-input" id="note-example" rows="2"></textarea></div>
           <div id="note-ai-tools"><button class="btn-ghost" id="btn-ai-supplement" type="button" hidden>기기 내 AI 보충 생성</button></div>
         </details>
@@ -2721,7 +2722,7 @@
       document.getElementById("note-pinyin").value = n.pinyin || "";
       document.getElementById("note-example-zh").value = n.exampleZh || "";
       document.getElementById("note-example").value = n.example || "";
-      N("note-example-pinyin").value=n.examplePinyin||"";N("note-pattern").value=n.pattern||"";N("note-context").value=n.context||"";N("note-input").value=n.inputText||n.zh||n.source||"";supplementOrigin=n.supplementOrigin||"";
+      N("note-example-pinyin").value=n.examplePinyin||"";N("note-pattern").value=n.pattern||"";N("note-context").value=n.context||"";if(N("note-synonyms"))N("note-synonyms").value=n.synonyms||"";N("note-input").value=n.inputText||n.zh||n.source||"";supplementOrigin=n.supplementOrigin||"";
       if(topicMode()){const t=topicParts(n);N("note-zh").value=t.title;N("note-input").value=t.title;N("note-topic-bubble").value=t.bubble;N("note-learning-goals").value=t.goals;goalCache=validGoalCache(n.learningGoalMatches,t.goals)?clone(n.learningGoalMatches):null;renderGoalPreview();}
       syncTopicForm();lastMatch=signature();checkContext();
       document.getElementById("btn-add-note").textContent = "✓ 수정 저장";
@@ -2751,7 +2752,7 @@
       document.getElementById("note-pinyin").value = "";
       document.getElementById("note-example-zh").value = "";
       document.getElementById("note-example").value = "";
-      N("note-topic-bubble").value="";N("note-learning-goals").value="";N("note-vocabulary").value="";N("note-expression-fields").open=false;N("note-match-info").open=false;syncTopicForm();
+      N("note-topic-bubble").value="";N("note-learning-goals").value="";N("note-vocabulary").value="";if(N("note-synonyms"))N("note-synonyms").value="";N("note-expression-fields").open=false;N("note-match-info").open=false;syncTopicForm();
       document.getElementById("btn-add-note").textContent = "+ 노트에 저장";
       document.getElementById("btn-cancel-edit").style.display = "none";clearDraft();
     }
@@ -2807,7 +2808,7 @@
       const exampleZh = document.getElementById("note-example-zh").value.trim();
       const example = document.getElementById("note-example").value.trim();
       if(!source.trim()&&!zh&&!(section==="표현 한 걸음 더"&&vocabRows(read("note-vocabulary")).length)){alert("중국어·한국어 뜻 또는 하단 단어를 입력하세요.");return;}
-      const extra={inputText:read("note-input")||zh||source,pattern:read("note-pattern"),context:read("note-context"),examplePinyin:read("note-example-pinyin"),supplementOrigin:supplementOrigin||"개인 입력 · 교재 원문 미확인",...(section==="표현 한 걸음 더"||section==="고수가 되는 지름길"?{vocabulary:vocabRows(read("note-vocabulary"))}:{})};
+      const extra={inputText:read("note-input")||zh||source,pattern:read("note-pattern"),context:read("note-context"),synonyms:N("note-synonyms")?read("note-synonyms"):"",examplePinyin:read("note-example-pinyin"),supplementOrigin:supplementOrigin||"개인 입력 · 교재 원문 미확인",...(section==="표현 한 걸음 더"||section==="고수가 되는 지름길"?{vocabulary:vocabRows(read("note-vocabulary"))}:{})};
       if (editingNoteId !== null) {
         studyNotes = studyNotes.map(n => n.id === editingNoteId ? { ...n, lesson, section, source, zh, pinyin, exampleZh, example, ...extra, ...(n.zh!==zh?{sourceVerified:false}:{}) } : n);
         document.getElementById("translate-status").textContent = "✅ 수정 완료!";
@@ -3061,6 +3062,37 @@
       return html || entriesHtml(n);
     }
 
+    const SYNONYM_MAP = [
+      { match: "不好意思", text: "유사: 对不起(잘못에 대한 사과) · 抱歉(격식 있는 사과)" },
+      { match: "有空", text: "동일: 有时间(시간 있다) · 반대: 没空(시간 없다)" },
+      { match: "没空", text: "동일: 没时间(시간 없다) · 반대: 有空(시간 있다)" },
+      { match: "干嘛", text: "동일: 做什么(표준/격식) · 干什么(구어)" },
+      { match: "合适", text: "비교: 适合(동사: ~에 적합하다, 뒤에 목적어 옴) · 恰当(적절하다)" },
+      { match: "难怪", text: "동일: 怪不得(어쩐지, 구어에서 더 자주 사용)" },
+      { match: "怪不得", text: "동일: 难怪(어쩐지)" },
+      { match: "不怎么", text: "유사: 不太(그다지 ~않다) · 不大(별로 ~않다)" },
+      { match: "睡着", text: "비교: 睡觉(잠을 자는 동작) ↔ 睡着(잠든 상태) · 반대: 醒(깨다)" },
+      { match: "有点儿", text: "비교: 一点儿(명사 앞/형용사 뒤: 조금) ↔ 有点儿(형용사 앞: 좀 ~하다, 주로 부정 뉘앙스)" },
+      { match: "特别", text: "유사: 非常(매우) · 挺(꽤) · 好+형용사(구어: 엄청)" },
+      { match: "正好", text: "유사: 刚好(마침, 딱 맞게) · 恰好(때마침)" },
+      { match: "麻烦", text: "유사: 劳驾(실례지만, 북방 구어) · 请(부탁 표현)" },
+      { match: "的话", text: "유사: 如果…(만약 ~라면, 문두) · 要是…(구어 가정)" },
+      { match: "挑", text: "유사: 选(고르다, 일반) · 选择(선택하다, 서면/격식)" },
+      { match: "泡", text: "활용: 泡温泉(온천욕) · 泡茶(차 우리다) · 泡咖啡馆(카페에 오래 머물다)" },
+      { match: "反而", text: "유사: 倒(오히려, 구어) · 相反(반대로)" },
+      { match: "放松", text: "유사: 休息(쉬다) · 减压(스트레스 풀다) · 반대: 紧张(긴장하다)" },
+      { match: "省心", text: "유사: 方便(편하다) · 放心(안심되다) · 반대: 操心(마음 쓰다)" },
+      { match: "鼓励", text: "유사: 支持(지지하다) · 加油(응원하다)" },
+      { match: "糊弄", text: "유사: 敷衍(성의 없이 대하다) · 随便(대충) · 반대: 认真(성실하다)" },
+      { match: "极了", text: "유사: …死了(구어 과장) · 非常…(매우)" }
+    ];
+    function getSynonymText(n) {
+      if (n.synonyms) return n.synonyms;
+      const hay = String(n.zh || "") + " " + String(n.keyword || "");
+      const hits = SYNONYM_MAP.filter(x => hay.includes(x.match)).map(x => `${x.match} → ${x.text}`);
+      return hits.slice(0, 2).join("\n");
+    }
+
     const YG_MISSING_KEY = "ebs_yg_missing_v1";
     let ygMissingSet = new Set((() => { const d = loadJSON(YG_MISSING_KEY); return Array.isArray(d) ? d : []; })());
     window.toggleYgMissing = (e, kw) => {
@@ -3117,6 +3149,7 @@
         const badgeCls = n.section === "나만의 팁" ? "book" : (nLang === "en" ? "en" : nLang === "jp" ? "hold" : "zh");
         const isDialogue = n.section === "오늘의 대화" || n.section === "课文";
         const isGrammar = n.section === "어법 포인트" || n.section === "课文解说";
+        const synText = (!isDialogue && !more) ? getSynonymText(n) : "";
         const isShortcut = n.section === "고수가 되는 지름길";
         const relatedHtml = getRelatedHtml(n);
         const hasSupplement = !!(n.pattern || n.context || (!more && relatedHtml));
@@ -3133,6 +3166,7 @@
             ${topic&&parts.bubble ? `<div class="topic-bubble ${hideZh?"blur-hide":""}" onclick="this.classList.toggle('revealed')">💬 ${escapeHtml(parts.bubble)}</div>` : ""}
             ${topic ? `<div class="note-extra"><strong>${isMidZh(n.lesson) ? "본문 해설 포인트" : "학습 목표"}</strong><div class="topic-goals">${goalRowsFor(n)?goalsHtml(goalRowsFor(n),true):parts.goals?escapeHtml(formatPlainGoals(parts.goals)):'<span class="course-meta">학습 목표 미등록 · 교재 확인 후 추가</span>'}</div></div>` : ""}
             ${!topic && !more && !isGrammar && !(isShortcut && n.patternTitle) && exText ? `<div class="note-extra" style="white-space:pre-wrap"><strong>예문 · 설명</strong>${n.supplementOrigin ? ` <span class="course-meta">· ${escapeHtml(n.supplementOrigin)}</span>` : ""}\n${escapeHtml(exText)}</div>` : ""}
+            ${synText ? `<div class="note-extra" style="white-space:pre-wrap; border-left:3px solid var(--en); padding-left:9px;"><strong>🔄 유사 · 동일 표현</strong>\n${escapeHtml(synText)}</div>` : ""}
             ${hasSupplement ? `<details class="note-extra note-supplement">
               <summary>보충 자료</summary>
               ${n.pattern ? `<div class="note-extra"><strong>문장 구조 · 보충</strong><div>${escapeHtml(n.pattern)}</div></div>` : ""}
@@ -3429,6 +3463,7 @@
               <div class="rev-answer-zh">${escapeHtml(zhText)}</div>
               ${n.pinyin ? `<div class="rev-answer-py">${escapeHtml(n.pinyin)}</div>` : ""}
               ${n.example ? `<div class="rev-answer-ex">${escapeHtml(n.example)}</div>` : ""}
+              ${getSynonymText(n) ? `<div class="rev-answer-ex" style="margin-top:6px; border-left:3px solid var(--en); padding-left:8px;"><strong>🔄 함께 알아두기:</strong>\n${escapeHtml(getSynonymText(n))}</div>` : ""}
               <div style="display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;">
                 <button class="link-btn" type="button" onclick="speakZh('${safeZh}', '${ttsLang}')">🔊 다시 듣기</button>
                 <button class="link-btn" type="button" onclick="(() => { const u = new SpeechSynthesisUtterance('${safeZh}'); u.lang='${ttsLang}'; u.rate=0.7; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); })()">🐢 천천히</button>
