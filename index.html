@@ -2835,33 +2835,43 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
       }
 
       // Local smart extractor (no API key needed)
-      const countMap = new Map();
-      const stop = new Set(["我","你","他","她","们","的","了","吗","呢","吧","啊","在","是","不","没","有","这","那","一","个","很","也","都","就","要","去","来","和","跟","给","上","下","里","说","看","吃","喝","做"]);
-      for (const line of lines) {
-        const clean = line.replace(/[^\u4e00-\u9fff]/g, "");
-        const seenLine = new Set();
-        for (let len = 2; len <= Math.min(4, clean.length); len++) {
-          for (let i = 0; i <= clean.length - len; i++) {
-            const sub = clean.slice(i, i + len);
-            if ([...sub].every(c => stop.has(c))) continue;
-            seenLine.add(sub);
+      const pyLines = read("note-pinyin").split(/\r?\n/).map(s => s.trim());
+      const koLines = koText.split(/\r?\n/).map(s => s.trim());
+      const firstClean = lines[0].replace(/[^\u4e00-\u9fff]/g, "");
+      const isHeaderLine = lines.length > 1 && firstClean.length >= 1 && firstClean.length <= 6 && !/[。！？?!]/.test(lines[0]);
+      let pattern = "";
+      if (isHeaderLine) {
+        pattern = lines[0].trim();
+      } else {
+        const countMap = new Map();
+        const stop = new Set(["我","你","他","她","们","的","了","吗","呢","吧","啊","在","是","不","没","有","这","那","一","个","很","也","都","就","要","去","来","和","跟","给","上","下","里","说","看","吃","喝","做"]);
+        for (const line of lines) {
+          const clean = line.replace(/[^\u4e00-\u9fff]/g, "");
+          const seenLine = new Set();
+          for (let len = 2; len <= Math.min(4, clean.length); len++) {
+            for (let i = 0; i <= clean.length - len; i++) {
+              const sub = clean.slice(i, i + len);
+              if ([...sub].every(c => stop.has(c))) continue;
+              seenLine.add(sub);
+            }
           }
+          for (const sub of seenLine) countMap.set(sub, (countMap.get(sub) || 0) + 1);
         }
-        for (const sub of seenLine) countMap.set(sub, (countMap.get(sub) || 0) + 1);
+        const repeated = [...countMap.entries()].filter(([, c]) => c >= Math.min(2, lines.length)).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length);
+        pattern = repeated.length ? repeated[0][0] : (firstClean.slice(0, 4) || "핵심 패턴");
       }
-      const repeated = [...countMap.entries()].filter(([, c]) => c >= Math.min(2, lines.length)).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length);
-      const pattern = repeated.length ? repeated[0][0] : (lines[0].replace(/[^\u4e00-\u9fff]/g, "").slice(0, 4) || "핵심 패턴");
-      const patPy = await pronunciation(pattern).catch(() => "");
-      if (needTitle) N("note-pattern-title").value = patPy ? `핵심 패턴 ‘${pattern}(${patPy})’` : `핵심 패턴 ‘${pattern}’`;
+      const patPy = (isHeaderLine && pyLines[0]) ? pyLines[0] : await pronunciation(pattern).catch(() => "");
+      const patKo = isHeaderLine ? (koLines[0] || "") : "";
+      if (needTitle) N("note-pattern-title").value = `${pattern}${patPy ? `(${patPy})` : ""}${patKo ? ` — ${patKo}` : ""}`;
       if (needDesc) {
-        const koFirst = koText.split(/\r?\n/).map(s => s.trim()).filter(Boolean)[0] || "";
-        N("note-pattern-desc").value = `‘${pattern}’ 표현을 다양한 상황에 응용한 패턴입니다.` + (koFirst ? ` (예: ${koFirst})` : "");
+        const sampleKo = isHeaderLine ? (koLines[1] || patKo) : (koLines[0] || "");
+        N("note-pattern-desc").value = `‘${pattern}${patKo ? `(${patKo})` : ""}’ 표현을 다양한 상황에 응용한 패턴입니다.` + (sampleKo && sampleKo !== patKo ? ` (예: ${sampleKo})` : "");
       }
       if (needVocab) {
-        const used = new Set([pattern]);
+        const used = new Set([pattern, firstClean]);
         const stopWords = new Set(["我们","你们","他们","她们","这里","那里","这个","那个","什么","怎么","为什么","可以","应该","没有","不是","但是","因为","所以","如果","还是","已经","正在","一起","一下","一点","有点","非常","特别","一直","马上","刚才","现在","今天","明天","昨天"]);
         const candWords = [];
-        const joined = lines.join(" ");
+        const joined = (isHeaderLine ? lines.slice(1) : lines).join(" ");
         if (typeof Intl !== "undefined" && Intl.Segmenter) {
           const seg = new Intl.Segmenter("zh-CN", { granularity: "word" });
           for (const { segment, isWordLike } of seg.segment(joined)) {
