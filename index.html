@@ -767,6 +767,20 @@
     .link-btn.yg.is-missing {background:#d6d3cd!important;color:#78716c!important;border-color:#a8a29e!important;opacity:.62;text-decoration:line-through;}
     body.dark .link-btn.yg.is-missing {background:#2b3038!important;color:#8b949e!important;border-color:#555e6e!important;}
 
+    /* Grammar Point (어법 포인트 / 课文解说) Textbook Structure */
+    .grm-list {display:flex;flex-direction:column;gap:12px;margin:4px 0;}
+    .grm-block {border:1px solid var(--border-strong);border-radius:10px;background:var(--surface-2);overflow:hidden;}
+    .grm-head {display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--zh-bg);border-bottom:1px solid var(--border);}
+    .grm-num {flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:var(--zh);color:#fff;font-size:.74rem;font-weight:800;display:flex;align-items:center;justify-content:center;}
+    .grm-title {font-size:.98rem;font-weight:800;color:var(--zh-text);cursor:pointer;}
+    .grm-py {font-size:.8rem;color:var(--muted);cursor:pointer;}
+    .grm-desc {padding:8px 11px 6px;font-size:.85rem;line-height:1.5;color:var(--text);font-weight:600;}
+    .grm-ex-list {padding:2px 11px 8px;display:flex;flex-direction:column;gap:6px;}
+    .grm-ex-row {display:flex;align-items:flex-start;justify-content:space-between;gap:6px;padding-top:5px;border-top:1px dashed var(--border);}
+    .grm-ex-zh {font-size:.92rem;font-weight:800;color:var(--zh-text);cursor:pointer;line-height:1.4;}
+    .grm-ex-py {font-size:.78rem;color:var(--muted);cursor:pointer;}
+    .grm-ex-ko {font-size:.83rem;color:var(--text);margin-top:1px;cursor:pointer;}
+
     /* Weekly Routine Visual Timeline */
     .tl-box {position:relative;height:520px;margin:6px 0 8px;padding-left:42px;border-radius:10px;background:var(--surface-2);border:1px dashed var(--border-strong);overflow:visible;}
     .tl-hour {position:absolute;left:0;right:0;border-top:1px solid var(--border);pointer-events:none;}
@@ -2939,6 +2953,75 @@ ${rawInput}`;
       return raw.split(/\s+/)[0].slice(0, 8);
     }
 
+    function grammarHtml(n, ttsLang) {
+      const zhCls = hideZh ? " blur-hide" : "";
+      const koCls = hideKo ? " blur-hide" : "";
+      const parseInlineEx = (line) => {
+        return String(line || "").replace(/^[①②③123][.)]?\s*/, "").split(/\s*·\s*/).map(item => {
+          const t = item.trim();
+          if (!t) return null;
+          const m = t.match(/^(.+?)\s*\(([^()]+)\)\s*$/);
+          return m ? { zh: m[1].trim(), py: "", ko: m[2].trim() } : { zh: t, py: "", ko: "" };
+        }).filter(Boolean);
+      };
+
+      const blocks = [];
+      const zhLines = String(n.zh || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const pyLines = String(n.pinyin || "").split(/\r?\n/).map(s => s.trim());
+      const koLines = String(n.source || "").split(/\r?\n/).map(s => s.trim());
+
+      if (zhLines.length > 1 && zhLines.some(l => /^(?:[1-9]\s*[.)]|[①②③])/.test(l))) {
+        let cur = null;
+        zhLines.forEach((zl, idx) => {
+          const hm = zl.match(/^(?:([1-9])\s*[.)]|([①②③]))\s*(.+)$/);
+          const pl = (pyLines[idx] || "").replace(/^(?:[1-9]\s*[.)]|[①②③])\s*/, "").trim();
+          const kl = (koLines[idx] || "").replace(/^(?:[1-9]\s*[.)]|[①②③])\s*/, "").trim();
+          if (hm) {
+            cur = { num: blocks.length + 1, title: hm[3].trim(), py: pl, desc: kl, examples: [] };
+            blocks.push(cur);
+          } else {
+            if (!cur) { cur = { num: 1, title: "", py: "", desc: "", examples: [] }; blocks.push(cur); }
+            cur.examples.push({ zh: zl, py: pl, ko: kl });
+          }
+        });
+      } else {
+        const titles = String(n.zh || "").split(/\s*\/\s*/).map(s => s.replace(/^[①②③1-9][.)]?\s*/, "").trim()).filter(Boolean);
+        const pys = String(n.pinyin || "").split(/\s*\/\s*/).map(s => s.trim());
+        const descs = String(n.source || "").split(/\s*\/\s*/).map(s => s.replace(/^[①②③1-9][.)]?\s*/, "").trim());
+        const exLines = String(n.example || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        titles.forEach((t, i) => {
+          const exForThis = exLines.length === titles.length ? parseInlineEx(exLines[i]) : (i === 0 ? exLines.flatMap(parseInlineEx) : []);
+          blocks.push({ num: i + 1, title: t, py: pys[i] || "", desc: descs[i] || "", examples: exForThis });
+        });
+      }
+
+      if (!blocks.length) return entriesHtml(n);
+
+      return `<div class="grm-list">${blocks.map(b => `
+        <div class="grm-block">
+          <div class="grm-head">
+            <span class="grm-num">${b.num}</span>
+            <span class="grm-title${zhCls}" data-reveal-entry>${escapeHtml(b.title)}</span>
+            ${b.py ? `<span class="grm-py${zhCls}" data-reveal-entry>${escapeHtml(b.py)}</span>` : ""}
+          </div>
+          ${b.desc ? `<div class="grm-desc${koCls}" data-reveal-entry>${escapeHtml(b.desc)}</div>` : ""}
+          ${b.examples.length ? `<div class="grm-ex-list">${b.examples.map(ex => {
+            const safeSp = escapeHtml(encodeURIComponent(ex.zh));
+            return `
+              <div class="grm-ex-row">
+                <div style="flex:1;min-width:0;">
+                  <div class="grm-ex-zh${zhCls}" data-reveal-entry>• ${escapeHtml(ex.zh)}</div>
+                  ${ex.py ? `<div class="grm-ex-py${zhCls}" data-reveal-entry>${escapeHtml(ex.py)}</div>` : ""}
+                  ${ex.ko ? `<div class="grm-ex-ko${koCls}" data-reveal-entry>${escapeHtml(ex.ko)}</div>` : ""}
+                </div>
+                ${ex.zh ? `<button type="button" class="more-audio" data-entry-speak="${safeSp}" title="예문 듣기">🔊</button>` : ""}
+              </div>
+            `;
+          }).join("")}</div>` : ""}
+        </div>
+      `).join("")}</div>`;
+    }
+
     const YG_MISSING_KEY = "ebs_yg_missing_v1";
     let ygMissingSet = new Set((() => { const d = loadJSON(YG_MISSING_KEY); return Array.isArray(d) ? d : []; })());
     window.toggleYgMissing = (e, kw) => {
@@ -2990,6 +3073,7 @@ ${rawInput}`;
         const exText=more?"":[n.exampleZh,n.examplePinyin,topic&&parts.oldGoals?"":n.example].filter(Boolean).join("\n");
         const badgeCls = n.section === "나만의 팁" ? "book" : (nLang === "en" ? "en" : nLang === "jp" ? "hold" : "zh");
         const isDialogue = n.section === "오늘의 대화" || n.section === "课文";
+        const isGrammar = n.section === "어법 포인트" || n.section === "课文解说";
         const relatedHtml = getRelatedHtml(n);
         const hasSupplement = !!(n.pattern || n.context || relatedHtml);
         return `
@@ -3001,10 +3085,10 @@ ${rawInput}`;
               </span>
               <span class="course-meta">${escapeHtml(n.createdAt || "")}</span>
             </div>
-            ${topic?'<div class="note-zh '+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(shownZh)+'</div>'+(n.pinyin?'<div class="entry-reading '+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.pinyin)+'</div>':"")+(n.source?'<div class="entry-meaning '+(hideKo?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.source)+'</div>':""):isDialogue?dialogueHtml(n,ttsLang):entriesHtml(n)}
+            ${topic?'<div class="note-zh '+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(shownZh)+'</div>'+(n.pinyin?'<div class="entry-reading '+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.pinyin)+'</div>':"")+(n.source?'<div class="entry-meaning '+(hideKo?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.source)+'</div>':""):isDialogue?dialogueHtml(n,ttsLang):isGrammar?grammarHtml(n,ttsLang):entriesHtml(n)}
             ${topic&&parts.bubble ? `<div class="topic-bubble ${hideZh?"blur-hide":""}" onclick="this.classList.toggle('revealed')">💬 ${escapeHtml(parts.bubble)}</div>` : ""}
             ${topic ? `<div class="note-extra"><strong>${isMidZh(n.lesson) ? "본문 해설 포인트" : "학습 목표"}</strong><div class="topic-goals">${goalRowsFor(n)?goalsHtml(goalRowsFor(n),true):parts.goals?escapeHtml(formatPlainGoals(parts.goals)):'<span class="course-meta">학습 목표 미등록 · 교재 확인 후 추가</span>'}</div></div>` : ""}
-            ${!topic && !more && exText ? `<div class="note-extra" style="white-space:pre-wrap"><strong>예문 · 설명</strong>${n.supplementOrigin ? ` <span class="course-meta">· ${escapeHtml(n.supplementOrigin)}</span>` : ""}\n${escapeHtml(exText)}</div>` : ""}
+            ${!topic && !more && !isGrammar && exText ? `<div class="note-extra" style="white-space:pre-wrap"><strong>예문 · 설명</strong>${n.supplementOrigin ? ` <span class="course-meta">· ${escapeHtml(n.supplementOrigin)}</span>` : ""}\n${escapeHtml(exText)}</div>` : ""}
             ${hasSupplement ? `<details class="note-extra note-supplement">
               <summary>보충 자료</summary>
               ${n.pattern ? `<div class="note-extra"><strong>문장 구조 · 보충</strong><div>${escapeHtml(n.pattern)}</div></div>` : ""}
