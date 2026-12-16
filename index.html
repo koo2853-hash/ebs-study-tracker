@@ -988,6 +988,7 @@
             </select>
           </div>
         </div>
+        <div id="note-lesson-progress" style="display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:-4px 0 10px; font-size:0.78rem; color:var(--muted);"></div>
         <input type="hidden" id="note-input"/>
         <div style="margin-bottom:10px">
           <label class="field-label" id="note-zh-label" for="note-zh">교재 제목</label>
@@ -2214,6 +2215,39 @@
       return {title:i<0?raw:raw.slice(0,i).trim(),bubble:n.topicBubble!=null?String(n.topicBubble):i<0?"":raw.slice(i+2).trim(),goals:n.learningGoals!=null?String(n.learningGoals):oldGoals?oldGoals[1]:"",oldGoals:!!oldGoals};
     }
     function existingTopic(){return studyNotes.find(n=>n.lesson===read("note-lesson")&&n.section==="오늘의 주제"&&n.id!==editingNoteId);}
+    function renderLessonCoverage(){
+      const box=N("note-lesson-progress");
+      if(!box)return;
+      const lesson=read("note-lesson");
+      if(!lesson||!isZhLang(getNoteLang(lesson))){box.innerHTML="";return;}
+      const req=[
+        {sec:"오늘의 주제",label:"메인"},
+        {sec:"못 외운 단어",label:"단어"},
+        {sec:"오늘의 대화",label:"대화"},
+        {sec:"어법 포인트",label:"어법"},
+        {sec:"고수가 되는 지름길",label:"지름길"},
+        {sec:"표현 한 걸음 더",label:"한걸음더"}
+      ];
+      const existing=new Set(studyNotes.filter(n=>n.lesson===lesson).map(n=>n.section));
+      const curSec=read("note-section");
+      const missingCount=req.filter(x=>!existing.has(x.sec)).length;
+      box.innerHTML='<span style="font-weight:700;color:var(--ink);">'+escapeHtml(lesson.replace(/^초급 중국어\s*|^중급 중국어\s*/,""))+'</span>'
+        +req.map(x=>{
+          const done=existing.has(x.sec);
+          const active=curSec===x.sec;
+          const style=done
+            ?"padding:2px 7px;border-radius:999px;background:rgba(45,134,89,0.12);color:#2d8659;border:1px solid rgba(45,134,89,0.3);cursor:pointer;font-size:0.74rem;"
+            :(active?"padding:2px 7px;border-radius:999px;background:var(--zh-soft);color:var(--zh);border:1px solid var(--zh);font-weight:700;cursor:pointer;font-size:0.74rem;":"padding:2px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted);border:1px dashed var(--border);cursor:pointer;font-size:0.74rem;");
+          return '<button type="button" data-jump-sec="'+escapeHtml(x.sec)+'" style="'+style+'" title="'+(done?"입력 완료":"클릭해서 바로 입력")+'">'+(done?"✓ ":"○ ")+x.label+'</button>';
+        }).join("")
+        +'<span style="margin-left:2px;">'+(missingCount?`미입력 ${missingCount}개`:"✅ 6개 완료")+'</span>';
+      box.querySelectorAll("[data-jump-sec]").forEach(btn=>btn.addEventListener("click",()=>{
+        if(N("note-section").value!==btn.dataset.jumpSec){
+          N("note-section").value=btn.dataset.jumpSec;
+          N("note-section").dispatchEvent(new Event("change"));
+        }
+      }));
+    }
     function syncTopicForm(){
       const topic=topicMode();
       const s=read("note-section");
@@ -2232,6 +2266,7 @@
       if(topic)N("note-expression-fields").open=false;
       const prior=topic&&existingTopic();N("btn-edit-existing-topic").hidden=!prior;
       N("note-topic-hint").textContent=prior?"이 회차의 메인 페이지가 이미 등록되어 있습니다.":"";
+      renderLessonCoverage();
     }
     N("btn-edit-existing-topic").addEventListener("click",()=>{const n=existingTopic();if(n)window.editNote(n.id);});
     function signature(){return (topicMode()?["note-zh","note-pinyin","note-source"]:["note-zh","note-pinyin","note-source","note-example-zh","note-example-pinyin","note-example"]).map(read).join("\u0001");}
