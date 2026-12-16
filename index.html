@@ -699,7 +699,7 @@
     .entry-number {font-size:.76rem;color:var(--muted);margin-bottom:3px;}
     .note-subsection {font-size:.87rem;font-weight:700;margin:12px 0 4px;}
     .entry-actions {margin-top:4px;display:flex;flex-wrap:wrap;gap:5px;}
-    .entry-vocab {display:grid;grid-template-columns:minmax(50px,1fr) minmax(55px,1fr) minmax(60px,1fr);gap:6px;align-items:start;padding:5px 0;border-bottom:1px solid var(--line,#c9c3b8);}
+    .entry-vocab {display:grid;grid-template-columns:minmax(50px,1fr) minmax(55px,1fr) minmax(60px,1.2fr) auto;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line,#c9c3b8);}
     .entry-vocab:last-child {border-bottom:0;}
     .entry-vocab > * {overflow-wrap:anywhere;}
 
@@ -2867,7 +2867,7 @@
     const zhCls=hideZh?" blur-hide":"",koCls=hideKo?" blur-hide":"";
     const raw=String(row.zh||"");
     const safeSpeech=escapeHtml(encodeURIComponent(raw));
-    if(word)return '<div class="entry-vocab"><span class="'+zhCls+'" data-reveal-entry><strong>'+z+'</strong></span><span class="'+zhCls+'" data-reveal-entry>'+reading+'</span><span class="'+koCls+'" data-reveal-entry>'+meaning+'</span></div>';
+    if(word)return '<div class="entry-vocab"><span class="'+zhCls+'" data-reveal-entry><strong>'+z+'</strong></span><span class="'+zhCls+'" data-reveal-entry>'+reading+'</span><span class="'+koCls+'" data-reveal-entry>'+meaning+'</span>'+(H.test(raw)?'<button type="button" class="more-audio" title="이 단어 발음" aria-label="이 단어 발음" data-entry-speak="'+safeSpeech+'">🔊</button>':'<span></span>')+'</div>';
     if(compact)return '<div class="more-row"><span class="more-index">'+(i+1)+'.</span><div><div class="more-zh'+zhCls+'" data-reveal-entry>'+z+'</div><div class="more-pinyin'+zhCls+'" data-reveal-entry>'+reading+'</div><div class="more-meaning'+koCls+'" data-reveal-entry>'+meaning+'</div></div>'+(H.test(raw)?'<button class="more-audio" title="이 문장 발음" aria-label="이 문장 발음" data-entry-speak="'+safeSpeech+'">🔊</button>':'<span></span>')+'</div>';
     return '<div class="learning-entry"><div class="entry-number">'+(i+1)+'</div><div class="note-zh'+zhCls+'" data-reveal-entry>'+z+'</div><div class="entry-reading'+zhCls+'" data-reveal-entry>'+reading+'</div><div class="entry-meaning'+koCls+'" data-reveal-entry>'+meaning+'</div>'+(H.test(raw)?'<div class="entry-actions"><button class="link-btn" data-entry-speak="'+safeSpeech+'">🔊 발음</button><a class="link-btn yg" href="https://youglish.com/pronounce/'+safeSpeech+'/chinese/cn" target="_blank" rel="noopener">YouGlish</a></div>':'')+'</div>';
   }
@@ -3296,8 +3296,12 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
 
     window.speakZh = (text, lang = "zh-CN") => {
       if (!text || !("speechSynthesis" in window)) return;
+      const cleaned = lang.startsWith("zh")
+        ? String(text).replace(/\([a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü\s…·\/\-]+\)/g, "").replace(/[·/]+/g, "，").trim()
+        : String(text).trim();
+      if (!cleaned) return;
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
+      const u = new SpeechSynthesisUtterance(cleaned);
       u.lang = lang;
       u.rate = 0.9;
       window.speechSynthesis.speak(u);
