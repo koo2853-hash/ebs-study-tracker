@@ -3338,14 +3338,12 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
       ].map(([m, label]) => `<button type="button" class="dlg-mode-btn ${mode === m ? "active" : ""}" onclick="setDialogueMode('${escapeHtml(n.id)}','${m}')">${label}</button>`).join("");
       const turns = rows.map((r, i) => {
         const rawZh = String(r.zh || "").trim();
-        const rawKo = String(r.meaning || "").trim();
+        const rawPy = String(r.pinyin || "").trim();
         const mSpeaker = rawZh.match(/^([AB珍杰])\s*[:：]\s*([\s\S]*)$/);
         const speaker = mSpeaker ? mSpeaker[1] : (i % 2 === 0 ? "A" : "B");
         const cleanZh = mSpeaker ? mSpeaker[2].trim() : rawZh;
-        const cleanKo = rawKo.replace(/^(?:[AB진걸]\s*[:：]\s*)/, "").trim();
         const isB = speaker === "B" || speaker === "杰" || (!mSpeaker && i % 2 === 1);
         const maskZh = hideZh || mode === "ko-only" || (mode === "hide-a" && !isB) || (mode === "hide-b" && isB);
-        const maskKo = hideKo && mode !== "ko-only";
         const safeSpeech = escapeHtml(encodeURIComponent(cleanZh));
         return `
           <div class="dlg-turn ${isB ? "is-b" : "is-a"}">
@@ -3354,15 +3352,32 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
               <div class="dlg-bubble-head">
                 <div style="flex:1;min-width:0;">
                   <div class="dlg-zh ${maskZh ? "blur-hide" : ""}" data-reveal-entry title="${maskZh ? "클릭해서 중국어 확인" : ""}">${escapeHtml(cleanZh)}</div>
+                  ${rawPy ? `<div class="dlg-py ${maskZh ? "blur-hide" : ""}" data-reveal-entry>${escapeHtml(rawPy)}</div>` : ""}
                 </div>
                 ${cleanZh ? `<button type="button" class="dlg-speak" data-entry-speak="${safeSpeech}" title="이 대사 듣기">🔊</button>` : ""}
               </div>
-              ${cleanKo ? `<div class="dlg-ko ${maskKo ? "blur-hide" : ""}" data-reveal-entry>${escapeHtml(cleanKo)}</div>` : ""}
             </div>
           </div>
         `;
       }).join("");
-      const modeTip = mode === "ko-only" ? `<div class="dlg-hint">💡 한국어 해석을 보고 먼저 중국어로 말해본 뒤, 흐린 말풍선을 눌러 정답을 확인하세요.</div>` : (mode === "hide-a" || mode === "hide-b") ? `<div class="dlg-hint">💡 가려진 역할의 대사를 직접 말해보고 클릭해 확인하세요.</div>` : "";
+      const koTurns = rows.map((r, i) => {
+        const rawZh = String(r.zh || "").trim();
+        const rawKo = String(r.meaning || "").trim();
+        if (!rawKo) return "";
+        const mSpeaker = rawZh.match(/^([AB珍杰])\s*[:：]\s*([\s\S]*)$/);
+        const speaker = mSpeaker ? mSpeaker[1] : (i % 2 === 0 ? "A" : "B");
+        const cleanKo = rawKo.replace(/^(?:[AB진걸]\s*[:：]\s*)/, "").trim();
+        const isB = speaker === "B" || speaker === "杰" || (!mSpeaker && i % 2 === 1);
+        const maskKo = hideKo && mode !== "ko-only";
+        return `
+          <div style="display:flex;align-items:flex-start;gap:8px;font-size:0.86rem;line-height:1.45;">
+            <span class="dlg-avatar" style="width:20px;height:20px;min-width:20px;font-size:0.7rem;background:${isB ? "#1d4ed8" : "var(--zh)"};">${escapeHtml(speaker)}</span>
+            <span class="${maskKo ? "blur-hide" : ""}" data-reveal-entry style="color:var(--ink);">${escapeHtml(cleanKo)}</span>
+          </div>
+        `;
+      }).filter(Boolean).join("");
+      const koBoxHtml = koTurns ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);display:flex;flex-direction:column;gap:6px;"><div class="course-meta" style="font-weight:700;margin-bottom:2px;">해석</div>${koTurns}</div>` : "";
+      const modeTip = mode === "ko-only" ? `<div class="dlg-hint">💡 아래 한국어 해석을 보고 먼저 중국어로 말해본 뒤, 흐린 중국어를 눌러 정답을 확인하세요.</div>` : (mode === "hide-a" || mode === "hide-b") ? `<div class="dlg-hint">💡 가려진 역할의 대사를 직접 말해보고 클릭해 확인하세요.</div>` : "";
       const mp3Hit = findMp3ForLesson(n.lesson);
       const mp3Html = mp3Hit ? `<div style="margin:6px 0 8px;padding:6px 8px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);"><div class="course-meta" style="margin-bottom:4px;">🎵 원어민 MP3 · ${escapeHtml(mp3Hit.name)}</div><audio controls preload="none" src="${mp3Hit.url}" style="width:100%;height:32px;"></audio></div>` : "";
       return `
@@ -3375,6 +3390,7 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
         ${mp3Html}
         ${modeTip}
         <div class="dlg-chat">${turns}</div>
+        ${koBoxHtml}
       `;
     }
 
