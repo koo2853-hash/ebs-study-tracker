@@ -3869,16 +3869,23 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
     const cloudBlobCache = new Map();
     function matchMp3List(list, lesson) {
       if (!list.length || !lesson) return null;
-      const m = String(lesson).match(/(초급|중급).*?(\d+)월\s*(\d+)강/);
+      const s = String(lesson);
+      const m = s.match(/(\d+)월\s*(\d+)강/);
       if (!m) return null;
-      const level = m[1] === "중급" ? "ch2" : "ch1";
-      const mon = String(Number(m[2])).padStart(2, "0");
-      const num = String(Number(m[3])).padStart(2, "0");
-      const exact = list.find(f => f.lower.includes(`${level}2026${mon}_${num}`) || (f.lower.includes(level) && f.lower.includes(mon) && f.lower.includes(`_${num}`)));
+      const mon = String(Number(m[1])).padStart(2, "0");
+      const num = String(Number(m[2])).padStart(2, "0");
+      const courseTags = s.includes("중급 중국어") ? ["ch2", "중급"]
+        : s.includes("초급 중국어") ? ["ch1", "초급"]
+        : s.includes("입이 트이는") ? ["spk", "입트영", "입이"]
+        : s.includes("Easy Writing") ? ["ew", "이지라이팅", "easy"]
+        : s.includes("Power English") ? ["pe", "파워잉글리시", "power"]
+        : s.includes("귀가 트이는") ? ["lc", "귀트영", "귀가"]
+        : [];
+      const pool = courseTags.length ? list.filter(f => courseTags.some(tag => f.lower.includes(tag))) : list;
+      if (!pool.length) return null;
+      const exact = pool.find(f => f.lower.includes(`2026${mon}_${num}`) || f.lower.includes(`26${mon}_${num}`) || ((f.lower.includes(`${mon}월`) || f.lower.includes(`26${mon}`) || f.lower.includes(`2026${mon}`)) && new RegExp(`(^|[^0-9])${num}([^0-9]|$)`).test(f.lower)));
       if (exact) return exact;
-      const byMonNum = list.find(f => (f.lower.includes(`${mon}월`) || f.lower.includes(`26${mon}`) || f.lower.includes(`2026${mon}`)) && new RegExp(`(^|[^0-9])${num}([^0-9]|$)`).test(f.lower));
-      if (byMonNum) return byMonNum;
-      return list.find(f => new RegExp(`(^|[^0-9])${num}(강)?\\.`).test(f.lower)) || null;
+      return pool.find(f => new RegExp(`(^|[^0-9])${num}(강)?\\.`).test(f.lower)) || null;
     }
     function findMp3ForLesson(lesson) {
       return matchMp3List(mp3Registry, lesson) || matchMp3List(cloudMp3Registry, lesson);
