@@ -767,6 +767,26 @@
     .link-btn.yg.is-missing {background:#d6d3cd!important;color:#78716c!important;border-color:#a8a29e!important;opacity:.62;text-decoration:line-through;}
     body.dark .link-btn.yg.is-missing {background:#2b3038!important;color:#8b949e!important;border-color:#555e6e!important;}
 
+    /* Mobile Responsive Layout */
+    .tab-btn {white-space:nowrap;flex-shrink:0;}
+    @media (max-width: 720px) {
+      .header-inner {padding:10px 12px;gap:8px;flex-direction:column;align-items:stretch;}
+      .brand {justify-content:space-between;width:100%;}
+      .tabs {width:100%;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:2px;gap:4px;}
+      .tab-btn {padding:6px 10px;font-size:.8rem;white-space:nowrap;flex-shrink:0;}
+      .header-actions {justify-content:flex-end;width:100%;}
+      main {padding:12px 10px 40px;}
+      .toolbar {gap:6px;}
+      .filter-group {width:100%;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:2px;}
+      .pill {white-space:nowrap;flex-shrink:0;font-size:.78rem;padding:5px 10px;}
+      .section-purpose {flex-shrink:0;min-width:max-content;}
+      .note-list, .summary-grid, .schedule-grid, .guide-grid, .form-row {grid-template-columns:1fr!important;}
+      #note-lesson-filter, #note-search {width:100%!important;flex:1 1 120px;}
+      .note-card {padding:12px;}
+      .rev-actions {flex-direction:column;}
+      .rev-btn {width:100%;}
+    }
+
     /* Grammar Point (어법 포인트 / 课文解说) Textbook Structure */
     .grm-list {display:flex;flex-direction:column;gap:12px;margin:4px 0;}
     .grm-block {border:1px solid var(--border-strong);border-radius:10px;background:var(--surface-2);overflow:hidden;}
