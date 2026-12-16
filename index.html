@@ -2731,6 +2731,37 @@
     clearTimeout(cloudSyncTimer);
     cloudSyncTimer = setTimeout(pushCloudSync, 800);
   }
+  function mergeCloudNotes(incoming) {
+    const live = new Map(studyNotes.map(n => [recordKey(n), n]));
+    const incomingMap = new Map(notesArray(incoming).map(n => [recordKey(n), n]));
+    let added = 0, updated = 0, localNewer = 0;
+    for (const [key, n] of incomingMap.entries()) {
+      const old = live.get(key);
+      if (!old) {
+        live.set(key, clone(n));
+        added++;
+      } else if (!sameRecord(old, n)) {
+        const incTs = String(n.updatedAt || "");
+        const oldTs = String(old.updatedAt || "");
+        if (incTs && (!oldTs || incTs > oldTs)) {
+          archiveRecord(vault, old, "클라우드 최신 수정본 반영 전 기록");
+          live.set(key, clone(n));
+          updated++;
+        } else if (!incTs && !oldTs) {
+          archiveRecord(vault, old, "클라우드 동기화 반영 전 기록");
+          live.set(key, clone(n));
+          updated++;
+        } else {
+          localNewer++;
+        }
+      }
+    }
+    for (const key of live.keys()) {
+      if (!incomingMap.has(key)) localNewer++;
+    }
+    studyNotes = [...live.values()];
+    return { added, updated, localNewer };
+  }
   async function pullCloudSync(silent = true) {
     try {
       if (!silent) setCloudBadge("☁️ 불러오는 중...");
@@ -2738,10 +2769,12 @@
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       let changed = false;
+      let needsPush = false;
       if (data && typeof data === "object" && data.schema === "ebs-cloud-sync-v1") {
         if (Array.isArray(data.notes) && data.notes.length) {
-          const r = mergeBackupNotes(data.notes);
-          if (r.added > 0) { saveNotes(true); changed = true; }
+          const r = mergeCloudNotes(data.notes);
+          if (r.added > 0 || r.updated > 0) { saveNotes(true); changed = true; }
+          if (r.localNewer > 0) needsPush = true;
         }
         if (data.progress && typeof data.progress === "object") {
           const merged = { ...data.progress, ...state };
@@ -2757,8 +2790,7 @@
         }
         if (changed) { renderSummary(); renderCourses(); renderNotes(); renderSchedule(); if (typeof renderReview === "function") renderReview(); }
         setCloudBadge("☁️ 동기화됨");
-        // Push local additions back up so both devices converge
-        scheduleCloudPush();
+        if (needsPush) scheduleCloudPush();
       } else {
         // Cloud is empty on first run -> upload current device data
         await pushCloudSync();
@@ -3304,7 +3336,8 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
         const example = document.getElementById("note-example").value.trim();
         const learningGoals = topicMode() ? read("note-learning-goals") : "";
         if (!zh && !source) { alert("문장/표현 또는 한국어 뜻을 입력하세요."); return; }
-        const payload = { lesson, section, source, zh, pinyin, exampleZh, example, learningGoals, pattern: read("note-pattern"), context: read("note-context"), createdAt: new Date().toISOString().slice(0, 10) };
+        const nowIso = new Date().toISOString();
+        const payload = { lesson, section, source, zh, pinyin, exampleZh, example, learningGoals, pattern: read("note-pattern"), context: read("note-context"), createdAt: nowIso.slice(0, 10), updatedAt: nowIso };
         if (editingNoteId !== null) {
           studyNotes = studyNotes.map(n => n.id === editingNoteId ? { ...n, ...payload, createdAt: n.createdAt || payload.createdAt } : n);
           document.getElementById("translate-status").textContent = "✅ 수정 완료!";
@@ -3323,7 +3356,7 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
         const prior=editingNoteId!=null?studyNotes.find(n=>n.id===editingNoteId):null;
         const parts=prior?topicParts(prior):null;
         const matchedGoals=validGoalCache(goalCache,learningGoals)?clone(goalCache):null;
-        const updated={...(prior||{}),id:prior?prior.id:uniqueNoteId(),lesson,section,zh,pinyin,source,topicBubble,learningGoals,...(matchedGoals?{learningGoalMatches:matchedGoals}:learningGoals!==parts?.goals?{learningGoalMatches:null}:{}),inputText:read("note-input"),createdAt:prior?.createdAt||new Date().toISOString().slice(0,10)};
+        const updated={...(prior||{}),id:prior?prior.id:uniqueNoteId(),lesson,section,zh,pinyin,source,topicBubble,learningGoals,...(matchedGoals?{learningGoalMatches:matchedGoals}:learningGoals!==parts?.goals?{learningGoalMatches:null}:{}),inputText:read("note-input"),createdAt:prior?.createdAt||new Date().toISOString().slice(0,10),updatedAt:new Date().toISOString()};
         if(parts?.oldGoals)updated.example="";
         if(!prior||prior.lesson!==lesson||prior.section!==section||parts.title!==zh||parts.goals!==learningGoals||parts.bubble!==topicBubble||prior.source!==source||prior.pinyin!==pinyin)updated.sourceVerified=false;
         if(prior)studyNotes=studyNotes.map(n=>n.id===prior.id?updated:n);else studyNotes.unshift(updated);
@@ -3339,14 +3372,15 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
       const example = section==="고수가 되는 지름길" && N("note-pattern-desc") && read("note-pattern-desc") ? read("note-pattern-desc") : document.getElementById("note-example").value.trim();
       if(!source.trim()&&!zh&&!(section==="표현 한 걸음 더"&&vocabRows(read("note-vocabulary")).length)){alert("중국어·한국어 뜻 또는 하단 단어를 입력하세요.");return;}
       const extra={inputText:read("note-input")||zh||source,pattern:read("note-pattern"),context:read("note-context"),synonyms:N("note-synonyms")?read("note-synonyms"):"",examplePinyin:read("note-example-pinyin"),supplementOrigin:supplementOrigin||"개인 입력 · 교재 원문 미확인",...(section==="고수가 되는 지름길"?{patternTitle:N("note-pattern-title")?read("note-pattern-title"):"",tip:N("note-pattern-tip")?read("note-pattern-tip"):""}:{}),...(section==="표현 한 걸음 더"||section==="고수가 되는 지름길"||section==="어법 포인트"||section==="못 외운 단어"?{vocabulary:vocabRows(read("note-vocabulary"))}:{})};
+      const nowIso = new Date().toISOString();
       if (editingNoteId !== null) {
-        studyNotes = studyNotes.map(n => n.id === editingNoteId ? { ...n, lesson, section, source, zh, pinyin, exampleZh, example, ...extra, ...(n.zh!==zh?{sourceVerified:false}:{}) } : n);
+        studyNotes = studyNotes.map(n => n.id === editingNoteId ? { ...n, lesson, section, source, zh, pinyin, exampleZh, example, ...extra, updatedAt: nowIso, ...(n.zh!==zh?{sourceVerified:false}:{}) } : n);
         document.getElementById("translate-status").textContent = "✅ 수정 완료!";
       } else {
         studyNotes.unshift({
           id: uniqueNoteId(),
           lesson, section, source, zh, pinyin, exampleZh, example, ...extra, sourceVerified:false,
-          createdAt: new Date().toISOString().slice(0, 10)
+          createdAt: nowIso.slice(0, 10), updatedAt: nowIso
         });
         document.getElementById("translate-status").textContent = "✅ 저장되었습니다!";
       }
