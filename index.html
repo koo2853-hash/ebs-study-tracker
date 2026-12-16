@@ -1032,7 +1032,10 @@
           <div><label class="field-label" for="note-pattern-tip">💡 Tip (선택)</label><input id="note-pattern-tip" class="form-input" placeholder="주의할 점이나 예외 규칙 (없으면 비워두기)"/></div>
         </div>
         <div id="note-vocabulary-fields" hidden style="margin-bottom:10px">
-          <label class="field-label" id="note-vocabulary-label" for="note-vocabulary">단어 (표현 한 걸음 더 하단)</label>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+            <label class="field-label" id="note-vocabulary-label" for="note-vocabulary" style="margin:0;">단어 (표현 한 걸음 더 하단)</label>
+            <button type="button" class="dlg-mode-btn" id="btn-auto-vocab" hidden>✨ 예문에서 새 단어 자동 추출</button>
+          </div>
           <textarea class="form-input" id="note-vocabulary" rows="3" placeholder="교재 하단 단어를 한 줄씩 입력 · 한자 | 병음 | 뜻 또는 한자만 입력"></textarea>
           <div class="course-meta">위 자동 매칭 버튼으로 입력한 단어도 함께 처리합니다.</div>
         </div>
@@ -2276,6 +2279,7 @@
       N("note-source-label").textContent=s==="어법 포인트"?"어법 설명 (슬래시 / 로 구분)":"한국어 뜻";
       N("btn-translate").textContent=topic?"제목·목표 자동 매칭":"자동 매칭";
       N("note-vocabulary-fields").hidden=s!=="표현 한 걸음 더"&&!shortcut&&s!=="어법 포인트"&&s!=="못 외운 단어";
+      if(N("btn-auto-vocab"))N("btn-auto-vocab").hidden=s!=="어법 포인트"&&!shortcut;
       if(N("note-vocabulary-label"))N("note-vocabulary-label").textContent=s==="못 외운 단어"?"📻 라디오 추가 단어 (선택)":s==="어법 포인트"?"새 단어 · 어법 예문 단어 (선택)":shortcut?"새 단어 · 핵심 어휘 (선택)":"단어 (표현 한 걸음 더 하단)";
       N("note-extra-label").textContent=s==="어법 포인트"?"어법별 예문 (줄바꿈으로 1번·2번 어법 구분)":shortcut?"추가 메모 · 유사 표현 (선택)":"추가 설명 · 응용 예문 (선택)";
       if(topic)N("note-expression-fields").open=false;
@@ -2696,6 +2700,7 @@
           N("note-input").value = input;
           dirtyInput = false; lastMatch = signature();
           if (section === "고수가 되는 지름길") await autoFillShortcutFromExamples(false);
+          else if (section === "어법 포인트") await autoFillGrammarVocab(false);
           status("✅ AI 문맥 매칭 완료");
           detail("Gemini AI가 위·아래 줄 문맥을 함께 분석해 한자·병음·뜻을 변환했습니다.");
           checkContext();
@@ -2733,6 +2738,7 @@
       N("note-zh").value=results.map(x=>x.zh).join("\n");N("note-pinyin").value=results.map(x=>x.pinyin||"").join("\n");N("note-source").value=results.map(x=>x.meaning||"").join("\n");
       N("note-vocabulary").value=vocabToText(words);N("note-input").value=input;N("note-input-type").value="auto";dirtyInput=false;lastMatch=signature();
       if(section==="고수가 되는 지름길")await autoFillShortcutFromExamples(false);
+      else if(section==="어법 포인트")await autoFillGrammarVocab(false);
       const bad=[...results,...words].filter(x=>x.unresolved||!x.pinyin||!x.meaning).length;
       const inferred=[...results,...words].some(x=>x.candidateBased);
       const reasons=[...new Set([...results,...words].map(x=>x.reason).filter(Boolean))];
@@ -2794,6 +2800,43 @@
       status("⇄ 입력 칸 위치를 맞바꾸었습니다.");
     };
     N("btn-translate").addEventListener("click",matchPrimary);
+    N("btn-auto-vocab").addEventListener("click", () => {
+      if (read("note-section") === "고수가 되는 지름길") autoFillShortcutFromExamples(true);
+      else autoFillGrammarVocab(true);
+    });
+    async function autoFillGrammarVocab(force = false) {
+      if (!force && read("note-vocabulary")) return;
+      const zhText = [read("note-zh"), read("note-example")].filter(Boolean).join("\n");
+      const lines = zhText.split(/\r?\n/).map(s => s.trim()).filter(s => H.test(s));
+      if (!lines.length) { if (force) status("먼저 위 어법 예문을 입력해 주세요."); return; }
+      const stopWords = new Set(["我们","你们","他们","她们","这里","那里","这个","那个","什么","怎么","为什么","可以","应该","没有","不是","但是","因为","所以","如果","还是","已经","正在","一起","一下","一点","有点","非常","特别","一直","马上","刚才","现在","今天","明天","昨天"]);
+      const used = new Set();
+      const candWords = [];
+      const joined = lines.join(" ");
+      if (typeof Intl !== "undefined" && Intl.Segmenter) {
+        const seg = new Intl.Segmenter("zh-CN", { granularity: "word" });
+        for (const { segment, isWordLike } of seg.segment(joined)) {
+          const w = segment.trim();
+          if (!isWordLike || w.length < 2 || w.length > 4 || !/^[\u4e00-\u9fff]+$/.test(w)) continue;
+          if (used.has(w) || stopWords.has(w)) continue;
+          used.add(w);
+          candWords.push(w);
+          if (candWords.length >= 5) break;
+        }
+      }
+      if (!candWords.length) { if (force) status("추출할 새 단어를 찾지 못했습니다."); return; }
+      if (force) status("새 단어 병음·뜻 조회 중...");
+      const resolved = await Promise.all(candWords.map(async w => {
+        const [pyStr, koStr] = await Promise.all([
+          pronunciation(w).catch(() => ""),
+          translate(w, "zh-CN", "ko").catch(() => "")
+        ]);
+        return { zh: w, pinyin: pyStr, meaning: koStr };
+      }));
+      N("note-vocabulary").value = vocabToText(resolved.filter(x => x.zh));
+      persistDraft();
+      if (force) status(`✅ 어법 예문에서 새 단어 ${resolved.length}개를 자동 채웠습니다.`);
+    }
     N("btn-auto-shortcut").addEventListener("click", () => autoFillShortcutFromExamples(true));
     async function autoFillShortcutFromExamples(force = false) {
       const zhText = read("note-zh"), koText = read("note-source");
