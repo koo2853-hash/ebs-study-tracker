@@ -4102,7 +4102,7 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
         const more=n.section==="표현 한 걸음 더";
         const exText=more?"":[n.exampleZh,n.examplePinyin,topic&&parts.oldGoals?"":n.example].filter(Boolean).join("\n");
         const badgeCls = n.section === "나만의 팁" ? "book" : (nLang === "en" ? "en" : nLang === "jp" ? "hold" : "zh");
-        const isDialogue = n.section === "오늘의 대화" || n.section === "课文";
+        const isDialogue = n.section === "오늘의 대화" || n.section === "课文" || n.section === "본문 / 대화";
         const isGrammar = n.section === "어법 포인트" || n.section === "课文解说";
         const synText = (!isDialogue && !more) ? getSynonymText(n) : "";
         const isShortcut = n.section === "고수가 되는 지름길";
@@ -4205,10 +4205,11 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
     function matchMp3List(list, lesson) {
       if (!list.length || !lesson) return null;
       const s = String(lesson);
-      const m = s.match(/(\d+)월\s*(\d+)강/);
-      if (!m) return null;
-      const mon = String(Number(m[1])).padStart(2, "0");
-      const num = String(Number(m[2])).padStart(2, "0");
+      const mNum = s.match(/(\d+)강/);
+      if (!mNum) return null;
+      const mMon = s.match(/(\d+)월/);
+      const mon = String(Number(mMon ? mMon[1] : 6)).padStart(2, "0");
+      const num = String(Number(mNum[1])).padStart(2, "0");
       const courseTags = s.includes("중급 중국어") ? ["ch2", "중급"]
         : s.includes("초급 중국어") ? ["ch1", "초급"]
         : s.includes("입이 트이는") ? ["spk", "입트영", "입이"]
