@@ -2269,8 +2269,8 @@
       N("note-pinyin-label").textContent=s==="어법 포인트"?"병음 · 성조 (슬래시 / 로 구분)":"병음 · 성조";
       N("note-source-label").textContent=s==="어법 포인트"?"어법 설명 (슬래시 / 로 구분)":"한국어 뜻";
       N("btn-translate").textContent=topic?"제목·목표 자동 매칭":"자동 매칭";
-      N("note-vocabulary-fields").hidden=s!=="표현 한 걸음 더"&&!shortcut;
-      if(N("note-vocabulary-label"))N("note-vocabulary-label").textContent=shortcut?"새 단어 · 핵심 어휘 (선택)":"단어 (표현 한 걸음 더 하단)";
+      N("note-vocabulary-fields").hidden=s!=="표현 한 걸음 더"&&!shortcut&&s!=="어법 포인트";
+      if(N("note-vocabulary-label"))N("note-vocabulary-label").textContent=s==="어법 포인트"?"새 단어 · 어법 예문 단어 (선택)":shortcut?"새 단어 · 핵심 어휘 (선택)":"단어 (표현 한 걸음 더 하단)";
       N("note-extra-label").textContent=s==="어법 포인트"?"어법별 예문 (줄바꿈으로 1번·2번 어법 구분)":shortcut?"추가 메모 · 유사 표현 (선택)":"추가 설명 · 응용 예문 (선택)";
       if(topic)N("note-expression-fields").open=false;
       const prior=topic&&existingTopic();N("btn-edit-existing-topic").hidden=!prior;
@@ -2676,7 +2676,7 @@
   async function matchPrimary(){
     if(topicMode())return matchTopicPrimary();
     const section=read("note-section"),input=read("note-zh")||read("note-pinyin")||read("note-source");
-    const v=section==="표현 한 걸음 더"||section==="고수가 되는 지름길"?vocabRows(read("note-vocabulary")):[];
+    const v=section==="표현 한 걸음 더"||section==="고수가 되는 지름길"||section==="어법 포인트"?vocabRows(read("note-vocabulary")):[];
     if(!input&&!v.length){status("학습할 제목·문장 또는 단어를 입력하세요.");return;}
     if (input && getGeminiKey()) {
       const rev = ++revision; clearCandidates(); busy(true); status("✨ AI 문맥 자동 매칭 중...");
@@ -2821,7 +2821,7 @@
         if (!items.length) { st.textContent = "일치하는 표현을 찾지 못했습니다."; return; }
         st.textContent = `조회 결과 ${items.length}개 · 원하는 항목을 눌러 노트에 추가하세요.`;
         const sec = read("note-section");
-        const showVocabBtn = sec === "표현 한 걸음 더" || sec === "고수가 되는 지름길";
+        const showVocabBtn = sec === "표현 한 걸음 더" || sec === "고수가 되는 지름길" || sec === "어법 포인트";
         resBox.innerHTML = items.map((it, idx) => `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--border);font-size:0.84rem;">
             <div><strong>${escapeHtml(it.zh)}</strong> <span class="course-meta">${escapeHtml(it.pinyin)}</span> · ${escapeHtml(it.meaning)}</div>
@@ -2970,7 +2970,7 @@
       const exampleZh = document.getElementById("note-example-zh").value.trim();
       const example = section==="고수가 되는 지름길" && N("note-pattern-desc") && read("note-pattern-desc") ? read("note-pattern-desc") : document.getElementById("note-example").value.trim();
       if(!source.trim()&&!zh&&!(section==="표현 한 걸음 더"&&vocabRows(read("note-vocabulary")).length)){alert("중국어·한국어 뜻 또는 하단 단어를 입력하세요.");return;}
-      const extra={inputText:read("note-input")||zh||source,pattern:read("note-pattern"),context:read("note-context"),synonyms:N("note-synonyms")?read("note-synonyms"):"",examplePinyin:read("note-example-pinyin"),supplementOrigin:supplementOrigin||"개인 입력 · 교재 원문 미확인",...(section==="고수가 되는 지름길"?{patternTitle:N("note-pattern-title")?read("note-pattern-title"):"",tip:N("note-pattern-tip")?read("note-pattern-tip"):""}:{}),...(section==="표현 한 걸음 더"||section==="고수가 되는 지름길"?{vocabulary:vocabRows(read("note-vocabulary"))}:{})};
+      const extra={inputText:read("note-input")||zh||source,pattern:read("note-pattern"),context:read("note-context"),synonyms:N("note-synonyms")?read("note-synonyms"):"",examplePinyin:read("note-example-pinyin"),supplementOrigin:supplementOrigin||"개인 입력 · 교재 원문 미확인",...(section==="고수가 되는 지름길"?{patternTitle:N("note-pattern-title")?read("note-pattern-title"):"",tip:N("note-pattern-tip")?read("note-pattern-tip"):""}:{}),...(section==="표현 한 걸음 더"||section==="고수가 되는 지름길"||section==="어법 포인트"?{vocabulary:vocabRows(read("note-vocabulary"))}:{})};
       if (editingNoteId !== null) {
         studyNotes = studyNotes.map(n => n.id === editingNoteId ? { ...n, lesson, section, source, zh, pinyin, exampleZh, example, ...extra, ...(n.zh!==zh?{sourceVerified:false}:{}) } : n);
         document.getElementById("translate-status").textContent = "✅ 수정 완료!";
@@ -3179,6 +3179,9 @@
 
       if (!blocks.length) return entriesHtml(n);
 
+      const words = Array.isArray(n.vocabulary) ? n.vocabulary : [];
+      const vocabHtml = words.length ? `<div class="more-vocab"><div class="more-vocab-title">새 단어</div>${words.map((w, i) => rowHtml({ zh: w.zh || "", pinyin: w.pinyin || "", meaning: w.meaning || "" }, i, true)).join("")}</div>` : "";
+
       return `<div class="grm-list">${blocks.map(b => `
         <div class="grm-block">
           <div class="grm-head">
@@ -3201,7 +3204,7 @@
             `;
           }).join("")}</div>` : ""}
         </div>
-      `).join("")}</div>`;
+      `).join("")}</div>${vocabHtml}`;
     }
 
     function shortcutHtml(n) {
