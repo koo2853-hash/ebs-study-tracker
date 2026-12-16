@@ -902,7 +902,7 @@
           <span class="course-meta" id="translate-status" role="status" aria-live="polite"></span>
         </div>
         <div class="course-meta" id="note-storage-status" role="status" style="margin-bottom:6px"></div>
-        <details id="note-recovery" style="margin-bottom:10px"><summary style="cursor:pointer">저장 기록 · 복구 · 백업</summary><div class="toolbar" style="margin-top:8px"><button class="btn-ghost" id="btn-note-backup">전체 학습 데이터 백업</button><button class="btn-ghost" id="btn-note-restore">백업 병합</button><button class="btn-ghost" id="btn-note-show-all">모든 노트 보기</button></div><div id="note-recovery-list" class="course-meta"></div></details>
+        <details id="note-recovery" style="margin-bottom:10px"><summary style="cursor:pointer">저장 기록 · 복구 · 백업 · AI 설정</summary><div class="toolbar" style="margin-top:8px"><button class="btn-ghost" id="btn-note-backup">전체 학습 데이터 백업</button><button class="btn-ghost" id="btn-note-restore">백업 병합</button><button class="btn-ghost" id="btn-note-show-all">모든 노트 보기</button><button class="btn-ghost" id="btn-gemini-key" type="button" title="최초 1회만 등록하면 문맥 기반 AI 자동 매칭 사용">⚙️ AI 키 설정</button></div><div id="note-recovery-list" class="course-meta"></div></details>
         <div class="form-row">
           <div>
             <label class="field-label">과목 / 회차 선택</label>
@@ -1693,12 +1693,12 @@
     ];
 
     const DEFAULT_STUDY_NOTES = [
-      // 01강 (6/1)
-      { id: 100, lesson: "초급 중국어 6월 01강", section: "못 외운 단어", keyword: "下班", zh: "累(lèi) · 下班(xiàbān) · 刻(kè) · 半(bàn) · 啤酒(píjiǔ) · 现在(xiànzài) · 几(jǐ) · 点(diǎn) · 以后(yǐhòu) · 一起(yìqǐ) · 喝(hē) · 杯(bēi)", pinyin: "핵심 어휘", source: "피곤하다 · 퇴근하다 · 15분 · 반 · 맥주 · 지금 · 몇 · 시 · ~후에 · 같이 · 마시다 · 잔", example: "", createdAt: "2026-06-01" },
-      { id: 101, lesson: "초급 중국어 6월 01강", section: "오늘의 대화", keyword: "现在几点", zh: "累死了！现在几点？ / 现在两点一刻，你几点下班？ / 五点半，你呢？ / 我也是，下班以后，一起去喝杯啤酒吧！", pinyin: "Lèisǐ le! Xiànzài jǐ diǎn?", source: "피곤해 죽겠어! 지금 몇 시야? / 2시 15분이야, 몇 시에 퇴근해? / 5시 반, 너는? / 나도 그래, 퇴근하고 같이 맥주 한잔하자!", example: "", createdAt: "2026-06-01" },
-      { id: 102, lesson: "초급 중국어 6월 01강", section: "어법 포인트", keyword: "累死了", zh: "…死了 / …以后", pinyin: "…sǐ le / …yǐhòu", source: "~해 죽겠다(정도 극심 강조) / ~한 후에(문두: 앞으로)", example: "饿死了(배고파 죽겠어) · 忙死了(바빠 죽겠어) · 气死了(열받아 죽겠어)\n下班以后，我去超市。(퇴근 후 마트 간다) · 以后别迟到。(앞으로 늦지 마)", createdAt: "2026-06-01" },
-      { id: 103, lesson: "초급 중국어 6월 01강", section: "고수가 되는 지름길", keyword: "一刻", zh: "八点零五分 / 十点半 / 六点三刻", pinyin: "bā diǎn líng wǔ fēn / shí diǎn bàn / liù diǎn sān kè", source: "시간 표현: 10분 미만 零(0) 필수, 15분=一刻, 30분=半, 45분=三刻", example: "两点零二分 (2시 2분) · 八点一刻开会。(8시 15분에 회의 시작)", createdAt: "2026-06-01" },
-      { id: 104, lesson: "초급 중국어 6월 01강", section: "표현 한 걸음 더", keyword: "吓死我了", zh: "最近北京热死了。 / 吓死我了。 / 以后别这样。", pinyin: "Zuìjìn Běijīng rèsǐ le. / Xiàsǐ wǒ le.", source: "요새 베이징은 더워 죽겠어. / 놀라 죽는 줄 알았어. / 앞으로 이러지 마.", example: "电影三点一刻开始。(영화 3시 15분 시작) · 毕业以后你想做什么？(졸업 후 뭐 하고 싶니?)", createdAt: "2026-06-01" },
+      // 01강 (6/1) — PDF 1~6쪽 원문 100% 기준 템플릿
+      { id: 100, lesson: "초급 중국어 6월 01강", section: "못 외운 단어", keyword: "下班", zh: "累(lèi) · …死了(…sǐ le) · 现在(xiànzài) · 几(jǐ) · 点(diǎn) · 刻(kè) · 下班(xiàbān) · 半(bàn) · 以后(yǐhòu) · 一起(yìqǐ) · 喝(hē) · 杯(bēi) · 啤酒(píjiǔ)", pinyin: "핵심 어휘", source: "힘들다, 피곤하다 · ~해 죽겠다 · 지금, 현재 · 몇 · 시 · 15분 · 퇴근하다 · 반, 절반 · ~한 후에 · 함께, 같이 · 마시다 · 잔, 컵 · 맥주", example: "", createdAt: "2026-06-01", sourceVerified: true, pdfFilename: "Ch1202606_01.pdf", pdfPage: 2 },
+      { id: 101, lesson: "초급 중국어 6월 01강", section: "오늘의 대화", keyword: "现在几点", zh: "累死了！现在几点？ / 现在两点一刻，你几点下班？ / 五点半，你呢？ / 我也是，下班以后，一起去喝杯啤酒吧！", pinyin: "Lèisǐ le! Xiànzài jǐ diǎn?", source: "피곤해 죽겠어! 지금 몇 시야? / 지금 2시 15분이야, 너 몇 시에 퇴근해? / 5시 반, 너는? / 나도 그래, 퇴근하고 같이 맥주 한잔하러 가자!", example: "", createdAt: "2026-06-01", sourceVerified: true, pdfFilename: "Ch1202606_01.pdf", pdfPage: 3 },
+      { id: 102, lesson: "초급 중국어 6월 01강", section: "어법 포인트", keyword: "累死了", zh: "…死了 / 以后", pinyin: "…sǐ le / yǐhòu", source: "형용사나 심리동사 뒤에 ‘…死了’를 붙이면 ‘죽을 정도로 ~하다, ~해 죽겠다’로 정도가 극히 심함을 강조하는 구어 표현입니다. / 시간명사나 동사 뒤에 쓰이면 ‘~한 후에, ~한 뒤’를, 문장 맨 앞에 놓이면 ‘앞으로, 나중에’를 나타냅니다.", example: "饿死了。(배고파 죽겠어.) · 忙死了。(바빠 죽겠어.) · 气死了。(열받아 죽겠어.)\n下班以后，我去超市。(퇴근 후에 나는 마트에 간다.) · 吃完饭以后看电视。(밥 먹고 나서 텔레비전을 본다.) · 以后别迟到。(앞으로 늦지 마.)", createdAt: "2026-06-01", sourceVerified: true, pdfFilename: "Ch1202606_01.pdf", pdfPage: 4 },
+      { id: 103, lesson: "초급 중국어 6월 01강", section: "고수가 되는 지름길", keyword: "一刻", patternTitle: "시간 표현", tip: "숫자가 10 미만일 때는 앞에 0을 뜻하는 ‘零(líng)’을 꼭 넣어 주어야 합니다. (예: 两点零二分 liǎng diǎn líng èr fēn 2시 2분)", zh: "八点零五分 / 十点半 / 六点三刻 / 八点一刻开会。", pinyin: "bā diǎn líng wǔ fēn / shí diǎn bàn / liù diǎn sān kè / Bā diǎn yí kè kāihuì.", source: "8시 5분 / 10시 반 / 6시 45분 / 8시 15분에 회의를 시작합니다.", example: "시간은 ‘点(시)’, ‘分(분)’을 기본으로 사용하며, 특정 분 단위는 ‘刻(15분)’나 ‘半(30분)’으로 표현할 수도 있습니다.", vocabulary: [{zh:"点",pinyin:"diǎn",meaning:"시"},{zh:"分",pinyin:"fēn",meaning:"분"},{zh:"半",pinyin:"bàn",meaning:"30분"},{zh:"一刻",pinyin:"yí kè",meaning:"15분"},{zh:"三刻",pinyin:"sān kè",meaning:"45분"}], createdAt: "2026-06-01", sourceVerified: true, pdfFilename: "Ch1202606_01.pdf", pdfPage: 5 },
+      { id: 104, lesson: "초급 중국어 6월 01강", section: "표현 한 걸음 더", keyword: "吓死我了", zh: "电影三点一刻开始。 / 最近北京热死了。 / 毕业以后你想做什么？ / 吓死我了。 / 以后别这样。", pinyin: "Diànyǐng sān diǎn yí kè kāishǐ. / Zuìjìn Běijīng rèsǐ le. / Bìyè yǐhòu nǐ xiǎng zuò shénme? / Xiàsǐ wǒ le. / Yǐhòu bié zhèyàng.", source: "영화는 3시 15분에 시작한다. / 요새 베이징은 정말 더워 죽을 지경이야. / 졸업 후에 넌 뭐 하고 싶니? / 놀라 죽는 줄 알았어. (깜짝이야.) / 앞으로는 이러지 마.", example: "", vocabulary: [{zh:"开始",pinyin:"kāishǐ",meaning:"시작하다"},{zh:"热",pinyin:"rè",meaning:"덥다, 뜨겁다"},{zh:"毕业",pinyin:"bìyè",meaning:"졸업하다"},{zh:"吓",pinyin:"xià",meaning:"놀라게 하다"}], createdAt: "2026-06-01", sourceVerified: true, pdfFilename: "Ch1202606_01.pdf", pdfPage: 6 },
 
       // 02강 (6/2)
       { id: 200, lesson: "초급 중국어 6월 02강", section: "못 외운 단어", keyword: "不好意思", zh: "空(kòng) · 不好意思(bù hǎoyìsi) · 不舒服(bù shūfu) · 有点儿(yǒudiǎnr) · 感冒(gǎnmào) · 明天(míngtiān) · 要(yào) · 医院(yīyuàn) · 怎么了(zěnme le) · 头(tóu) · 疼(téng) · 好像(hǎoxiàng)", pinyin: "핵심 어휘", source: "시간/틈 · 미안하다 · 불편하다 · 조금 · 감기 · 내일 · ~하려고 하다 · 병원 · 왜 그래? · 머리 · 아프다 · ~인 것 같다", example: "", createdAt: "2026-06-02" },
@@ -2197,7 +2197,7 @@
       N("note-zh").placeholder=topic?"중국어·병음·한국어·영어 중 하나 입력":"한 문장 또는 단어씩 줄바꿈하여 입력";
       N("note-pinyin-label").textContent="병음 · 성조";N("note-source-label").textContent="한국어 뜻";
       N("btn-translate").textContent=topic?"제목·목표 자동 매칭":"자동 매칭";
-      N("note-vocabulary-fields").hidden=s!=="표현 한 걸음 더";
+      N("note-vocabulary-fields").hidden=s!=="표현 한 걸음 더"&&s!=="고수가 되는 지름길";
       N("note-extra-label").textContent=s==="어법 포인트"?"문법 설명 · 응용 예문":s==="고수가 되는 지름길"?"활용 팁 · 예문":"추가 설명 · 응용 예문 (선택)";
       if(topic)N("note-expression-fields").open=false;
       const prior=topic&&existingTopic();N("btn-edit-existing-topic").hidden=!prior;
@@ -2541,11 +2541,74 @@
     else if(input&&signature()===lastMatch&&!dirtyInput)status("✅ 제목 매칭 완료");
   }
 
+  const GEMINI_KEY_STORAGE = "ebs_gemini_api_key_v1";
+  function getGeminiKey() { try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim(); } catch { return ""; } }
+  function syncGeminiKeyBtn() {
+    const b = document.getElementById("btn-gemini-key");
+    if (!b) return;
+    b.textContent = getGeminiKey() ? "⚙️ AI 키 등록됨 ✓" : "⚙️ AI 키 설정 (1회)";
+  }
+  document.getElementById("btn-gemini-key")?.addEventListener("click", () => {
+    const cur = getGeminiKey();
+    const next = prompt("Google AI Studio(aistudio.google.com/apikey)에서 발급받은 Gemini API 키를 입력하세요.\n(내 브라우저에만 1회 저장되며, 비우고 확인하면 해제됩니다.)", cur);
+    if (next === null) return;
+    try {
+      if (next.trim()) localStorage.setItem(GEMINI_KEY_STORAGE, next.trim());
+      else localStorage.removeItem(GEMINI_KEY_STORAGE);
+    } catch {}
+    syncGeminiKeyBtn();
+    status(getGeminiKey() ? "✅ AI 문맥 자동 매칭 키가 저장되었습니다." : "AI 키가 해제되었습니다 (기본 매칭 사용).");
+  });
+  syncGeminiKeyBtn();
+
+  async function callGeminiContextMatch(input, section) {
+    const apiKey = getGeminiKey();
+    if (!apiKey) return null;
+    const promptText = `You are a Chinese-Korean textbook editor for EBS Radio Chinese.\nSection: ${section}\nConvert the user's multi-line input (which may contain pinyin with or without tone marks, Chinese characters, Korean, or numbered grammar headers like "1. pào" followed by example sentences using that exact grammar word) into accurate Simplified Chinese, standard Pinyin with tone marks, and natural Korean meaning.\nCRITICAL RULES:\n1. Understand the full context across lines! If line 1 is "1. pào" and the next lines are example sentences containing "pao", they MUST use the matching target word (e.g. 泡, NOT 跑).\n2. Preserve the EXACT number of lines and any leading numbering ("1. ", "2. ", "① ").\n3. Return ONLY valid JSON with exactly 3 string fields: {"zh": "line1\\nline2...", "pinyin": "line1\\nline2...", "meaning": "line1\\nline2..."}. No markdown, no extra text.\n\nUser input:\n${input}`;
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: promptText }] }],
+        generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+      })
+    });
+    if (!res.ok) throw new Error(`Gemini API 오류 (${res.status})`);
+    const data = await res.json();
+    const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const parsed = JSON.parse(txt.replace(/^```json\s*|\s*```$/g, "").trim());
+    if (!parsed || typeof parsed.zh !== "string") throw new Error("AI 응답 형식 오류");
+    return { zh: parsed.zh.trim(), pinyin: String(parsed.pinyin || "").trim(), meaning: String(parsed.meaning || "").trim() };
+  }
+
   async function matchPrimary(){
     if(topicMode())return matchTopicPrimary();
     const section=read("note-section"),input=read("note-zh")||read("note-pinyin")||read("note-source");
-    const v=section==="표현 한 걸음 더"?vocabRows(read("note-vocabulary")):[];
+    const v=section==="표현 한 걸음 더"||section==="고수가 되는 지름길"?vocabRows(read("note-vocabulary")):[];
     if(!input&&!v.length){status("학습할 제목·문장 또는 단어를 입력하세요.");return;}
+    if (input && getGeminiKey()) {
+      const rev = ++revision; clearCandidates(); busy(true); status("✨ AI 문맥 자동 매칭 중...");
+      try {
+        const aiRes = await callGeminiContextMatch(input, section);
+        if (rev !== revision) return;
+        if (aiRes && aiRes.zh) {
+          N("note-zh").value = aiRes.zh;
+          N("note-pinyin").value = aiRes.pinyin;
+          N("note-source").value = aiRes.meaning;
+          N("note-input").value = input;
+          dirtyInput = false; lastMatch = signature();
+          status("✅ AI 문맥 매칭 완료");
+          detail("Gemini AI가 위·아래 줄 문맥을 함께 분석해 한자·병음·뜻을 변환했습니다.");
+          checkContext();
+          return;
+        }
+      } catch (e) {
+        if (rev !== revision) return;
+        status("⚠️ AI 매칭 실패 · 기본 매칭으로 전환합니다 (" + String(e.message || e) + ")");
+      } finally {
+        if (rev === revision) busy(false);
+      }
+    }
     const rows=topicMode()?[input]:splitEntries(input,section);
     if(rows.length<=1&&!v.length){
       const t=read("note-zh")?read("note-input-type"):read("note-pinyin")?"pinyin":"ko";
@@ -2744,7 +2807,7 @@
       const exampleZh = document.getElementById("note-example-zh").value.trim();
       const example = document.getElementById("note-example").value.trim();
       if(!source.trim()&&!zh&&!(section==="표현 한 걸음 더"&&vocabRows(read("note-vocabulary")).length)){alert("중국어·한국어 뜻 또는 하단 단어를 입력하세요.");return;}
-      const extra={inputText:read("note-input")||zh||source,pattern:read("note-pattern"),context:read("note-context"),examplePinyin:read("note-example-pinyin"),supplementOrigin:supplementOrigin||"개인 입력 · 교재 원문 미확인",...(section==="표현 한 걸음 더"?{vocabulary:vocabRows(read("note-vocabulary"))}:{})};
+      const extra={inputText:read("note-input")||zh||source,pattern:read("note-pattern"),context:read("note-context"),examplePinyin:read("note-example-pinyin"),supplementOrigin:supplementOrigin||"개인 입력 · 교재 원문 미확인",...(section==="표현 한 걸음 더"||section==="고수가 되는 지름길"?{vocabulary:vocabRows(read("note-vocabulary"))}:{})};
       if (editingNoteId !== null) {
         studyNotes = studyNotes.map(n => n.id === editingNoteId ? { ...n, lesson, section, source, zh, pinyin, exampleZh, example, ...extra, ...(n.zh!==zh?{sourceVerified:false}:{}) } : n);
         document.getElementById("translate-status").textContent = "✅ 수정 완료!";
@@ -2978,6 +3041,26 @@
       `).join("")}</div>`;
     }
 
+    function shortcutHtml(n) {
+      const v = entryView(n);
+      const words = Array.isArray(n.vocabulary) ? n.vocabulary : [];
+      const title = n.patternTitle || "";
+      const desc = n.patternTitle ? (n.example || "") : (n.source && v.rows.length <= 1 ? n.source : "");
+      let html = "";
+      if (title || desc) {
+        html += `<div class="grm-block" style="margin-bottom:8px;">
+          ${title ? `<div class="grm-head"><span class="grm-num">❖</span><span class="grm-title">${escapeHtml(title)}</span></div>` : ""}
+          ${desc ? `<div class="grm-desc">${escapeHtml(desc)}</div>` : ""}
+          ${n.tip ? `<div class="grm-desc" style="padding-top:4px; border-top:1px dashed var(--border); color:var(--zh-text);"><strong>💡 Tip:</strong> ${escapeHtml(n.tip)}</div>` : ""}
+        </div>`;
+      }
+      html += v.rows.map((r, i) => rowHtml(r, i, false, true)).join("");
+      if (words.length) {
+        html += `<div class="note-extra"><strong>새 단어</strong>${words.map((r, i) => rowHtml(r, i, true)).join("")}</div>`;
+      }
+      return html || entriesHtml(n);
+    }
+
     const YG_MISSING_KEY = "ebs_yg_missing_v1";
     let ygMissingSet = new Set((() => { const d = loadJSON(YG_MISSING_KEY); return Array.isArray(d) ? d : []; })());
     window.toggleYgMissing = (e, kw) => {
@@ -3034,6 +3117,7 @@
         const badgeCls = n.section === "나만의 팁" ? "book" : (nLang === "en" ? "en" : nLang === "jp" ? "hold" : "zh");
         const isDialogue = n.section === "오늘의 대화" || n.section === "课文";
         const isGrammar = n.section === "어법 포인트" || n.section === "课文解说";
+        const isShortcut = n.section === "고수가 되는 지름길";
         const relatedHtml = getRelatedHtml(n);
         const hasSupplement = !!(n.pattern || n.context || relatedHtml);
         return `
@@ -3045,10 +3129,10 @@
               </span>
               <span class="course-meta">${escapeHtml(n.createdAt || "")}</span>
             </div>
-            ${topic?'<div class="note-zh '+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(shownZh)+'</div>'+(n.pinyin?'<div class="entry-reading '+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.pinyin)+'</div>':"")+(n.source?'<div class="entry-meaning '+(hideKo?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.source)+'</div>':""):isDialogue?dialogueHtml(n,ttsLang):isGrammar?grammarHtml(n,ttsLang):entriesHtml(n)}
+            ${topic?'<div class="note-zh '+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(shownZh)+'</div>'+(n.pinyin?'<div class="entry-reading '+(hideZh?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.pinyin)+'</div>':"")+(n.source?'<div class="entry-meaning '+(hideKo?"blur-hide":"")+'" data-reveal-entry>'+escapeHtml(n.source)+'</div>':""):isDialogue?dialogueHtml(n,ttsLang):isGrammar?grammarHtml(n,ttsLang):isShortcut?shortcutHtml(n):entriesHtml(n)}
             ${topic&&parts.bubble ? `<div class="topic-bubble ${hideZh?"blur-hide":""}" onclick="this.classList.toggle('revealed')">💬 ${escapeHtml(parts.bubble)}</div>` : ""}
             ${topic ? `<div class="note-extra"><strong>${isMidZh(n.lesson) ? "본문 해설 포인트" : "학습 목표"}</strong><div class="topic-goals">${goalRowsFor(n)?goalsHtml(goalRowsFor(n),true):parts.goals?escapeHtml(formatPlainGoals(parts.goals)):'<span class="course-meta">학습 목표 미등록 · 교재 확인 후 추가</span>'}</div></div>` : ""}
-            ${!topic && !more && !isGrammar && exText ? `<div class="note-extra" style="white-space:pre-wrap"><strong>예문 · 설명</strong>${n.supplementOrigin ? ` <span class="course-meta">· ${escapeHtml(n.supplementOrigin)}</span>` : ""}\n${escapeHtml(exText)}</div>` : ""}
+            ${!topic && !more && !isGrammar && !(isShortcut && n.patternTitle) && exText ? `<div class="note-extra" style="white-space:pre-wrap"><strong>예문 · 설명</strong>${n.supplementOrigin ? ` <span class="course-meta">· ${escapeHtml(n.supplementOrigin)}</span>` : ""}\n${escapeHtml(exText)}</div>` : ""}
             ${hasSupplement ? `<details class="note-extra note-supplement">
               <summary>보충 자료</summary>
               ${n.pattern ? `<div class="note-extra"><strong>문장 구조 · 보충</strong><div>${escapeHtml(n.pattern)}</div></div>` : ""}
