@@ -2599,6 +2599,9 @@
       "문법 / 표현":{"name":"문법 · 표현","purpose":"핵심 문형"},
       "나만의 팁":{"name":"나만의 팁","purpose":"개인 학습 메모"}
     };
+    let activeEnCourse = "all";
+    const EN_VOCAB_SECS = new Set(["핵심 어휘","핵심 단어","Key Expressions","POWER Expressions","Key Phrases"]);
+    const isVocabSec = s => s==="못 외운 단어"||s==="生词"||EN_VOCAB_SECS.has(s);
     const EN_COURSE_SECTIONS={
       "Easy Writing":["오늘의 주제","핵심 단어","주요 표현","오늘의 영작","나만의 팁"],
       "입이 트이는 영어":["오늘의 주제","Speech Practice","Key Expressions","Pattern Practice","Dialogue Practice","나만의 팁"],
@@ -2796,8 +2799,6 @@
     if(/\r?\n/.test(s)){
       return s.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
     }
-    const EN_VOCAB_SECS = new Set(["핵심 어휘","핵심 단어","Key Expressions","POWER Expressions","Key Phrases"]);
-    const isVocabSec = s => s==="못 외운 단어"||s==="生词"||EN_VOCAB_SECS.has(s);
     const delim=isVocabSec(section)?/\s+\/\s+|\s*·\s*/:/\s+\/\s+/;
     const a=s.split(delim).map(v=>v.trim()).filter(Boolean);
     if(a.length>1)return a;
@@ -3848,11 +3849,15 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
       const sameLang = exact.length ? exact : voices.filter(v => (v.lang || "").toLowerCase().startsWith(prefix));
       if (!sameLang.length) return null;
       if (prefix === "en") {
-        const preferred = ["Google US English", "Samantha", "Ava", "Allison", "Alex", "Microsoft Aria", "Microsoft Jenny", "Natural"];
+        const banned = /albert|grandpa|grandma|fred|ralph|bad news|bahh|bells|boing|bubbles|cellos|eddy|flo|good news|jester|junior|kathy|organ|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox/i;
+        const clean = sameLang.filter(v => !banned.test(v.name || ""));
+        const pool = clean.length ? clean : sameLang;
+        const preferred = ["Google US English", "Samantha", "Siri", "Ava", "Allison", "Karen", "Daniel", "Nicky", "Aaron", "Alex", "Microsoft Aria", "Microsoft Jenny", "Natural"];
         for (const p of preferred) {
-          const hit = sameLang.find(v => (v.name || "").includes(p));
+          const hit = pool.find(v => (v.name || "").toLowerCase().includes(p.toLowerCase()));
           if (hit) return hit;
         }
+        return pool.find(v => !v.localService) || pool[0];
       }
       return sameLang.find(v => !v.localService) || sameLang[0];
     }
@@ -3892,6 +3897,8 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
         if (token !== dialoguePlayToken || idx >= rows.length) return;
         const u = new SpeechSynthesisUtterance(rows[idx++]);
         u.lang = ttsLang;
+        const best = pickBestVoice(ttsLang);
+        if (best) u.voice = best;
         u.rate = rate;
         u.onend = () => { if (token === dialoguePlayToken) setTimeout(next, rate > 1 ? 220 : 350); };
         window.speechSynthesis.speak(u);
@@ -4194,7 +4201,6 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
       return set;
     }
 
-    let activeEnCourse = "all";
     document.getElementById("en-course-tabs")?.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-en-course]");
       if (!btn) return;
