@@ -2858,17 +2858,31 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
         N("note-pattern-desc").value = `‘${pattern}’ 표현을 다양한 상황에 응용한 패턴입니다.` + (koFirst ? ` (예: ${koFirst})` : "");
       }
       if (needVocab) {
-        const knownWords = [];
         const used = new Set([pattern]);
+        const stopWords = new Set(["我们","你们","他们","她们","这里","那里","这个","那个","什么","怎么","为什么","可以","应该","没有","不是","但是","因为","所以","如果","还是","已经","正在","一起","一下","一点","有点","非常","特别","一直","马上","刚才","现在","今天","明天","昨天"]);
+        const candWords = [];
         const joined = lines.join(" ");
-        for (const ex of examples) {
-          if (ex.zh && ex.zh.length >= 2 && ex.zh.length <= 4 && !used.has(ex.zh) && joined.includes(ex.zh)) {
-            used.add(ex.zh);
-            knownWords.push({ zh: ex.zh, pinyin: ex.pinyin || "", meaning: ex.meaning || "" });
-            if (knownWords.length >= 5) break;
+        if (typeof Intl !== "undefined" && Intl.Segmenter) {
+          const seg = new Intl.Segmenter("zh-CN", { granularity: "word" });
+          for (const { segment, isWordLike } of seg.segment(joined)) {
+            const w = segment.trim();
+            if (!isWordLike || w.length < 2 || w.length > 4 || !/^[\u4e00-\u9fff]+$/.test(w)) continue;
+            if (used.has(w) || stopWords.has(w) || w.includes(pattern) || pattern.includes(w)) continue;
+            used.add(w);
+            candWords.push(w);
+            if (candWords.length >= 5) break;
           }
         }
-        if (knownWords.length) N("note-vocabulary").value = vocabToText(knownWords);
+        if (candWords.length) {
+          const resolved = await Promise.all(candWords.map(async w => {
+            const [pyStr, koStr] = await Promise.all([
+              pronunciation(w).catch(() => ""),
+              translate(w, "zh-CN", "ko").catch(() => "")
+            ]);
+            return { zh: w, pinyin: pyStr, meaning: koStr };
+          }));
+          N("note-vocabulary").value = vocabToText(resolved.filter(x => x.zh));
+        }
       }
       persistDraft();
       if (force) status("✅ 예문에서 패턴 제목·설명·핵심 단어를 자동 채웠습니다.");
