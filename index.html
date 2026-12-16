@@ -1083,6 +1083,8 @@
           <button class="pill" id="btn-today-only" type="button">📅 오늘 표현만</button>
           <button class="btn-ghost" id="btn-hide-zh">🙈 중국어 가리기</button>
           <button class="btn-ghost" id="btn-hide-ko">🙈 뜻 가리기</button>
+          <button class="btn-ghost" id="btn-mp3-folder" type="button" title="로컬 EBS MP3 폴더를 선택하면 오늘의 대화에 원어민 음원이 자동 연결됩니다">🎵 MP3 연결</button>
+          <input type="file" id="mp3-folder-input" webkitdirectory multiple accept="audio/*" hidden />
         </div>
       </div>
 
@@ -3208,12 +3210,16 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
         `;
       }).join("");
       const modeTip = mode === "ko-only" ? `<div class="dlg-hint">💡 한국어 해석을 보고 먼저 중국어로 말해본 뒤, 흐린 말풍선을 눌러 정답을 확인하세요.</div>` : (mode === "hide-a" || mode === "hide-b") ? `<div class="dlg-hint">💡 가려진 역할의 대사를 직접 말해보고 클릭해 확인하세요.</div>` : "";
+      const mp3Hit = findMp3ForLesson(n.lesson);
+      const mp3Html = mp3Hit ? `<div style="margin:6px 0 8px;padding:6px 8px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);"><div class="course-meta" style="margin-bottom:4px;">🎵 원어민 MP3 · ${escapeHtml(mp3Hit.name)}</div><audio controls preload="none" src="${mp3Hit.url}" style="width:100%;height:32px;"></audio></div>` : "";
       return `
         <div class="dlg-toolbar">
           ${modeBtns}
           <button type="button" class="dlg-mode-btn" onclick="playFullDialogue('${escapeHtml(n.id)}','${ttsLang}', 0.88)">🎧 전체 듣기</button>
           <button type="button" class="dlg-mode-btn" onclick="playFullDialogue('${escapeHtml(n.id)}','${ttsLang}', 1.15)" title="원어민 자연 속도(1.15x)">⚡ 원어민 속도</button>
+          ${!mp3Hit ? `<button type="button" class="dlg-mode-btn" onclick="document.getElementById('mp3-folder-input').click()" title="내 PC의 MP3 폴더 연결">🎵 MP3</button>` : ""}
         </div>
+        ${mp3Html}
         ${modeTip}
         <div class="dlg-chat">${turns}</div>
       `;
@@ -3546,6 +3552,32 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
     document.getElementById("btn-today-only")?.addEventListener("click", (e) => {
       todayOnly = !todayOnly;
       e.target.classList.toggle("active", todayOnly);
+      renderNotes();
+    });
+    const mp3Registry = [];
+    function findMp3ForLesson(lesson) {
+      if (!mp3Registry.length || !lesson) return null;
+      const m = String(lesson).match(/(초급|중급).*?(\d+)월\s*(\d+)강/);
+      if (!m) return null;
+      const level = m[1] === "중급" ? "ch2" : "ch1";
+      const mon = String(Number(m[2])).padStart(2, "0");
+      const num = String(Number(m[3])).padStart(2, "0");
+      const exact = mp3Registry.find(f => f.lower.includes(`${level}2026${mon}_${num}`) || (f.lower.includes(level) && f.lower.includes(mon) && f.lower.includes(`_${num}`)));
+      if (exact) return exact;
+      const byMonNum = mp3Registry.find(f => (f.lower.includes(`${mon}월`) || f.lower.includes(`26${mon}`) || f.lower.includes(`2026${mon}`)) && new RegExp(`(^|[^0-9])${num}([^0-9]|$)`).test(f.lower));
+      if (byMonNum) return byMonNum;
+      return mp3Registry.find(f => new RegExp(`(^|[^0-9])${num}(강)?\\.`).test(f.lower)) || null;
+    }
+    document.getElementById("btn-mp3-folder").addEventListener("click", () => {
+      document.getElementById("mp3-folder-input").click();
+    });
+    document.getElementById("mp3-folder-input").addEventListener("change", (e) => {
+      const files = [...(e.target.files || [])].filter(f => /\.(mp3|m4a|wav|ogg)$/i.test(f.name));
+      if (!files.length) return;
+      mp3Registry.forEach(x => { try { URL.revokeObjectURL(x.url); } catch {} });
+      mp3Registry.length = 0;
+      files.forEach(f => mp3Registry.push({ name: f.name, lower: (f.webkitRelativePath || f.name).toLowerCase(), url: URL.createObjectURL(f) }));
+      document.getElementById("btn-mp3-folder").textContent = `🎵 MP3 ${mp3Registry.length}개 연결됨`;
       renderNotes();
     });
     document.getElementById("btn-hide-zh").addEventListener("click", (e) => {
