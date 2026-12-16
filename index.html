@@ -765,12 +765,12 @@
     .dlg-py {font-size:.8rem;color:var(--muted);margin-top:2px;cursor:pointer;overflow-wrap:anywhere;}
 
     /* Weekly Routine Visual Timeline */
-    .tl-box {position:relative;height:340px;margin:6px 0 8px;padding-left:38px;border-radius:10px;background:var(--surface-2);border:1px dashed var(--border-strong);overflow:hidden;}
+    .tl-box {position:relative;height:520px;margin:6px 0 8px;padding-left:42px;border-radius:10px;background:var(--surface-2);border:1px dashed var(--border-strong);overflow:visible;}
     .tl-hour {position:absolute;left:0;right:0;border-top:1px solid var(--border);pointer-events:none;}
-    .tl-hour-lbl {position:absolute;left:4px;top:-7px;font-size:.66rem;font-weight:700;color:var(--muted);background:var(--surface-2);padding:0 2px;}
-    .tl-now {position:absolute;left:34px;right:0;border-top:2px solid #dc2626;z-index:4;pointer-events:none;}
+    .tl-hour-lbl {position:absolute;left:4px;top:-7px;font-size:.68rem;font-weight:700;color:var(--muted);background:var(--surface-2);padding:0 2px;}
+    .tl-now {position:absolute;left:38px;right:0;border-top:2px solid #dc2626;z-index:4;pointer-events:none;}
     .tl-now-tag {position:absolute;right:4px;top:-15px;font-size:.62rem;font-weight:800;color:#fff;background:#dc2626;padding:1px 5px;border-radius:4px;}
-    .tl-block {position:absolute;left:40px;right:6px;border-radius:8px;padding:4px 8px;font-size:.76rem;line-height:1.25;border:1px solid var(--border-strong);overflow:hidden;cursor:pointer;z-index:2;transition:transform .12s,box-shadow .12s;}
+    .tl-block {position:absolute;left:44px;right:6px;min-height:42px;border-radius:8px;padding:6px 9px;font-size:.78rem;line-height:1.35;border:1px solid var(--border-strong);cursor:pointer;z-index:2;transition:transform .12s,box-shadow .12s;}
     .tl-block:hover {z-index:5;box-shadow:0 3px 10px rgba(0,0,0,.14);transform:translateY(-1px);}
     .tl-block.zh {background:var(--zh-bg);border-left:4px solid var(--zh);color:var(--text);}
     .tl-block.en {background:var(--en-bg,rgba(37,99,235,.1));border-left:4px solid var(--en);color:var(--text);}
@@ -778,8 +778,8 @@
     .tl-block.done-slot {opacity:.72;text-decoration:line-through;}
     .tl-block.missed-slot {background:#d6d3cd;border-left-color:#78716c;opacity:.68;}
     body.dark .tl-block.missed-slot {background:#2b3038;}
-    .tl-block-time {font-size:.66rem;font-weight:800;color:var(--muted);}
-    .tl-block-title {font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .tl-block-time {font-size:.68rem;font-weight:800;color:var(--muted);margin-bottom:2px;}
+    .tl-block-title {font-weight:800;white-space:normal;word-break:keep-all;}
     .tl-free-wrap {margin-top:6px;padding-top:6px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:5px;}
     .tl-free-label {font-size:.7rem;font-weight:800;color:var(--muted);}
 
@@ -1554,9 +1554,9 @@
               const prefix = st === "done" ? "✓ " : (st === "missed" ? "⏸ " : "");
               const clickAttr = s._isCal ? "" : `onclick="cycleSlotStatus('${s._sk}')"`;
               const topPct = toPct(s._r.start);
-              const hPct = Math.max(9.5, toPct(s._r.end) - topPct);
+              const minHPct = Math.max(8, toPct(s._r.end) - topPct);
               return `
-                <div class="tl-block ${s.type} ${cls}" style="top:${topPct}%;height:${hPct}%;" ${clickAttr} title="${escapeHtml((s.time||"") + " · " + s.title + (s.desc ? " — " + s.desc : ""))}">
+                <div class="tl-block ${s.type} ${cls}" style="top:${topPct}%;min-height:${minHPct}%;" ${clickAttr} title="${escapeHtml((s.time||"") + " · " + s.title + (s.desc ? " — " + s.desc : ""))}">
                   <div class="tl-block-time">${escapeHtml(s.time||"")}</div>
                   <div class="tl-block-title">${prefix}${escapeHtml(s.title)}</div>
                 </div>
