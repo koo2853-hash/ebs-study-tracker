@@ -2961,6 +2961,8 @@ ${rawInput}`;
         const exText=more?"":[n.exampleZh,n.examplePinyin,topic&&parts.oldGoals?"":n.example].filter(Boolean).join("\n");
         const badgeCls = n.section === "나만의 팁" ? "book" : (nLang === "en" ? "en" : nLang === "jp" ? "hold" : "zh");
         const isDialogue = n.section === "오늘의 대화" || n.section === "课文";
+        const relatedHtml = getRelatedHtml(n);
+        const hasSupplement = !!(n.pattern || n.context || relatedHtml);
         return `
           <article class="note-card ${more?"more-card":""} ${nLang === "jp" ? "is-held" : ""}">
             <div class="note-card-head">
@@ -2974,13 +2976,12 @@ ${rawInput}`;
             ${topic&&parts.bubble ? `<div class="topic-bubble ${hideZh?"blur-hide":""}" onclick="this.classList.toggle('revealed')">💬 ${escapeHtml(parts.bubble)}</div>` : ""}
             ${topic ? `<div class="note-extra"><strong>${isMidZh(n.lesson) ? "본문 해설 포인트" : "학습 목표"}</strong><div class="topic-goals">${goalRowsFor(n)?goalsHtml(goalRowsFor(n),true):parts.goals?escapeHtml(parts.goals):'<span class="course-meta">학습 목표 미등록 · 교재 확인 후 추가</span>'}</div></div>` : ""}
             ${!topic && !more && exText ? `<div class="note-extra" style="white-space:pre-wrap"><strong>예문 · 설명</strong>${n.supplementOrigin ? ` <span class="course-meta">· ${escapeHtml(n.supplementOrigin)}</span>` : ""}\n${escapeHtml(exText)}</div>` : ""}
-            <details class="note-extra note-supplement">
+            ${hasSupplement ? `<details class="note-extra note-supplement">
               <summary>보충 자료</summary>
-              ${n.sourceVerified===true&&n.pdfFilename&&n.pdfPage?'<div class="course-meta">'+escapeHtml(n.pdfFilename)+' · PDF '+escapeHtml(n.pdfPage)+'쪽</div>':'<div class="course-meta">교재 원문 대조 전 · 기존/개인 학습 노트</div>'}
               ${n.pattern ? `<div class="note-extra"><strong>문장 구조 · 보충</strong><div>${escapeHtml(n.pattern)}</div></div>` : ""}
               ${n.context ? `<div class="note-extra"><strong>사용 맥락 · 보충</strong><div>${escapeHtml(n.context)}</div></div>` : ""}
-              ${getRelatedHtml(n)}
-            </details>
+              ${relatedHtml}
+            </details>` : ""}
             <div class="note-actions">
               <button class="link-btn ${isNoteEssential(n.id) ? "is-essential" : ""}" type="button" onclick="toggleEssential('${escapeHtml(n.id)}')" title="누적 복습 필수 표현 지정">${isNoteEssential(n.id) ? "⭐ 필수" : "☆ 선택"}</button>
               ${shownZh ? `<button class="link-btn" onclick="speakZh('${escapeHtml(shownZh).replace(/'/g, "\\'")}', '${ttsLang}')">🔊 발음</button>` : ""}
