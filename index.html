@@ -981,6 +981,11 @@
           <div><label class="field-label" id="note-pinyin-label" for="note-pinyin">병음 · 성조</label><textarea class="form-input" id="note-pinyin" rows="1" placeholder="자동 매칭 또는 직접 입력"></textarea></div>
           <div><label class="field-label" id="note-source-label" for="note-source">한국어 뜻</label><textarea class="form-input" id="note-source" rows="1" placeholder="자동 매칭 또는 직접 입력"></textarea></div>
         </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin:-4px 0 10px;">
+          <button class="dlg-mode-btn" type="button" onclick="swapNoteFields('note-zh','note-pinyin')" title="중국어 칸과 병음 칸 내용 맞바꾸기">⇄ 중국어 ↔ 병음</button>
+          <button class="dlg-mode-btn" type="button" onclick="swapNoteFields('note-zh','note-source')" title="중국어 칸과 한국어 뜻 칸 내용 맞바꾸기">⇄ 중국어 ↔ 한국어</button>
+          <button class="dlg-mode-btn" type="button" onclick="swapNoteFields('note-pinyin','note-source')" title="병음 칸과 한국어 뜻 칸 내용 맞바꾸기">⇄ 병음 ↔ 한국어</button>
+        </div>
         <div id="note-topic-fields">
           <div style="margin-bottom:10px"><label class="field-label" for="note-topic-bubble">말풍선 (선택)</label><input id="note-topic-bubble" class="form-input" placeholder="교재 말풍선 원문"/></div>
           <div style="margin-bottom:10px"><label class="field-label" for="note-learning-goals">학습 목표</label><textarea id="note-learning-goals" class="form-input" rows="3" placeholder="한 줄에 한 목표 (예: 泡: 물에 담그다 / 合适: 알맞다, 적합하다)"></textarea><div class="course-meta" style="margin-top:3px">한 줄에 하나씩 입력하면 6월 1강처럼 ▶ 목록으로 깔끔하게 표시됩니다.</div><button class="btn-secondary" id="btn-match-goals" type="button" style="margin-top:6px">학습 목표 자동 매칭</button><div id="note-goal-preview" hidden aria-live="polite" style="margin-top:4px"></div></div>
@@ -1993,10 +1998,30 @@
     }
 
 
+    function lessonSortKey(lesson) {
+      const s = String(lesson || "");
+      const is12 = s.includes("12월") ? 0 : 1;
+      const numMatch = s.match(/(\d+)\s*강/);
+      const num = numMatch ? Number(numMatch[1]) : 999;
+      const coursePrefix = s.replace(/\s*\d+\s*강.*$/, "");
+      return `${is12}_${coursePrefix}_${String(num).padStart(3, "0")}`;
+    }
+    const SECTION_SORT_ORDER = [
+      "오늘의 주제", "못 외운 단어", "生词", "핵심 어휘", "단어 / 한자",
+      "오늘의 대화", "课文", "본문 / 대화", "오늘의 회화",
+      "어법 포인트", "课文解说", "핵심 표현 / 영작", "문법 / 표현",
+      "고수가 되는 지름길", "표현 한 걸음 더", "怎么说? 这么说!", "心灵鸡汤", "나만의 팁"
+    ];
+    function sectionSortIdx(sec) {
+      const i = SECTION_SORT_ORDER.indexOf(sec);
+      return i < 0 ? 99 : i;
+    }
+
     function populateLessonFilter() {
       const sel = document.getElementById("note-lesson-filter");
       if (!sel) return;
-      const lessons = [...new Set(studyNotes.filter(n => getNoteLang(n.lesson) === activeNoteLang).map(n => n.lesson))];
+      const lessons = [...new Set(studyNotes.filter(n => getNoteLang(n.lesson) === activeNoteLang).map(n => n.lesson))]
+        .sort((a, b) => lessonSortKey(a).localeCompare(lessonSortKey(b)));
       if(activeNoteLesson!=="all"&&!lessons.includes(activeNoteLesson))activeNoteLesson="all";
       sel.innerHTML = `<option value="all">전체 회차 (${lessons.length}개)</option>` +
         lessons.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join("");
@@ -2591,6 +2616,17 @@
     return html;
   }
 
+    window.swapNoteFields = (idA, idB) => {
+      const a = N(idA), b = N(idB);
+      if (!a || !b) return;
+      const tmp = a.value;
+      a.value = b.value;
+      b.value = tmp;
+      if (idA === "note-zh" || idB === "note-zh") N("note-input").value = N("note-zh").value.trim();
+      dirtyInput = false;
+      persistDraft();
+      status("⇄ 입력 칸 위치를 맞바꾸었습니다.");
+    };
     N("btn-translate").addEventListener("click",matchPrimary);
     N("btn-match-goals").addEventListener("click",matchLearningGoals);
     N("btn-match-example").addEventListener("click",exampleMatch);
@@ -2973,6 +3009,10 @@
         const q = noteSearchQuery.toLowerCase();
         const matchQ = !q || [n.lesson,n.section,SECTION_LABELS[n.section]?.name,SECTION_LABELS[n.section]?.purpose,n.source,n.zh,n.pinyin,n.example,n.exampleZh,n.examplePinyin,n.pattern,n.context,n.keyword,n.inputText,n.learningGoals,...(goalRowsFor(n)||[]).flatMap(r=>[r.zh,r.pinyin,r.meaning,r.english]),n.topicBubble,vocabToText(n.vocabulary)].some(v=>String(v||"").toLowerCase().includes(q));
         return matchLang && matchSec && matchLesson && matchToday && matchQ;
+      }).sort((a, b) => {
+        const lk = lessonSortKey(a.lesson).localeCompare(lessonSortKey(b.lesson));
+        if (lk !== 0) return lk;
+        return sectionSortIdx(a.section) - sectionSortIdx(b.section);
       });
       if (!filtered.length) {
         const emptyHint = todayOnly ? `오늘(${todayIso}) 작성한 학습 노트가 아직 없습니다.` : activeNoteLang === "zh_basic" ? "조건에 맞는 초급 중국어 학습 노트가 없습니다." : activeNoteLang === "zh_mid" ? "조건에 맞는 중급 중국어 학습 노트가 없습니다." : activeNoteLang === "en" ? "아직 등록된 영어 학습 노트가 없습니다. 위 입력창에서 첫 노트를 추가해 보세요!" : "아직 등록된 일본어 학습 노트가 없습니다. (현재 보류 상태 · 필요 시 위 입력창에서 추가 가능)";
