@@ -772,16 +772,18 @@
     @media (max-width: 720px) {
       .header-inner {padding:10px 12px;gap:8px;flex-direction:column;align-items:stretch;}
       .brand {justify-content:space-between;width:100%;}
-      .tabs {width:100%;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:2px;gap:4px;}
+      .tabs {width:100%;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;gap:4px;}
+      .tabs::-webkit-scrollbar, #note-lang-tabs::-webkit-scrollbar, #note-section-filters::-webkit-scrollbar {display:none;}
       .tab-btn {padding:6px 10px;font-size:.8rem;white-space:nowrap;flex-shrink:0;}
       .header-actions {justify-content:flex-end;width:100%;}
       main {padding:12px 10px 40px;}
-      .toolbar {gap:6px;}
-      .filter-group {width:100%;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:2px;}
-      .pill {white-space:nowrap;flex-shrink:0;font-size:.78rem;padding:5px 10px;}
+      .toolbar {gap:8px;flex-direction:column;align-items:stretch;}
+      #note-lang-tabs, #note-section-filters {width:100%;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;}
+      .filter-group {width:100%;flex-wrap:wrap;overflow-x:visible;gap:6px;}
+      .pill, .btn-ghost, .btn-secondary {white-space:nowrap;flex-shrink:0;font-size:.78rem;padding:6px 10px;}
       .section-purpose {flex-shrink:0;min-width:max-content;}
       .note-list, .summary-grid, .schedule-grid, .guide-grid, .form-row {grid-template-columns:1fr!important;}
-      #note-lesson-filter, #note-search {width:100%!important;flex:1 1 120px;}
+      #note-lesson-filter, #note-search {width:auto!important;flex:1 1 46%!important;min-width:130px!important;}
       .note-card {padding:12px;}
       .rev-actions {flex-direction:column;}
       .rev-btn {width:100%;}
