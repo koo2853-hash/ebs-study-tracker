@@ -1023,7 +1023,11 @@
           <button class="btn-ghost" id="btn-edit-existing-topic" type="button" hidden>기존 메인 페이지 수정</button>
         </div>
         <div id="note-shortcut-fields" hidden style="margin-bottom:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);">
-          <div style="margin-bottom:8px"><label class="field-label" for="note-pattern-title">❖ 패턴 제목 (고수가 되는 지름길)</label><input id="note-pattern-title" class="form-input" placeholder="예: 시간 표현, 임박태 표현 ‘快…了’"/></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+            <label class="field-label" for="note-pattern-title" style="margin:0;">❖ 패턴 제목 (고수가 되는 지름길)</label>
+            <button type="button" class="dlg-mode-btn" id="btn-auto-shortcut">✨ 위 예문에서 패턴·단어 자동 채우기</button>
+          </div>
+          <div style="margin-bottom:8px"><input id="note-pattern-title" class="form-input" placeholder="자동 매칭 시 위 예문에서 자동 추출됩니다"/></div>
           <div style="margin-bottom:8px"><label class="field-label" for="note-pattern-desc">패턴 설명</label><textarea id="note-pattern-desc" class="form-input" rows="2" placeholder="이 패턴의 핵심 원리와 사용법을 간단히 적어주세요."></textarea></div>
           <div><label class="field-label" for="note-pattern-tip">💡 Tip (선택)</label><input id="note-pattern-tip" class="form-input" placeholder="주의할 점이나 예외 규칙 (없으면 비워두기)"/></div>
         </div>
@@ -2689,6 +2693,7 @@
           N("note-source").value = aiRes.meaning;
           N("note-input").value = input;
           dirtyInput = false; lastMatch = signature();
+          if (section === "고수가 되는 지름길") await autoFillShortcutFromExamples(false);
           status("✅ AI 문맥 매칭 완료");
           detail("Gemini AI가 위·아래 줄 문맥을 함께 분석해 한자·병음·뜻을 변환했습니다.");
           checkContext();
@@ -2725,6 +2730,7 @@
       if(rev!==revision)return;
       N("note-zh").value=results.map(x=>x.zh).join("\n");N("note-pinyin").value=results.map(x=>x.pinyin||"").join("\n");N("note-source").value=results.map(x=>x.meaning||"").join("\n");
       N("note-vocabulary").value=vocabToText(words);N("note-input").value=input;N("note-input-type").value="auto";dirtyInput=false;lastMatch=signature();
+      if(section==="고수가 되는 지름길")await autoFillShortcutFromExamples(false);
       const bad=[...results,...words].filter(x=>x.unresolved||!x.pinyin||!x.meaning).length;
       const inferred=[...results,...words].some(x=>x.candidateBased);
       const reasons=[...new Set([...results,...words].map(x=>x.reason).filter(Boolean))];
@@ -2783,6 +2789,90 @@
       status("⇄ 입력 칸 위치를 맞바꾸었습니다.");
     };
     N("btn-translate").addEventListener("click",matchPrimary);
+    N("btn-auto-shortcut").addEventListener("click", () => autoFillShortcutFromExamples(true));
+    async function autoFillShortcutFromExamples(force = false) {
+      const zhText = read("note-zh"), koText = read("note-source");
+      if (!zhText) { if (force) status("먼저 위 패턴 예문을 입력해 주세요."); return; }
+      const lines = zhText.split(/\r?\n/).map(s => s.trim()).filter(s => H.test(s));
+      if (!lines.length) return;
+      const needTitle = force || !read("note-pattern-title");
+      const needDesc = force || !read("note-pattern-desc");
+      const needTip = force || !read("note-pattern-tip");
+      const needVocab = force || !read("note-vocabulary");
+      if (!needTitle && !needDesc && !needTip && !needVocab) return;
+
+      if (getGeminiKey()) {
+        try {
+          if (force) status("✨ AI가 예문에서 패턴·설명·팁·새 단어를 추출 중...");
+          const prompt = `다음 EBS 초급 중국어 '고수가 되는 지름길' 예문들을 분석해서 반드시 JSON으로만 답하세요.
+예문(중국어):
+${zhText}
+예문(한국어):
+${koText}
+
+JSON 형식:
+{"patternTitle":"핵심 패턴 제목 (예: 임박태 표현 ‘快…了’)","patternDesc":"이 패턴의 핵심 원리와 쓰임을 한국어 1~2문장으로","tip":"주의할 점이나 예외 규칙 1문장 (없으면 빈 문자열)","vocabulary":[{"zh":"새 단어","pinyin":"성조 병음","meaning":"한국어 뜻"}]}
+vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단어 2~5개만 뽑으세요.`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(getGeminiKey())}`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, responseMimeType: "application/json" } })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            const p = JSON.parse(txt.replace(/^```json\s*|\s*```$/g, "").trim());
+            if (needTitle && p.patternTitle) N("note-pattern-title").value = String(p.patternTitle).trim();
+            if (needDesc && p.patternDesc) N("note-pattern-desc").value = String(p.patternDesc).trim();
+            if (needTip && p.tip) N("note-pattern-tip").value = String(p.tip).trim();
+            if (needVocab && Array.isArray(p.vocabulary) && p.vocabulary.length) {
+              N("note-vocabulary").value = p.vocabulary.map(w => `${w.zh || ""} | ${w.pinyin || ""} | ${w.meaning || ""}`).join("\n");
+            }
+            persistDraft();
+            if (force) status("✅ AI 패턴·설명·팁·새 단어 자동 추출 완료");
+            return;
+          }
+        } catch {}
+      }
+
+      // Local smart extractor (no API key needed)
+      const countMap = new Map();
+      const stop = new Set(["我","你","他","她","们","的","了","吗","呢","吧","啊","在","是","不","没","有","这","那","一","个","很","也","都","就","要","去","来","和","跟","给","上","下","里","说","看","吃","喝","做"]);
+      for (const line of lines) {
+        const clean = line.replace(/[^\u4e00-\u9fff]/g, "");
+        const seenLine = new Set();
+        for (let len = 2; len <= Math.min(4, clean.length); len++) {
+          for (let i = 0; i <= clean.length - len; i++) {
+            const sub = clean.slice(i, i + len);
+            if ([...sub].every(c => stop.has(c))) continue;
+            seenLine.add(sub);
+          }
+        }
+        for (const sub of seenLine) countMap.set(sub, (countMap.get(sub) || 0) + 1);
+      }
+      const repeated = [...countMap.entries()].filter(([, c]) => c >= Math.min(2, lines.length)).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length);
+      const pattern = repeated.length ? repeated[0][0] : (lines[0].replace(/[^\u4e00-\u9fff]/g, "").slice(0, 4) || "핵심 패턴");
+      const patPy = await pronunciation(pattern).catch(() => "");
+      if (needTitle) N("note-pattern-title").value = patPy ? `핵심 패턴 ‘${pattern}(${patPy})’` : `핵심 패턴 ‘${pattern}’`;
+      if (needDesc) {
+        const koFirst = koText.split(/\r?\n/).map(s => s.trim()).filter(Boolean)[0] || "";
+        N("note-pattern-desc").value = `‘${pattern}’ 표현을 다양한 상황에 응용한 패턴입니다.` + (koFirst ? ` (예: ${koFirst})` : "");
+      }
+      if (needVocab) {
+        const knownWords = [];
+        const used = new Set([pattern]);
+        const joined = lines.join(" ");
+        for (const ex of examples) {
+          if (ex.zh && ex.zh.length >= 2 && ex.zh.length <= 4 && !used.has(ex.zh) && joined.includes(ex.zh)) {
+            used.add(ex.zh);
+            knownWords.push({ zh: ex.zh, pinyin: ex.pinyin || "", meaning: ex.meaning || "" });
+            if (knownWords.length >= 5) break;
+          }
+        }
+        if (knownWords.length) N("note-vocabulary").value = vocabToText(knownWords);
+      }
+      persistDraft();
+      if (force) status("✅ 예문에서 패턴 제목·설명·핵심 단어를 자동 채웠습니다.");
+    }
     N("btn-quick-lookup").addEventListener("click", runQuickLookup);
     N("quick-lookup-input").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runQuickLookup(); } });
     async function runQuickLookup() {
