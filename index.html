@@ -2279,7 +2279,7 @@
       N("note-source-label").textContent=s==="어법 포인트"?"어법 설명 (슬래시 / 로 구분)":"한국어 뜻";
       N("btn-translate").textContent=topic?"제목·목표 자동 매칭":"자동 매칭";
       N("note-vocabulary-fields").hidden=s!=="표현 한 걸음 더"&&!shortcut&&s!=="어법 포인트"&&s!=="못 외운 단어";
-      if(N("btn-auto-vocab"))N("btn-auto-vocab").hidden=s!=="어법 포인트"&&!shortcut;
+      if(N("btn-auto-vocab"))N("btn-auto-vocab").hidden=s!=="어법 포인트"&&!shortcut&&s!=="표현 한 걸음 더";
       if(N("note-vocabulary-label"))N("note-vocabulary-label").textContent=s==="못 외운 단어"?"📻 라디오 추가 단어 (선택)":s==="어법 포인트"?"새 단어 · 어법 예문 단어 (선택)":shortcut?"새 단어 · 핵심 어휘 (선택)":"단어 (표현 한 걸음 더 하단)";
       N("note-extra-label").textContent=s==="어법 포인트"?"어법별 예문 (줄바꿈으로 1번·2번 어법 구분)":shortcut?"추가 메모 · 유사 표현 (선택)":"추가 설명 · 응용 예문 (선택)";
       if(topic)N("note-expression-fields").open=false;
@@ -2700,6 +2700,7 @@
           N("note-input").value = input;
           dirtyInput = false; lastMatch = signature();
           if (section === "고수가 되는 지름길") await autoFillShortcutFromExamples(false);
+          else if (section === "어법 포인트" || section === "표현 한 걸음 더") await autoFillGrammarVocab(false);
           else if (section === "어법 포인트") await autoFillGrammarVocab(false);
           status("✅ AI 문맥 매칭 완료");
           detail("Gemini AI가 위·아래 줄 문맥을 함께 분석해 한자·병음·뜻을 변환했습니다.");
@@ -2738,6 +2739,7 @@
       N("note-zh").value=results.map(x=>x.zh).join("\n");N("note-pinyin").value=results.map(x=>x.pinyin||"").join("\n");N("note-source").value=results.map(x=>x.meaning||"").join("\n");
       N("note-vocabulary").value=vocabToText(words);N("note-input").value=input;N("note-input-type").value="auto";dirtyInput=false;lastMatch=signature();
       if(section==="고수가 되는 지름길")await autoFillShortcutFromExamples(false);
+      else if(section==="어법 포인트"||section==="표현 한 걸음 더")await autoFillGrammarVocab(false);
       else if(section==="어법 포인트")await autoFillGrammarVocab(false);
       const bad=[...results,...words].filter(x=>x.unresolved||!x.pinyin||!x.meaning).length;
       const inferred=[...results,...words].some(x=>x.candidateBased);
