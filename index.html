@@ -989,6 +989,15 @@
           </div>
         </div>
         <div id="note-lesson-progress" style="display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:-4px 0 10px; font-size:0.78rem; color:var(--muted);"></div>
+        <details id="quick-lookup-box" style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);">
+          <summary style="cursor:pointer;font-size:0.84rem;font-weight:700;color:var(--ink);">🔍 병음·한국어 빠른 조회 → 노트에 바로 추가</summary>
+          <div class="translate-row" style="margin-top:8px;">
+            <input class="form-input" id="quick-lookup-input" type="text" placeholder="병음(예: pao, heshi) 또는 한국어(예: 물에 담그다) 입력 후 Enter" style="flex:1;min-width:140px;"/>
+            <button class="btn-secondary" id="btn-quick-lookup" type="button">조회</button>
+          </div>
+          <div id="quick-lookup-status" class="course-meta" style="margin-top:4px;"></div>
+          <div id="quick-lookup-results" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;"></div>
+        </details>
         <input type="hidden" id="note-input"/>
         <div style="margin-bottom:10px">
           <label class="field-label" id="note-zh-label" for="note-zh">교재 제목</label>
@@ -2774,6 +2783,77 @@
       status("⇄ 입력 칸 위치를 맞바꾸었습니다.");
     };
     N("btn-translate").addEventListener("click",matchPrimary);
+    N("btn-quick-lookup").addEventListener("click", runQuickLookup);
+    N("quick-lookup-input").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runQuickLookup(); } });
+    async function runQuickLookup() {
+      const q = read("quick-lookup-input");
+      const st = N("quick-lookup-status"), resBox = N("quick-lookup-results");
+      if (!q) { st.textContent = "병음이나 한국어를 입력하세요."; resBox.innerHTML = ""; return; }
+      st.textContent = "조회 중..."; resBox.innerHTML = "";
+      try {
+        const t = detect(q, "auto");
+        const items = [];
+        const seen = new Set();
+        const pushItem = (zh, pinyin, meaning) => {
+          if (!zh || seen.has(zh)) return;
+          seen.add(zh);
+          items.push({ zh, pinyin: pinyin || "", meaning: meaning || "" });
+        };
+        if (t === "pinyin" || t === "ambiguous") {
+          for (const k of exactPy(q).slice(0, 4)) pushItem(k.zh, k.pinyin, k.meaning);
+          const rp = await resolvePinyin(q).catch(() => null);
+          if (rp && rp.zh) pushItem(rp.zh, rp.pinyin, rp.meaning);
+          const dict = await dictionaryCandidates(q).catch(() => []);
+          for (const d of dict.slice(0, 6)) {
+            if (seen.has(d.zh)) continue;
+            const ko = await translate(d.zh, "zh-CN", "ko").catch(() => d.gloss || "");
+            const pyStr = await pronunciation(d.zh).catch(() => d.pinyin || "");
+            pushItem(d.zh, pyStr, ko);
+            if (items.length >= 6) break;
+          }
+        } else if (t === "zh") {
+          const r = await resolveEntry(q, "", "", "zh");
+          pushItem(r.zh, r.pinyin, r.meaning);
+        } else {
+          const r = await resolveEntry(q, "", "", t === "en" ? "en" : "ko");
+          if (r && r.zh) pushItem(r.zh, r.pinyin, r.meaning || q);
+        }
+        if (!items.length) { st.textContent = "일치하는 표현을 찾지 못했습니다."; return; }
+        st.textContent = `조회 결과 ${items.length}개 · 원하는 항목을 눌러 노트에 추가하세요.`;
+        const sec = read("note-section");
+        const showVocabBtn = sec === "표현 한 걸음 더" || sec === "고수가 되는 지름길";
+        resBox.innerHTML = items.map((it, idx) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--border);font-size:0.84rem;">
+            <div><strong>${escapeHtml(it.zh)}</strong> <span class="course-meta">${escapeHtml(it.pinyin)}</span> · ${escapeHtml(it.meaning)}</div>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="dlg-mode-btn" data-ql-add="${idx}">+ 본문 추가</button>
+              ${showVocabBtn ? `<button type="button" class="dlg-mode-btn" data-ql-vocab="${idx}">+ 하단 단어</button>` : ""}
+            </div>
+          </div>
+        `).join("");
+        const appendLine = (id, val) => {
+          const el = N(id); if (!el) return;
+          const cur = el.value.trim();
+          el.value = cur ? cur + "\n" + val : val;
+        };
+        resBox.querySelectorAll("[data-ql-add]").forEach(btn => btn.addEventListener("click", () => {
+          const it = items[Number(btn.dataset.qlAdd)]; if (!it) return;
+          appendLine("note-zh", it.zh);
+          appendLine("note-pinyin", it.pinyin);
+          appendLine("note-source", it.meaning);
+          persistDraft();
+          st.textContent = `✅ '${it.zh}' 항목을 본문에 추가했습니다.`;
+        }));
+        resBox.querySelectorAll("[data-ql-vocab]").forEach(btn => btn.addEventListener("click", () => {
+          const it = items[Number(btn.dataset.qlVocab)]; if (!it) return;
+          appendLine("note-vocabulary", `${it.zh} | ${it.pinyin} | ${it.meaning}`);
+          persistDraft();
+          st.textContent = `✅ '${it.zh}' 항목을 하단 단어에 추가했습니다.`;
+        }));
+      } catch (e) {
+        st.textContent = "조회 실패 · " + String(e.message || e);
+      }
+    }
     N("btn-match-goals").addEventListener("click",matchLearningGoals);
     N("btn-match-example").addEventListener("click",exampleMatch);
     N("note-zh").addEventListener("keydown",e=>{if(e.key==="Enter"&&topicMode()&&!e.isComposing){e.preventDefault();matchPrimary();}});
