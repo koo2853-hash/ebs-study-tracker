@@ -764,6 +764,25 @@
     .dlg-zh {font-size:1rem;font-weight:800;line-height:1.42;color:var(--zh-text);cursor:pointer;overflow-wrap:anywhere;}
     .dlg-py {font-size:.8rem;color:var(--muted);margin-top:2px;cursor:pointer;overflow-wrap:anywhere;}
 
+    /* Weekly Routine Visual Timeline */
+    .tl-box {position:relative;height:340px;margin:6px 0 8px;padding-left:38px;border-radius:10px;background:var(--surface-2);border:1px dashed var(--border-strong);overflow:hidden;}
+    .tl-hour {position:absolute;left:0;right:0;border-top:1px solid var(--border);pointer-events:none;}
+    .tl-hour-lbl {position:absolute;left:4px;top:-7px;font-size:.66rem;font-weight:700;color:var(--muted);background:var(--surface-2);padding:0 2px;}
+    .tl-now {position:absolute;left:34px;right:0;border-top:2px solid #dc2626;z-index:4;pointer-events:none;}
+    .tl-now-tag {position:absolute;right:4px;top:-15px;font-size:.62rem;font-weight:800;color:#fff;background:#dc2626;padding:1px 5px;border-radius:4px;}
+    .tl-block {position:absolute;left:40px;right:6px;border-radius:8px;padding:4px 8px;font-size:.76rem;line-height:1.25;border:1px solid var(--border-strong);overflow:hidden;cursor:pointer;z-index:2;transition:transform .12s,box-shadow .12s;}
+    .tl-block:hover {z-index:5;box-shadow:0 3px 10px rgba(0,0,0,.14);transform:translateY(-1px);}
+    .tl-block.zh {background:var(--zh-bg);border-left:4px solid var(--zh);color:var(--text);}
+    .tl-block.en {background:var(--en-bg,rgba(37,99,235,.1));border-left:4px solid var(--en);color:var(--text);}
+    .tl-block.ballet {background:var(--surface);border-left:4px solid #8b5cf6;color:var(--text);cursor:default;}
+    .tl-block.done-slot {opacity:.72;text-decoration:line-through;}
+    .tl-block.missed-slot {background:#d6d3cd;border-left-color:#78716c;opacity:.68;}
+    body.dark .tl-block.missed-slot {background:#2b3038;}
+    .tl-block-time {font-size:.66rem;font-weight:800;color:var(--muted);}
+    .tl-block-title {font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .tl-free-wrap {margin-top:6px;padding-top:6px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:5px;}
+    .tl-free-label {font-size:.7rem;font-weight:800;color:var(--muted);}
+
     /* Cumulative Retrieval Review Quiz */
     .rev-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px;}
     .rev-stat {background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;}
@@ -1477,6 +1496,20 @@
         </div>
       `;
 
+      const parseTimeRange = (t) => {
+        const m = String(t || "").match(/(\d{1,2}):(\d{2})(?:\s*[~\-]\s*(\d{1,2}):(\d{2}))?/);
+        if (!m) return null;
+        const start = Number(m[1]) * 60 + Number(m[2]);
+        const end = m[3] != null ? Number(m[3]) * 60 + Number(m[4]) : start + 40;
+        return { start, end: Math.max(end, start + 30) };
+      };
+      const TL_START = 6 * 60, TL_END = 23 * 60, TL_SPAN = TL_END - TL_START;
+      const toPct = (mins) => Math.max(0, Math.min(100, ((mins - TL_START) / TL_SPAN) * 100));
+      const nowObj = new Date();
+      const nowMins = nowObj.getHours() * 60 + nowObj.getMinutes();
+      const nowLabel = `${String(nowObj.getHours()).padStart(2, "0")}:${String(nowObj.getMinutes()).padStart(2, "0")}`;
+      const hourTicks = [6, 9, 12, 15, 18, 21, 23];
+
       document.getElementById("schedule-grid").innerHTML = WEEKLY_SCHEDULE.map(d => {
         const syncedForDay = gcalEvents.filter(ev => ev.dayIndex === d.dayIndex);
         const baseSlots=d.slots.map((s,idx)=>({...s,_sk:weeklySlotKey(d,s,idx),_isCal:s.type==="ballet"})).filter(slot=>!slot._isCal||slot.time);
@@ -1491,27 +1524,64 @@
             _isCal: true
           }))
         ].sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+
+        const timed = [];
+        const flex = [];
+        mergedSlots.forEach(s => {
+          const r = parseTimeRange(s.time);
+          if (r) timed.push({ ...s, _r: r });
+          else flex.push(s);
+        });
+
+        const isToday = d.dayIndex === todayIdx;
+        const showNow = isToday && nowMins >= TL_START && nowMins <= TL_END;
+
         return `
-        <div class="day-card ${d.dayIndex === todayIdx ? "today" : ""}">
+        <div class="day-card ${isToday ? "today" : ""}">
           <div class="day-head">
             <span class="day-title">${d.title}</span>
-            ${d.dayIndex === todayIdx ? `<span class="badge en">오늘</span>` : ""}
+            <span style="display:flex;gap:5px;align-items:center;">
+              <span class="course-meta" style="font-size:.7rem;">점선=빈 시간</span>
+              ${isToday ? `<span class="badge en">오늘</span>` : ""}
+            </span>
           </div>
-          ${mergedSlots.map(s => {
-            const st = s._isCal ? "ballet" : (slotStatus[s._sk] || "todo");
-            const cls = st === "missed" ? "missed-slot" : (st === "done" ? "done-slot" : "");
-            const prefix = st === "done" ? "✓ " : (st === "missed" ? "⏸ [못함] " : "");
-            const clickAttr = s._isCal ? "" : `onclick="cycleSlotStatus('${s._sk}')" title="클릭: 예정 → 완료 → 못함"`;
-            return `
-              <div class="slot ${s.type} ${cls}" ${clickAttr}>
-                <div class="slot-time">${escapeHtml(s.time||"")}</div>
-                <div>
-                  <div style="font-weight:800;">${prefix}${escapeHtml(s.title)}</div>
-                  <div class="slot-desc">${escapeHtml(s.desc)}</div>
+          <div class="tl-box">
+            ${hourTicks.map(h => `<div class="tl-hour" style="top:${toPct(h*60)}%"><span class="tl-hour-lbl">${String(h).padStart(2,"0")}:00</span></div>`).join("")}
+            ${showNow ? `<div class="tl-now" style="top:${toPct(nowMins)}%"><span class="tl-now-tag">지금 ${nowLabel}</span></div>` : ""}
+            ${timed.map(s => {
+              const st = s._isCal ? "ballet" : (slotStatus[s._sk] || "todo");
+              const cls = st === "missed" ? "missed-slot" : (st === "done" ? "done-slot" : "");
+              const prefix = st === "done" ? "✓ " : (st === "missed" ? "⏸ " : "");
+              const clickAttr = s._isCal ? "" : `onclick="cycleSlotStatus('${s._sk}')"`;
+              const topPct = toPct(s._r.start);
+              const hPct = Math.max(9.5, toPct(s._r.end) - topPct);
+              return `
+                <div class="tl-block ${s.type} ${cls}" style="top:${topPct}%;height:${hPct}%;" ${clickAttr} title="${escapeHtml((s.time||"") + " · " + s.title + (s.desc ? " — " + s.desc : ""))}">
+                  <div class="tl-block-time">${escapeHtml(s.time||"")}</div>
+                  <div class="tl-block-title">${prefix}${escapeHtml(s.title)}</div>
                 </div>
-              </div>
-            `;
-          }).join("")}
+              `;
+            }).join("")}
+          </div>
+          ${flex.length ? `
+            <div class="tl-free-wrap">
+              <div class="tl-free-label">✨ 빈 시간에 배치할 자유 복습</div>
+              ${flex.map(s => {
+                const st = slotStatus[s._sk] || "todo";
+                const cls = st === "missed" ? "missed-slot" : (st === "done" ? "done-slot" : "");
+                const prefix = st === "done" ? "✓ " : (st === "missed" ? "⏸ [못함] " : "");
+                return `
+                  <div class="slot ${s.type} ${cls}" onclick="cycleSlotStatus('${s._sk}')" title="클릭: 예정 → 완료 → 못함">
+                    <div class="slot-time">${escapeHtml(s.time||"자유")}</div>
+                    <div>
+                      <div style="font-weight:800;">${prefix}${escapeHtml(s.title)}</div>
+                      <div class="slot-desc">${escapeHtml(s.desc)}</div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : ""}
         </div>
       `;
       }).join("");
