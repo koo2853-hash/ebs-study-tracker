@@ -869,6 +869,7 @@
           <button class="tab-btn" data-tab="schedule">주간 루틴</button>
           <button class="tab-btn" data-tab="guide">공부 가이드</button>
         </div>
+        <button class="theme-btn" id="btn-cloud-sync" title="PC·모바일 클라우드 동기화">☁️ 동기화</button>
         <button class="theme-btn" id="btn-refresh" title="페이지 새로고침">🔄 새로고침</button>
         <button class="theme-btn" id="btn-theme">🌙 다크</button>
       </div>
@@ -1264,7 +1265,7 @@
           if(JSON.stringify(stateBaseline[k])===JSON.stringify(state[k]))continue;
           if(Object.hasOwn(state,k))next[k]=state[k];else delete next[k];
         }
-        localStorage.setItem(STORAGE_KEY,JSON.stringify(next));state=next;stateBaseline=JSON.parse(JSON.stringify(next));return true;
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(next));state=next;stateBaseline=JSON.parse(JSON.stringify(next));if(!arguments[0]&&typeof scheduleCloudPush==="function")scheduleCloudPush();return true;
       }catch{state=JSON.parse(JSON.stringify(stateBaseline));alert("진도 저장 실패 · 기존 기록 유지");return false;}
     }
     const getItemState = k => state[k] || { audio: false, pdf: false, missed: false, memo: "", memoZh: "" };
@@ -1501,6 +1502,7 @@
       const next = cur === "todo" ? "done" : (cur === "done" ? "missed" : "todo");
       slotStatus[slotKey] = next;
       localStorage.setItem(SLOT_STATUS_KEY, JSON.stringify(slotStatus));
+      if (typeof scheduleCloudPush === "function") scheduleCloudPush();
       renderSchedule();
     };
     window.resetWeeklySlots = () => {
@@ -1508,6 +1510,7 @@
       const activeKeys=new Set(WEEKLY_SCHEDULE.flatMap(d=>d.slots.filter(s=>s.type!=="ballet").map((s)=>weeklySlotKey(d,s,d.slots.indexOf(s)))));
       slotStatus=Object.fromEntries(Object.entries(slotStatus).filter(([k])=>!activeKeys.has(k)));
       localStorage.setItem(SLOT_STATUS_KEY, JSON.stringify(slotStatus));
+      if (typeof scheduleCloudPush === "function") scheduleCloudPush();
       renderSchedule();
     };
 
@@ -2006,7 +2009,7 @@
       }
       setActive(next,[...live.values()]);next.savedAt=new Date().toISOString();
       if(!persistVault(next)){studyNotes=clone(savedBaseline);renderRecovery();return false;}
-      vault=next;studyNotes=activeFrom(vault);savedBaseline=clone(studyNotes);renderRecovery();return true;
+      vault=next;studyNotes=activeFrom(vault);savedBaseline=clone(studyNotes);renderRecovery();if(!arguments[0]&&typeof scheduleCloudPush==="function")scheduleCloudPush();return true;
     }
     function uniqueNoteId(){let id=Date.now();while(studyNotes.some(n=>String(n.id)===String(id))||vault.history.some(x=>String(x.note.id)===String(id)))id++;return id;}
     function mergeBackupNotes(incoming){
@@ -2683,7 +2686,112 @@
     return { zh: parsed.zh.trim(), pinyin: String(parsed.pinyin || "").trim(), meaning: String(parsed.meaning || "").trim() };
   }
 
+  const WORKER_API_URL = "https://cold-mode-c2e9ebs-study-ai.koo2853-planner.workers.dev";
+  let cloudSyncTimer = null;
+  function setCloudBadge(txt) {
+    const b = document.getElementById("btn-cloud-sync");
+    if (b) b.textContent = txt;
+  }
+  async function pushCloudSync() {
+    try {
+      setCloudBadge("☁️ 저장 중...");
+      const payload = {
+        schema: "ebs-cloud-sync-v1",
+        updatedAt: new Date().toISOString(),
+        progress: state,
+        notes: studyNotes,
+        weekly: slotStatus,
+        review: typeof reviewState === "object" ? reviewState : (loadJSON("ebs_review_v1") || {})
+      };
+      const res = await fetch(`${WORKER_API_URL}/sync`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      setCloudBadge("☁️ 동기화됨");
+    } catch {
+      setCloudBadge("☁️ 오프라인");
+    }
+  }
+  function scheduleCloudPush() {
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(pushCloudSync, 800);
+  }
+  async function pullCloudSync(silent = true) {
+    try {
+      if (!silent) setCloudBadge("☁️ 불러오는 중...");
+      const res = await fetch(`${WORKER_API_URL}/sync`);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      let changed = false;
+      if (data && typeof data === "object" && data.schema === "ebs-cloud-sync-v1") {
+        if (Array.isArray(data.notes) && data.notes.length) {
+          const r = mergeBackupNotes(data.notes);
+          if (r.added > 0) { saveNotes(true); changed = true; }
+        }
+        if (data.progress && typeof data.progress === "object") {
+          const merged = { ...data.progress, ...state };
+          if (JSON.stringify(merged) !== JSON.stringify(state)) { state = merged; saveState(true); changed = true; }
+        }
+        if (data.weekly && typeof data.weekly === "object") {
+          const merged = { ...data.weekly, ...slotStatus };
+          if (JSON.stringify(merged) !== JSON.stringify(slotStatus)) { slotStatus = merged; localStorage.setItem(SLOT_STATUS_KEY, JSON.stringify(slotStatus)); changed = true; }
+        }
+        if (data.review && typeof data.review === "object" && typeof reviewState === "object") {
+          const merged = { ...data.review, ...reviewState };
+          if (JSON.stringify(merged) !== JSON.stringify(reviewState)) { reviewState = merged; localStorage.setItem("ebs_review_v1", JSON.stringify(reviewState)); changed = true; }
+        }
+        if (changed) { renderSummary(); renderCourses(); renderNotes(); renderSchedule(); if (typeof renderReview === "function") renderReview(); }
+        setCloudBadge("☁️ 동기화됨");
+        // Push local additions back up so both devices converge
+        scheduleCloudPush();
+      } else {
+        // Cloud is empty on first run -> upload current device data
+        await pushCloudSync();
+      }
+    } catch {
+      setCloudBadge("☁️ 오프라인");
+    }
+  }
+  document.getElementById("btn-cloud-sync")?.addEventListener("click", () => pullCloudSync(false));
+
+  async function cloudAiMatch(rawInput, lesson, section) {
+    const res = await fetch(WORKER_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ input: rawInput, lesson, section, lang: getNoteLang(lesson) })
+    });
+    if (!res.ok) throw new Error("AI 서버 오류 (" + res.status + ")");
+    const parsed = await res.json();
+    if (!parsed || typeof parsed !== "object" || parsed.error) throw new Error(parsed?.error || "AI 응답 오류");
+    return parsed;
+  }
+
   async function matchPrimary(){
+    const gSection=read("note-section"),gLesson=read("note-lesson"),gInput=read("note-zh")||read("note-pinyin")||read("note-source");
+    if(gInput){
+      const rev=++revision;clearCandidates();busy(true);status("✨ Cloudflare AI가 문맥·성조를 분석해 매칭 중...");
+      try{
+        const ai=await cloudAiMatch(gInput,gLesson,gSection);
+        if(rev!==revision)return;
+        if(ai){
+          if(ai.zh)N("note-zh").value=String(ai.zh).trim();
+          if(ai.pinyin)N("note-pinyin").value=String(ai.pinyin).trim();
+          if(ai.source)N("note-source").value=String(ai.source).trim();
+          if(ai.pattern&&!read("note-pattern"))N("note-pattern").value=String(ai.pattern).trim();
+          if(ai.context&&!read("note-context"))N("note-context").value=String(ai.context).trim();
+          N("note-input").value=gInput;dirtyInput=false;lastMatch=signature();supplementOrigin="Cloudflare AI 자동 매칭";
+          status("✨ AI 자동 매칭 완료!");
+          detail("Cloudflare Workers AI로 문맥·성조·어법을 반영해 매칭했습니다.");
+          checkContext();
+          return;
+        }
+      }catch(e){
+        if(rev!==revision)return;
+        status("⚠️ AI 매칭 실패 ("+String(e.message||e)+") · 기본 매칭으로 전환합니다.");
+      }finally{if(rev===revision)busy(false);}
+    }
     if(topicMode())return matchTopicPrimary();
     const section=read("note-section"),input=read("note-zh")||read("note-pinyin")||read("note-source");
     const v=section==="표현 한 걸음 더"||section==="고수가 되는 지름길"||section==="어법 포인트"||section==="못 외운 단어"?vocabRows(read("note-vocabulary")):[];
@@ -3660,7 +3768,7 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
     let revLangFilter = "all", revModeFilter = "due", revIndex = 0, revRevealed = false, revCountdownTimer = null;
 
     function saveReviewState() {
-      try { localStorage.setItem(REVIEW_KEY, JSON.stringify(reviewState)); } catch {}
+      try { localStorage.setItem(REVIEW_KEY, JSON.stringify(reviewState)); if (typeof scheduleCloudPush === "function") scheduleCloudPush(); } catch {}
     }
     function todayStr() { return new Date().toISOString().slice(0, 10); }
     function addDaysStr(days) {
@@ -3904,6 +4012,7 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
     renderNotes();
     renderReview();
     restoreDraft();
+    pullCloudSync(true);
   </script>
 </body>
 </html>
