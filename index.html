@@ -2902,38 +2902,53 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
     }
     N("btn-quick-lookup").addEventListener("click", runQuickLookup);
     N("quick-lookup-input").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runQuickLookup(); } });
+    function splitPinyinKo(raw) {
+      const m = String(raw || "").trim().match(/^([a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü1-5'’\-\s]+?)\s+([가-힣].*)$/);
+      if (!m) return null;
+      return { pyPart: m[1].trim(), koPart: m[2].trim() };
+    }
     async function runQuickLookup() {
       const q = read("quick-lookup-input");
       const st = N("quick-lookup-status"), resBox = N("quick-lookup-results");
       if (!q) { st.textContent = "병음이나 한국어를 입력하세요."; resBox.innerHTML = ""; return; }
       st.textContent = "조회 중..."; resBox.innerHTML = "";
       try {
-        const t = detect(q, "auto");
+        const pair = splitPinyinKo(q);
+        const queryMain = pair ? pair.pyPart : q;
+        const userKo = pair ? pair.koPart : "";
+        const t = pair ? "pinyin" : detect(queryMain, "auto");
         const items = [];
         const seen = new Set();
         const pushItem = (zh, pinyin, meaning) => {
           if (!zh || seen.has(zh)) return;
           seen.add(zh);
-          items.push({ zh, pinyin: pinyin || "", meaning: meaning || "" });
+          items.push({ zh, pinyin: pinyin || "", meaning: userKo || meaning || "" });
         };
+        if (/^n?g[1-5]?$/i.test(queryMain) || /^ng$/i.test(queryMain)) {
+          pushItem("嗯", "ǹg", userKo || "응, 그래");
+        }
         if (t === "pinyin" || t === "ambiguous") {
-          for (const k of exactPy(q).slice(0, 4)) pushItem(k.zh, k.pinyin, k.meaning);
-          const rp = await resolvePinyin(q).catch(() => null);
+          for (const k of exactPy(queryMain).slice(0, 4)) pushItem(k.zh, k.pinyin, k.meaning);
+          const rp = await resolvePinyin(queryMain).catch(() => null);
           if (rp && rp.zh) pushItem(rp.zh, rp.pinyin, rp.meaning);
-          const dict = await dictionaryCandidates(q).catch(() => []);
+          const dict = await dictionaryCandidates(queryMain).catch(() => []);
           for (const d of dict.slice(0, 6)) {
             if (seen.has(d.zh)) continue;
-            const ko = await translate(d.zh, "zh-CN", "ko").catch(() => d.gloss || "");
+            const ko = userKo || await translate(d.zh, "zh-CN", "ko").catch(() => d.gloss || "");
             const pyStr = await pronunciation(d.zh).catch(() => d.pinyin || "");
             pushItem(d.zh, pyStr, ko);
             if (items.length >= 6) break;
           }
+          if (!items.length && userKo) {
+            const r = await resolveEntry(userKo, "", userKo, "ko").catch(() => null);
+            if (r && r.zh) pushItem(r.zh, r.pinyin, userKo);
+          }
         } else if (t === "zh") {
-          const r = await resolveEntry(q, "", "", "zh");
+          const r = await resolveEntry(queryMain, "", userKo, "zh");
           pushItem(r.zh, r.pinyin, r.meaning);
         } else {
-          const r = await resolveEntry(q, "", "", t === "en" ? "en" : "ko");
-          if (r && r.zh) pushItem(r.zh, r.pinyin, r.meaning || q);
+          const r = await resolveEntry(queryMain, "", userKo, t === "en" ? "en" : "ko");
+          if (r && r.zh) pushItem(r.zh, r.pinyin, r.meaning || queryMain);
         }
         if (!items.length) { st.textContent = "일치하는 표현을 찾지 못했습니다."; return; }
         st.textContent = `조회 결과 ${items.length}개 · 원하는 항목을 눌러 노트에 추가하세요.`;
