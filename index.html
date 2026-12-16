@@ -974,7 +974,6 @@
           <div class="translate-row" style="align-items:flex-start">
             <textarea class="form-input" id="note-zh" rows="1" placeholder="중국어·병음·한국어·영어 중 하나 입력" style="flex:1;min-width:120px"></textarea>
             <button class="btn-secondary" id="btn-translate" type="button">자동 매칭</button>
-            <button class="btn-ghost" id="btn-gemini-key" type="button" title="Gemini AI API 키 설정 (로컬 브라우저에만 저장)">✨ AI 키</button>
           </div>
           <div id="note-candidates" hidden style="margin:6px 0"></div>
         </div>
@@ -2512,92 +2511,7 @@
     else if(input&&signature()===lastMatch&&!dirtyInput)status("✅ 제목 매칭 완료");
   }
 
-  const GEMINI_KEY_STORAGE = "ebs_gemini_api_key_v1";
-  function getGeminiKey() { return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim(); }
-  function updateGeminiKeyBtn() {
-    const btn = N("btn-gemini-key");
-    if (!btn) return;
-    const hasKey = !!getGeminiKey();
-    btn.textContent = hasKey ? "✨ AI 연결됨" : "✨ AI 키";
-    btn.style.borderColor = hasKey ? "var(--zh)" : "";
-  }
-  N("btn-gemini-key")?.addEventListener("click", () => {
-    const cur = getGeminiKey();
-    const next = prompt(
-      "Google AI Studio에서 발급받은 Gemini API 키를 입력하세요.\n(내 브라우저 localStorage에만 저장되며 외부로 유출되지 않습니다. 비우고 확인하면 해제됩니다.)",
-      cur
-    );
-    if (next === null) return;
-    const trimmed = next.trim();
-    if (trimmed) localStorage.setItem(GEMINI_KEY_STORAGE, trimmed);
-    else localStorage.removeItem(GEMINI_KEY_STORAGE);
-    updateGeminiKeyBtn();
-    status(trimmed ? "✨ Gemini AI 키가 저장되었습니다. 이제 '자동 매칭'을 누르면 AI가 문맥에 맞게 변환합니다." : "Gemini AI 키가 해제되었습니다. (기본 내장 매칭 사용)");
-  });
-  updateGeminiKeyBtn();
-
-  async function geminiSmartMatch(rawInput, lesson, section) {
-    const apiKey = getGeminiKey();
-    if (!apiKey) return null;
-    const lang = getNoteLang(lesson);
-    const targetLangDesc = lang === "en" ? "영어" : lang === "jp" ? "일본어" : "중국어 간체자";
-    const readingDesc = lang === "en" ? "발음 기호 또는 핵심 포인트" : lang === "jp" ? "히라가나/후리가나" : "정확한 성조가 표기된 한어병음(pinyin)";
-    const promptText = `당신은 EBS 외국어(특히 라디오 초급/중급 중국어) 전문 교사입니다.
-사용자가 입력한 텍스트를 분석하여, 과목(${lesson})과 섹션(${section})의 학습 문맥에 가장 정확한 ${targetLangDesc}, ${readingDesc}, 한국어 뜻으로 변환하세요.
-
-중요 규칙:
-1. 입력이 병음(pinyin)이고 성조 오타나 동음이의어 오류가 있더라도 문맥에 맞는 올바른 간체자와 정확한 성조 병음으로 교정하세요. (예: 'tiáo / tiào ... xiě' → '挑(tiāo) ... 鞋(xié)', 'dé huà' → '…的话(dehuà)')
-2. 입력이 한국어 문장/어법 설명이라면, 어법 포인트 맥락에 맞는 자연스러운 ${targetLangDesc} 표현으로 변환하세요.
-3. 여러 줄이 입력되면 반드시 입력 줄 수와 1:1로 줄바꿈(\\n)을 맞춰서 zh, pinyin, source를 반환하세요.
-4. 반드시 아래 JSON 형식으로만 응답하세요:
-{"zh": "중국어(또는 대상언어) 원문 (줄바꿈 유지)", "pinyin": "병음/발음 (줄바꿈 유지)", "source": "한국어 뜻 (줄바꿈 유지)", "pattern": "핵심 문법/어법 한 줄 요약 (선택)", "context": "실생활 사용 뉘앙스 한 줄 요약 (선택)"}
-
-사용자 입력:
-${rawInput}`;
-
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: promptText }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
-      })
-    });
-    if (!res.ok) {
-      const errTxt = await res.text().catch(() => "");
-      throw new Error(`Gemini API 오류 (${res.status}) ${errTxt.slice(0, 80)}`);
-    }
-    const data = await res.json();
-    const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    const parsed = JSON.parse(txt);
-    if (!parsed || typeof parsed !== "object") throw new Error("AI 응답 형식 오류");
-    return parsed;
-  }
-
   async function matchPrimary(){
-    const gSection=read("note-section"),gLesson=read("note-lesson"),gInput=read("note-zh")||read("note-pinyin")||read("note-source");
-    if(getGeminiKey()&&gInput){
-      const rev=++revision;clearCandidates();busy(true);status("✨ Gemini AI가 문맥·성조를 분석해 매칭 중...");
-      try{
-        const ai=await geminiSmartMatch(gInput,gLesson,gSection);
-        if(rev!==revision)return;
-        if(ai){
-          if(ai.zh)N("note-zh").value=String(ai.zh).trim();
-          if(ai.pinyin)N("note-pinyin").value=String(ai.pinyin).trim();
-          if(ai.source)N("note-source").value=String(ai.source).trim();
-          if(ai.pattern&&!read("note-pattern"))N("note-pattern").value=String(ai.pattern).trim();
-          if(ai.context&&!read("note-context"))N("note-context").value=String(ai.context).trim();
-          N("note-input").value=gInput;dirtyInput=false;lastMatch=signature();supplementOrigin="Gemini AI 자동 매칭";
-          status("✨ Gemini AI 자동 매칭 완료!");
-          detail("Gemini 2.5 Flash로 문맥·성조·어법을 반영해 매칭했습니다.");
-          checkContext();
-          return;
-        }
-      }catch(e){
-        if(rev!==revision)return;
-        status("⚠️ Gemini 매칭 실패 ("+String(e.message||e)+") · 기본 매칭으로 전환합니다.");
-      }finally{if(rev===revision)busy(false);}
-    }
     if(topicMode())return matchTopicPrimary();
     const section=read("note-section"),input=read("note-zh")||read("note-pinyin")||read("note-source");
     const v=section==="표현 한 걸음 더"?vocabRows(read("note-vocabulary")):[];
