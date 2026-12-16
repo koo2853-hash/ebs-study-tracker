@@ -3044,6 +3044,10 @@
       document.querySelectorAll("#note-view-tabs .pill").forEach(b => b.classList.toggle("active", b.dataset.noteView === activeNoteView));
     }
     document.querySelectorAll("#note-view-tabs .pill").forEach(btn => btn.addEventListener("click", () => {
+      if (btn.dataset.noteView === "form") {
+        resetNoteForm();
+        document.getElementById("translate-status").textContent = "";
+      }
       setNoteView(btn.dataset.noteView);
     }));
 
