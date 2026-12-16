@@ -1439,11 +1439,11 @@
       const cur = getItemState(k);
       const wasDone = (cur.audio || cur.pdf) && !cur.missed;
       if (!wasDone && !cur.missed) {
-        state[k] = { ...cur, audio: true, pdf: false, missed: false };
+        state[k] = { ...cur, audio: true, pdf: false, missed: false, studiedAt: new Date().toISOString().slice(0, 10) };
       } else if (wasDone) {
-        state[k] = { ...cur, audio: false, pdf: false, missed: true };
+        state[k] = { ...cur, audio: false, pdf: false, missed: true, studiedAt: "" };
       } else {
-        state[k] = { ...cur, audio: false, pdf: false, missed: false };
+        state[k] = { ...cur, audio: false, pdf: false, missed: false, studiedAt: "" };
       }
       saveState();
       renderSummary();
@@ -1456,12 +1456,13 @@
       const next = { ...cur };
       if (field === "missed") {
         next.missed = !cur.missed;
-        if (next.missed) { next.audio = false; next.pdf = false; }
+        if (next.missed) { next.audio = false; next.pdf = false; next.studiedAt = ""; }
       } else {
         const wasDone = (cur.audio || cur.pdf) && !cur.missed;
         next.audio = !wasDone;
         next.pdf = false;
         next.missed = false;
+        next.studiedAt = next.audio ? new Date().toISOString().slice(0, 10) : "";
       }
       state[k] = next;
       saveState();
@@ -3711,15 +3712,35 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
       return false;
     }
 
+    function getTodayStudiedLessons(todayIso) {
+      const set = new Set();
+      for (const n of studyNotes) {
+        if (n.createdAt === todayIso && n.lesson) set.add(n.lesson);
+      }
+      for (const [k, v] of Object.entries(state || {})) {
+        if (!v || v.studiedAt !== todayIso || v.missed || !(v.audio || v.pdf)) continue;
+        const [cid, file] = k.split(":");
+        if (!file) continue;
+        const mNum = file.match(/(\d+)(?:강|\.pdf)?$/i);
+        const num = mNum ? String(Number(mNum[1])).padStart(2, "0") : "";
+        if (!num) continue;
+        if (cid === "ch1_2612") set.add(`초급 중국어 12월 ${num}강`);
+        else if (cid === "ch1") set.add(`초급 중국어 6월 ${num}강`);
+        else if (cid === "ch2") set.add(`중급 중국어 6월 ${num}강`);
+      }
+      return set;
+    }
+
     function renderNotes() {
       populateLessonFilter();
       const list = document.getElementById("note-list");
       const todayIso = new Date().toISOString().slice(0, 10);
+      const todayLessons = todayOnly ? getTodayStudiedLessons(todayIso) : null;
       const filtered = studyNotes.filter(n => {
         const matchLang = getNoteLang(n.lesson) === activeNoteLang;
         const matchSec = activeNoteSec === "all" || n.section === activeNoteSec;
         const matchLesson = activeNoteLesson === "all" || n.lesson === activeNoteLesson;
-        const matchToday = !todayOnly || n.createdAt === todayIso;
+        const matchToday = !todayOnly || n.createdAt === todayIso || (todayLessons && todayLessons.has(n.lesson));
         const q = noteSearchQuery.toLowerCase();
         const matchQ = !q || [n.lesson,n.section,SECTION_LABELS[n.section]?.name,SECTION_LABELS[n.section]?.purpose,n.source,n.zh,n.pinyin,n.example,n.exampleZh,n.examplePinyin,n.pattern,n.context,n.keyword,n.inputText,n.learningGoals,...(goalRowsFor(n)||[]).flatMap(r=>[r.zh,r.pinyin,r.meaning,r.english]),n.topicBubble,vocabToText(n.vocabulary)].some(v=>String(v||"").toLowerCase().includes(q));
         return matchLang && matchSec && matchLesson && matchToday && matchQ;
@@ -3729,7 +3750,7 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
         return sectionSortIdx(a.section) - sectionSortIdx(b.section);
       });
       if (!filtered.length) {
-        const emptyHint = todayOnly ? `오늘(${todayIso}) 작성한 학습 노트가 아직 없습니다.` : activeNoteLang === "zh_basic" ? "조건에 맞는 초급 중국어 학습 노트가 없습니다." : activeNoteLang === "zh_mid" ? "조건에 맞는 중급 중국어 학습 노트가 없습니다." : activeNoteLang === "en" ? "아직 등록된 영어 학습 노트가 없습니다. 위 입력창에서 첫 노트를 추가해 보세요!" : "아직 등록된 일본어 학습 노트가 없습니다. (현재 보류 상태 · 필요 시 위 입력창에서 추가 가능)";
+        const emptyHint = todayOnly ? `오늘(${todayIso}) 공부 완료 체크한 회차나 작성한 학습 노트가 아직 없습니다.` : activeNoteLang === "zh_basic" ? "조건에 맞는 초급 중국어 학습 노트가 없습니다." : activeNoteLang === "zh_mid" ? "조건에 맞는 중급 중국어 학습 노트가 없습니다." : activeNoteLang === "en" ? "아직 등록된 영어 학습 노트가 없습니다. 위 입력창에서 첫 노트를 추가해 보세요!" : "아직 등록된 일본어 학습 노트가 없습니다. (현재 보류 상태 · 필요 시 위 입력창에서 추가 가능)";
         list.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted); padding:28px;">${emptyHint}</div>`;
         return;
       }
