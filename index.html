@@ -1377,6 +1377,7 @@
       saveState();
       renderSummary();
       renderCourses();
+      if (typeof renderReview === "function") renderReview();
     };
     window.toggleCheck = (k, field) => {
       if (COURSES.some(c=>c.held&&k.startsWith(c.id+":"))) return;
@@ -1395,6 +1396,7 @@
       saveState();
       renderSummary();
       renderCourses();
+      if (typeof renderReview === "function") renderReview();
     };
     window.updateMemo = (k, val) => { const cur = getItemState(k); state[k] = { ...cur, memo: val }; return saveState(); };
     window.saveMemoBtn = (k, btn) => {
@@ -3126,6 +3128,14 @@
       renderNotes();
       renderReview();
     };
+    function isNoteStudied(n) {
+      if (!baseMap.has(recordKey(n))) return true;
+      if (isNoteEssential(n.id)) return true;
+      return COURSES.some(c => c.files.some((f, idx) => {
+        const dayNum = f.match(/_(\d+)/)?.[1] || String(idx + 1).padStart(2, "0");
+        return getNoteLessonName(c, dayNum) === n.lesson && isComplete(`${c.id}:${f}`);
+      }));
+    }
     function getReviewPool() {
       const today = todayStr();
       return studyNotes.filter(n => {
@@ -3137,8 +3147,9 @@
         if (revModeFilter === "essential") return !!m.essential;
         if (revModeFilter === "again") return m.lastResult === "again" || m.lastResult === "hard";
         if (revModeFilter === "due") {
+          if (!isNoteStudied(n)) return false;
           if (m.lastResult === "again") return true;
-          if (!m.nextDue) return m.essential || n.section === "오늘의 주제" || n.section === "어법 포인트" || n.section === "课文解说" || n.section === "怎么说? 这么说!";
+          if (!m.nextDue) return true;
           return m.nextDue <= today;
         }
         return true;
