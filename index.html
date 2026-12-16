@@ -3797,7 +3797,9 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
             headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github.raw" }
           });
           if (!res.ok) throw new Error(`다운로드 실패 (${res.status})`);
-          const blob = await res.blob();
+          const buf = await res.arrayBuffer();
+          const mime = /\.m4a$/i.test(path) ? "audio/mp4" : /\.wav$/i.test(path) ? "audio/wav" : /\.ogg$/i.test(path) ? "audio/ogg" : "audio/mpeg";
+          const blob = new Blob([buf], { type: mime });
           url = URL.createObjectURL(blob);
           cloudBlobCache.set(path, url);
           const item = cloudMp3Registry.find(x => x.path === path);
