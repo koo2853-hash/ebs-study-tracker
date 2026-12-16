@@ -1087,7 +1087,8 @@
           <button class="pill" id="btn-today-only" type="button">📅 오늘 표현만</button>
           <button class="btn-ghost" id="btn-hide-zh">🙈 중국어 가리기</button>
           <button class="btn-ghost" id="btn-hide-ko">🙈 뜻 가리기</button>
-          <button class="btn-ghost" id="btn-mp3-folder" type="button" title="로컬 EBS MP3 폴더를 선택하면 오늘의 대화에 원어민 음원이 자동 연결됩니다">🎵 MP3 연결</button>
+          <button class="btn-ghost" id="btn-gh-mp3" type="button" title="비공개 GitHub 저장소(ebs-audio) 토큰을 1회 등록하면 PC·모바일 어디서든 MP3가 자동 연결됩니다">☁️ 클라우드 MP3</button>
+          <button class="btn-ghost" id="btn-mp3-folder" type="button" title="로컬 EBS MP3 폴더를 선택하면 오늘의 대화에 원어민 음원이 자동 연결됩니다">🎵 로컬 MP3</button>
           <input type="file" id="mp3-folder-input" webkitdirectory multiple accept="audio/*" hidden />
         </div>
       </div>
@@ -3379,13 +3380,15 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
       const koBoxHtml = koTurns ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);display:flex;flex-direction:column;gap:6px;"><div class="course-meta" style="font-weight:700;margin-bottom:2px;">해석</div>${koTurns}</div>` : "";
       const modeTip = mode === "ko-only" ? `<div class="dlg-hint">💡 아래 한국어 해석을 보고 먼저 중국어로 말해본 뒤, 흐린 중국어를 눌러 정답을 확인하세요.</div>` : (mode === "hide-a" || mode === "hide-b") ? `<div class="dlg-hint">💡 가려진 역할의 대사를 직접 말해보고 클릭해 확인하세요.</div>` : "";
       const mp3Hit = findMp3ForLesson(n.lesson);
-      const mp3Html = mp3Hit ? `<div style="margin:6px 0 8px;padding:6px 8px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);"><div class="course-meta" style="margin-bottom:4px;">🎵 원어민 MP3 · ${escapeHtml(mp3Hit.name)}</div><audio controls preload="none" src="${mp3Hit.url}" style="width:100%;height:32px;"></audio></div>` : "";
+      const mp3Html = mp3Hit ? (mp3Hit.cloud
+        ? `<div style="margin:6px 0 8px;padding:6px 8px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);"><div class="course-meta" style="margin-bottom:4px;">☁️ 원어민 MP3 · ${escapeHtml(mp3Hit.name)}</div><div data-cloud-audio-wrap="${escapeHtml(mp3Hit.path)}">${mp3Hit.url ? `<audio controls preload="none" src="${mp3Hit.url}" style="width:100%;height:32px;"></audio>` : `<button type="button" class="dlg-mode-btn" onclick="loadCloudMp3(this, '${escapeHtml(encodeURIComponent(mp3Hit.path))}')">▶ 원어민 MP3 불러와 재생</button>`}</div></div>`
+        : `<div style="margin:6px 0 8px;padding:6px 8px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);"><div class="course-meta" style="margin-bottom:4px;">🎵 원어민 MP3 · ${escapeHtml(mp3Hit.name)}</div><audio controls preload="none" src="${mp3Hit.url}" style="width:100%;height:32px;"></audio></div>`) : "";
       return `
         <div class="dlg-toolbar">
           ${modeBtns}
           <button type="button" class="dlg-mode-btn" onclick="playFullDialogue('${escapeHtml(n.id)}','${ttsLang}', 0.88)">🎧 전체 듣기</button>
           <button type="button" class="dlg-mode-btn" onclick="playFullDialogue('${escapeHtml(n.id)}','${ttsLang}', 1.15)" title="원어민 자연 속도(1.15x)">⚡ 원어민 속도</button>
-          ${!mp3Hit ? `<button type="button" class="dlg-mode-btn" onclick="document.getElementById('mp3-folder-input').click()" title="내 PC의 MP3 폴더 연결">🎵 MP3</button>` : ""}
+          ${!mp3Hit ? `<button type="button" class="dlg-mode-btn" onclick="document.getElementById('btn-gh-mp3').click()" title="클라우드 MP3 연결">☁️ MP3</button>` : ""}
         </div>
         ${mp3Html}
         ${modeTip}
@@ -3723,20 +3726,88 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
       e.target.classList.toggle("active", todayOnly);
       renderNotes();
     });
+    const GH_AUDIO_TOKEN_KEY = "ebs_gh_audio_token_v1";
+    const GH_AUDIO_REPO = "koo2853-hash/ebs-audio";
     const mp3Registry = [];
-    function findMp3ForLesson(lesson) {
-      if (!mp3Registry.length || !lesson) return null;
+    const cloudMp3Registry = [];
+    const cloudBlobCache = new Map();
+    function matchMp3List(list, lesson) {
+      if (!list.length || !lesson) return null;
       const m = String(lesson).match(/(초급|중급).*?(\d+)월\s*(\d+)강/);
       if (!m) return null;
       const level = m[1] === "중급" ? "ch2" : "ch1";
       const mon = String(Number(m[2])).padStart(2, "0");
       const num = String(Number(m[3])).padStart(2, "0");
-      const exact = mp3Registry.find(f => f.lower.includes(`${level}2026${mon}_${num}`) || (f.lower.includes(level) && f.lower.includes(mon) && f.lower.includes(`_${num}`)));
+      const exact = list.find(f => f.lower.includes(`${level}2026${mon}_${num}`) || (f.lower.includes(level) && f.lower.includes(mon) && f.lower.includes(`_${num}`)));
       if (exact) return exact;
-      const byMonNum = mp3Registry.find(f => (f.lower.includes(`${mon}월`) || f.lower.includes(`26${mon}`) || f.lower.includes(`2026${mon}`)) && new RegExp(`(^|[^0-9])${num}([^0-9]|$)`).test(f.lower));
+      const byMonNum = list.find(f => (f.lower.includes(`${mon}월`) || f.lower.includes(`26${mon}`) || f.lower.includes(`2026${mon}`)) && new RegExp(`(^|[^0-9])${num}([^0-9]|$)`).test(f.lower));
       if (byMonNum) return byMonNum;
-      return mp3Registry.find(f => new RegExp(`(^|[^0-9])${num}(강)?\\.`).test(f.lower)) || null;
+      return list.find(f => new RegExp(`(^|[^0-9])${num}(강)?\\.`).test(f.lower)) || null;
     }
+    function findMp3ForLesson(lesson) {
+      return matchMp3List(mp3Registry, lesson) || matchMp3List(cloudMp3Registry, lesson);
+    }
+    async function syncCloudMp3List(silent = false) {
+      const token = (localStorage.getItem(GH_AUDIO_TOKEN_KEY) || "").trim();
+      const btn = document.getElementById("btn-gh-mp3");
+      if (!token) { if (btn) btn.textContent = "☁️ 클라우드 MP3"; return; }
+      if (btn) btn.textContent = "☁️ MP3 불러오는 중...";
+      try {
+        let res = await fetch(`https://api.github.com/repos/${GH_AUDIO_REPO}/git/trees/main?recursive=1`, { headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" } });
+        if (res.status === 404) res = await fetch(`https://api.github.com/repos/${GH_AUDIO_REPO}/git/trees/master?recursive=1`, { headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" } });
+        if (!res.ok) throw new Error(`GitHub 응답 오류 (${res.status})`);
+        const data = await res.json();
+        const files = (data.tree || []).filter(x => x.type === "blob" && /\.(mp3|m4a|wav|ogg)$/i.test(x.path));
+        cloudMp3Registry.length = 0;
+        files.forEach(f => cloudMp3Registry.push({ cloud: true, path: f.path, name: f.path.split("/").pop(), lower: f.path.toLowerCase(), url: cloudBlobCache.get(f.path) || "" }));
+        if (btn) btn.textContent = `☁️ MP3 ${cloudMp3Registry.length}개 연결됨`;
+        renderNotes();
+      } catch (e) {
+        if (btn) btn.textContent = "☁️ 클라우드 MP3 (오류)";
+        if (!silent) alert("클라우드 MP3 연결 실패: " + String(e.message || e) + "\n토큰 권한(Contents: Read-only)과 저장소(ebs-audio)를 확인해 주세요.");
+      }
+    }
+    window.loadCloudMp3 = async (btnEl, encPath) => {
+      const path = decodeURIComponent(encPath);
+      const token = (localStorage.getItem(GH_AUDIO_TOKEN_KEY) || "").trim();
+      if (!token) { alert("먼저 ☁️ 클라우드 MP3 버튼에서 토큰을 등록해 주세요."); return; }
+      const wrap = btnEl.parentElement;
+      btnEl.disabled = true; btnEl.textContent = "⏳ 불러오는 중...";
+      try {
+        let url = cloudBlobCache.get(path);
+        if (!url) {
+          const safePath = path.split("/").map(encodeURIComponent).join("/");
+          const res = await fetch(`https://api.github.com/repos/${GH_AUDIO_REPO}/contents/${safePath}`, {
+            headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github.raw" }
+          });
+          if (!res.ok) throw new Error(`다운로드 실패 (${res.status})`);
+          const blob = await res.blob();
+          url = URL.createObjectURL(blob);
+          cloudBlobCache.set(path, url);
+          const item = cloudMp3Registry.find(x => x.path === path);
+          if (item) item.url = url;
+        }
+        wrap.innerHTML = `<audio controls autoplay src="${url}" style="width:100%;height:32px;"></audio>`;
+      } catch (e) {
+        btnEl.disabled = false; btnEl.textContent = "▶ 다시 시도 (" + String(e.message || e) + ")";
+      }
+    };
+    document.getElementById("btn-gh-mp3").addEventListener("click", () => {
+      const cur = localStorage.getItem(GH_AUDIO_TOKEN_KEY) || "";
+      const next = prompt("GitHub 비공개 저장소(ebs-audio) 읽기 전용 토큰(github_pat_...)을 입력하세요.\n(내 브라우저에만 저장됩니다. 비우고 확인하면 연결 해제)", cur);
+      if (next === null) return;
+      const trimmed = next.trim();
+      if (!trimmed) {
+        localStorage.removeItem(GH_AUDIO_TOKEN_KEY);
+        cloudMp3Registry.length = 0;
+        document.getElementById("btn-gh-mp3").textContent = "☁️ 클라우드 MP3";
+        renderNotes();
+        return;
+      }
+      localStorage.setItem(GH_AUDIO_TOKEN_KEY, trimmed);
+      syncCloudMp3List(false);
+    });
+    syncCloudMp3List(true);
     document.getElementById("btn-mp3-folder").addEventListener("click", () => {
       document.getElementById("mp3-folder-input").click();
     });
