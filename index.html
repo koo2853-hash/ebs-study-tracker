@@ -1070,6 +1070,15 @@
       </div>
 
       <div id="note-list-wrap">
+      <details id="view-quick-lookup" style="margin-bottom:10px;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);">
+        <summary style="cursor:pointer;font-size:0.85rem;font-weight:700;color:var(--ink);">🔍 빠른 조회 (병음 ↔ 중국어 ↔ 한국어)</summary>
+        <div class="translate-row" style="margin-top:8px;">
+          <input class="form-input" id="view-ql-input" type="text" placeholder="병음(예: pao, ng 응,그래) · 중국어 · 한국어 입력 후 Enter" style="flex:1;min-width:140px;"/>
+          <button class="btn-secondary" id="btn-view-ql" type="button">조회</button>
+        </div>
+        <div id="view-ql-status" class="course-meta" style="margin-top:4px;"></div>
+        <div id="view-ql-results" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;"></div>
+      </details>
       <div class="toolbar">
         <div class="filter-group" id="note-section-filters">
           <button class="pill active" data-sec="all">전체</button>
@@ -3058,6 +3067,58 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
       }
       persistDraft();
       if (force) status("✅ 예문에서 패턴 제목·설명·핵심 단어를 자동 채웠습니다.");
+    }
+    N("btn-view-ql").addEventListener("click", runViewQuickLookup);
+    N("view-ql-input").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runViewQuickLookup(); } });
+    async function runViewQuickLookup() {
+      const q = read("view-ql-input");
+      const st = N("view-ql-status"), resBox = N("view-ql-results");
+      if (!q) { st.textContent = "병음, 중국어 또는 한국어를 입력하세요."; resBox.innerHTML = ""; return; }
+      st.textContent = "조회 중..."; resBox.innerHTML = "";
+      try {
+        const pair = splitPinyinKo(q);
+        const queryMain = pair ? pair.pyPart : q;
+        const userKo = pair ? pair.koPart : "";
+        const t = pair ? "pinyin" : detect(queryMain, "auto");
+        const items = [];
+        const seen = new Set();
+        const pushItem = (zh, pinyin, meaning) => {
+          if (!zh || seen.has(zh)) return;
+          seen.add(zh);
+          items.push({ zh, pinyin: pinyin || "", meaning: userKo || meaning || "" });
+        };
+        if (/^ng[1-5]?$/i.test(queryMain)) pushItem("嗯", "ǹg", userKo || "응, 그래");
+        if (t === "pinyin" || t === "ambiguous") {
+          for (const k of exactPy(queryMain).slice(0, 4)) pushItem(k.zh, k.pinyin, k.meaning);
+          const rp = await resolvePinyin(queryMain).catch(() => null);
+          if (rp && rp.zh) pushItem(rp.zh, rp.pinyin, rp.meaning);
+          const dict = await dictionaryCandidates(queryMain).catch(() => []);
+          for (const d of dict.slice(0, 6)) {
+            if (seen.has(d.zh)) continue;
+            const ko = userKo || await translate(d.zh, "zh-CN", "ko").catch(() => d.gloss || "");
+            const pyStr = await pronunciation(d.zh).catch(() => d.pinyin || "");
+            pushItem(d.zh, pyStr, ko);
+            if (items.length >= 6) break;
+          }
+        } else if (t === "zh") {
+          const r = await resolveEntry(queryMain, "", userKo, "zh");
+          pushItem(r.zh, r.pinyin, r.meaning);
+        } else {
+          const r = await resolveEntry(queryMain, "", userKo, t === "en" ? "en" : "ko");
+          if (r && r.zh) pushItem(r.zh, r.pinyin, r.meaning || queryMain);
+        }
+        if (!items.length) { st.textContent = "일치하는 표현을 찾지 못했습니다."; return; }
+        st.textContent = `조회 결과 ${items.length}개`;
+        resBox.innerHTML = items.map(it => {
+          const safeSp = escapeHtml(it.zh).replace(/'/g, "\\'");
+          return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:0.86rem;">
+            <div><strong>${escapeHtml(it.zh)}</strong> <span class="course-meta">${escapeHtml(it.pinyin)}</span> · ${escapeHtml(it.meaning)}</div>
+            <button type="button" class="dlg-mode-btn" onclick="speakZh('${safeSp}','zh-CN')">🔊 발음</button>
+          </div>`;
+        }).join("");
+      } catch (e) {
+        st.textContent = "조회 실패 · " + String(e.message || e);
+      }
     }
     N("btn-quick-lookup").addEventListener("click", runQuickLookup);
     N("quick-lookup-input").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runQuickLookup(); } });
