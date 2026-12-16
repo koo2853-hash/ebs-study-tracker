@@ -2314,12 +2314,11 @@
     const raw=String(value??""),s=raw.trim();
     if(!s)return [];
     if(/\r?\n/.test(s)){
-      const lines=s.split(/\r?\n/).map(v=>v.trim());
-      return kind==="zh"?lines.filter(Boolean):lines;
+      return s.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
     }
-    const delim=section==="못 외운 단어"?/\s+\/\s+|\s*·\s*/:/\s+\/\s+/;
-    const a=s.split(delim).map(v=>v.trim());
-    if(a.length>1)return kind==="zh"?a.filter(Boolean):a;
+    const delim=section==="못 외운 단어"||section==="生词"?/\s+\/\s+|\s*·\s*/:/\s+\/\s+/;
+    const a=s.split(delim).map(v=>v.trim()).filter(Boolean);
+    if(a.length>1)return a;
     if(["오늘의 대화","표현 한 걸음 더","나만의 팁"].includes(section)){
       const parts=s.match(/[^。！？.!?]+[。！？.!?]+|[^。！？.!?]+$/g)?.map(x=>x.trim()).filter(Boolean)||[];
       if(parts.length>1)return parts;
@@ -2329,14 +2328,15 @@
   function isReading(s){return !!s&&!H.test(s)&&!K.test(s)&&/[\p{Script=Latin}]/u.test(s);}
   function entryView(n){
     const s=n.section,z=splitEntries(n.zh,s),p=z.length===1?[String(n.pinyin||"").trim()]:splitEntries(n.pinyin,s,"pinyin"),m=z.length===1?[String(n.source||"").trim()]:splitEntries(n.source,s,"meaning");
-    const pAligned=p.length===z.length&&p.every(x=>!x||isReading(x)),mAligned=m.length===z.length&&m.every(x=>!x||K.test(x));
-    const mFallback=!mAligned&&m.length>0&&m.some(x=>K.test(x));
+    const pAligned=p.length===z.length&&p.every(x=>!x||isReading(x)),mAligned=m.length===z.length;
+    const pFallback=!pAligned&&p.length>0&&p.some(x=>isReading(x));
+    const mFallback=!mAligned&&m.length>0;
     const rows=z.map((v,i)=>{
-      const inline=s==="못 외운 단어"?v.match(/^(.+?)\s*[\(（]([^()（）]+)[\)）]$/):null;
+      const inline=s==="못 외운 단어"||s==="生词"?v.match(/^(.+?)\s*[\(（]([^()（）]+)[\)）]$/):null;
       const inlineReading=inline&&isReading(inline[2])?inline[2]:"";
-      return {zh:inlineReading?inline[1]:v,pinyin:inlineReading||(pAligned?p[i]:"")||"",meaning:(mAligned||mFallback)?(m[i]||""):"",readingOrigin:inlineReading||pAligned?"stored":""};
+      return {zh:inlineReading?inline[1]:v,pinyin:inlineReading||((pAligned||pFallback)?p[i]:"")||"",meaning:(mAligned||mFallback)?(m[i]||""):"",readingOrigin:inlineReading||pAligned?"stored":""};
     });
-    return {rows,unmatchedReading:pAligned||s==="못 외운 단어"&&rows.every(x=>x.pinyin)? "":String(n.pinyin||""),unmatchedMeaning:mAligned?"":(mFallback&&m.length>z.length?m.slice(z.length).join(" / "):(!mFallback?String(n.source||""):""))};
+    return {rows,unmatchedReading:pAligned||pFallback||(s==="못 외운 단어"||s==="生词")&&rows.every(x=>x.pinyin)? "":String(n.pinyin||""),unmatchedMeaning:mAligned?"":(mFallback&&m.length>z.length?m.slice(z.length).join(" / "):(!mFallback?String(n.source||""):""))};
   }
   function vocabRows(s){
     return String(s||"").split(/\r?\n/).map(v=>v.trim()).filter(Boolean).map(line=>{
