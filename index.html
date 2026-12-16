@@ -2736,7 +2736,7 @@
       dialogueModes[String(noteId)] = mode;
       renderNotes();
     };
-    window.playFullDialogue = (noteId, ttsLang = "zh-CN") => {
+    window.playFullDialogue = (noteId, ttsLang = "zh-CN", rate = 0.88) => {
       if (!("speechSynthesis" in window)) return;
       const n = studyNotes.find(x => String(x.id) === String(noteId));
       if (!n) return;
@@ -2749,8 +2749,8 @@
         if (token !== dialoguePlayToken || idx >= rows.length) return;
         const u = new SpeechSynthesisUtterance(rows[idx++]);
         u.lang = ttsLang;
-        u.rate = 0.88;
-        u.onend = () => { if (token === dialoguePlayToken) setTimeout(next, 350); };
+        u.rate = rate;
+        u.onend = () => { if (token === dialoguePlayToken) setTimeout(next, rate > 1 ? 220 : 350); };
         window.speechSynthesis.speak(u);
       };
       next();
@@ -2796,7 +2796,8 @@
       return `
         <div class="dlg-toolbar">
           ${modeBtns}
-          <button type="button" class="dlg-mode-btn" onclick="playFullDialogue('${escapeHtml(n.id)}','${ttsLang}')">🎧 전체 듣기</button>
+          <button type="button" class="dlg-mode-btn" onclick="playFullDialogue('${escapeHtml(n.id)}','${ttsLang}', 0.88)">🎧 전체 듣기</button>
+          <button type="button" class="dlg-mode-btn" onclick="playFullDialogue('${escapeHtml(n.id)}','${ttsLang}', 1.15)" title="원어민 자연 속도(1.15x)">⚡ 원어민 속도</button>
         </div>
         ${modeTip}
         <div class="dlg-chat">${turns}</div>
@@ -3289,6 +3290,7 @@
               <div style="display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;">
                 <button class="link-btn" type="button" onclick="speakZh('${safeZh}', '${ttsLang}')">🔊 다시 듣기</button>
                 <button class="link-btn" type="button" onclick="(() => { const u = new SpeechSynthesisUtterance('${safeZh}'); u.lang='${ttsLang}'; u.rate=0.7; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); })()">🐢 천천히</button>
+                <button class="link-btn" type="button" onclick="(() => { const u = new SpeechSynthesisUtterance('${safeZh}'); u.lang='${ttsLang}'; u.rate=1.15; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); })()">⚡ 원어민 속도</button>
               </div>
             </div>
             <div style="margin:10px 0 8px;">
