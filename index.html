@@ -708,9 +708,26 @@
     .entry-actions {margin-top:4px;display:flex;flex-wrap:wrap;gap:5px;}
     .vocab-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;}
     @media (max-width:720px){.vocab-grid{grid-template-columns:1fr;}}
-    .entry-vocab {display:grid;grid-template-columns:minmax(50px,1fr) minmax(55px,1fr) minmax(60px,1.2fr) auto;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line,#c9c3b8);}
+    .entry-vocab {display:grid;grid-template-columns:minmax(72px,.95fr) minmax(85px,1.05fr) minmax(110px,1.45fr) 30px;gap:6px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#c9c3b8);font-size:clamp(.82rem,1.1vw,.93rem);line-height:1.45;}
+    .entry-vocab.is-en {grid-template-columns:minmax(110px,1.15fr) minmax(110px,1.25fr) 30px;}
     .entry-vocab:last-child {border-bottom:0;}
-    .entry-vocab > * {overflow-wrap:anywhere;}
+    .entry-vocab > * {word-break:keep-all;overflow-wrap:break-word;min-width:0;}
+    .entry-vocab .v-zh {font-weight:700;}
+    .entry-vocab .v-py {color:var(--muted);font-size:.9em;}
+    .entry-vocab .v-ko {color:var(--ink);}
+    @media (max-width:900px) {
+      .entry-vocab {grid-template-columns:minmax(64px,.9fr) minmax(76px,1fr) minmax(96px,1.4fr) 28px;gap:5px 8px;font-size:clamp(.78rem,1.6vw,.88rem);}
+      .entry-vocab.is-en {grid-template-columns:minmax(96px,1.1fr) minmax(96px,1.2fr) 28px;}
+    }
+    @media (max-width:600px) {
+      .entry-vocab {display:grid;grid-template-columns:auto 1fr 28px;grid-template-areas:"zh py audio" "ko ko ko";gap:2px 8px;padding:7px 0;font-size:.86rem;align-items:baseline;}
+      .entry-vocab .v-zh {grid-area:zh;font-size:.95rem;}
+      .entry-vocab .v-py {grid-area:py;font-size:.8rem;}
+      .entry-vocab .v-ko {grid-area:ko;font-size:.84rem;color:var(--ink);padding-top:1px;}
+      .entry-vocab .more-audio {grid-area:audio;align-self:center;}
+      .entry-vocab.is-en {grid-template-columns:1fr 28px;grid-template-areas:"zh audio" "ko ko";}
+      .entry-vocab.is-en .v-zh {font-size:.92rem;}
+    }
 
     .note-card.more-card {padding:11px 12px;gap:5px;align-self:start;}
     .more-card .note-card-head {gap:4px;margin-bottom:2px;}
@@ -3359,8 +3376,8 @@
     const raw=String(row.zh||"");
     const safeSpeech=escapeHtml(encodeURIComponent(raw));
     const canSpeak=isEn?/[A-Za-z]/.test(raw):H.test(raw);
-    if(word&&isEn)return '<div class="entry-vocab" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto"><span class="'+zhCls+'" data-reveal-entry><strong>'+z+'</strong></span><span class="'+koCls+'" data-reveal-entry>'+meaning+'</span>'+(canSpeak?'<button type="button" class="more-audio" title="이 표현 발음" aria-label="이 표현 발음" data-entry-speak="'+safeSpeech+'">🔊</button>':'<span></span>')+'</div>';
-    if(word)return '<div class="entry-vocab"><span class="'+zhCls+'" data-reveal-entry><strong>'+z+'</strong></span><span class="'+zhCls+'" data-reveal-entry>'+reading+'</span><span class="'+koCls+'" data-reveal-entry>'+meaning+'</span>'+(canSpeak?'<button type="button" class="more-audio" title="이 단어 발음" aria-label="이 단어 발음" data-entry-speak="'+safeSpeech+'">🔊</button>':'<span></span>')+'</div>';
+    if(word&&isEn)return '<div class="entry-vocab is-en"><span class="v-zh '+zhCls+'" data-reveal-entry>'+z+'</span><span class="v-ko '+koCls+'" data-reveal-entry>'+meaning+'</span>'+(canSpeak?'<button type="button" class="more-audio" title="이 표현 발음" aria-label="이 표현 발음" data-entry-speak="'+safeSpeech+'">🔊</button>':'<span></span>')+'</div>';
+    if(word)return '<div class="entry-vocab"><span class="v-zh '+zhCls+'" data-reveal-entry>'+z+'</span><span class="v-py '+zhCls+'" data-reveal-entry>'+reading+'</span><span class="v-ko '+koCls+'" data-reveal-entry>'+meaning+'</span>'+(canSpeak?'<button type="button" class="more-audio" title="이 단어 발음" aria-label="이 단어 발음" data-entry-speak="'+safeSpeech+'">🔊</button>':'<span></span>')+'</div>';
     if(compact)return '<div class="more-row"><span class="more-index">'+(i+1)+'.</span><div><div class="more-zh'+zhCls+'" data-reveal-entry>'+z+'</div>'+(reading?'<div class="more-pinyin'+zhCls+'" data-reveal-entry>'+reading+'</div>':'')+'<div class="more-meaning'+koCls+'" data-reveal-entry>'+meaning+'</div></div>'+(canSpeak?'<button type="button" class="more-audio" title="이 문장 발음" aria-label="이 문장 발음" data-entry-speak="'+safeSpeech+'">🔊</button>':'<span></span>')+'</div>';
     return '<div class="learning-entry"><div class="entry-number">'+(i+1)+'</div><div class="note-zh'+zhCls+'" data-reveal-entry>'+z+'</div>'+(reading?'<div class="entry-reading'+zhCls+'" data-reveal-entry>'+reading+'</div>':'')+'<div class="entry-meaning'+koCls+'" data-reveal-entry>'+meaning+'</div>'+(canSpeak?'<div class="entry-actions"><button class="link-btn" data-entry-speak="'+safeSpeech+'">🔊 발음</button></div>':'')+'</div>';
   }
