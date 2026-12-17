@@ -2795,8 +2795,6 @@
     function resetMatch(){++revision;busy(false);clearCandidates();goalCache=null;renderGoalPreview();dirtyInput=false;supplementOrigin="";lastMatch="";N("note-input").value="";N("note-input-type").value="auto";["note-pattern","note-context","note-example-pinyin"].forEach(id=>N(id).value="");N("note-source-check").textContent="";detail("보충 설명과 예문은 교재 원문과 구분합니다.");}
 
   // Interpret stored notes without silently aligning unequal lists. The original data is not mutated.
-  const EN_VOCAB_SECS = new Set(["핵심 어휘","핵심 단어","Key Expressions","POWER Expressions","Key Phrases"]);
-  const isVocabSec = s => s==="못 외운 단어"||s==="生词"||EN_VOCAB_SECS.has(s);
   function splitEntries(value,section,kind="zh"){
     const raw=String(value??""),s=raw.trim();
     if(!s)return [];
