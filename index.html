@@ -3280,7 +3280,11 @@
   }
 
   async function matchPrimary(){
-    const gSection=read("note-section"),gLesson=read("note-lesson"),gInput=read("note-zh")||read("note-pinyin")||read("note-source");
+    const gSection=read("note-section"),gLesson=read("note-lesson");
+    let gInput=read("note-zh")||read("note-pinyin")||read("note-source");
+    if(gInput && gSection==="어법 포인트"){
+      gInput=gInput.replace(/([a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü\u4e00-\u9fff])\s*[~～]\s*([a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü\u4e00-\u9fff])/g,"$1 … $2").replace(/[~～]\s*([a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü\u4e00-\u9fff])/g,"… $1");
+    }
     if(gInput){
       const rev=++revision;clearCandidates();busy(true);status("✨ Cloudflare AI가 문맥·성조를 분석해 매칭 중...");
       try{
@@ -3293,6 +3297,7 @@
           if(ai.pattern&&!read("note-pattern"))N("note-pattern").value=String(ai.pattern).trim();
           if(ai.context&&!read("note-context"))N("note-context").value=String(ai.context).trim();
           N("note-input").value=gInput;dirtyInput=false;lastMatch=signature();supplementOrigin="Cloudflare AI 자동 매칭";
+          if(gSection==="어법 포인트"||gSection==="표현 한 걸음 더")await autoFillGrammarVocab(false);
           status("✨ AI 자동 매칭 완료!");
           detail("Cloudflare Workers AI로 문맥·성조·어법을 반영해 매칭했습니다.");
           checkContext();
@@ -4121,7 +4126,9 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
       const pyLines = String(n.pinyin || "").split(/\r?\n/).map(s => s.trim());
       const koLines = String(n.source || "").split(/\r?\n/).map(s => s.trim());
 
-      if (zhLines.length > 1 && zhLines.some(l => /^(?:[1-9]\s*[.)]|[①②③])/.test(l))) {
+      const hasNumberedHead = zhLines.some(l => /^(?:[1-9]\s*[.)]|[①②③])/.test(l));
+      const looksLikePatternFirst = zhLines.length > 1 && !String(n.zh || "").includes("/") && (/[~～…+]/.test(zhLines[0]) || (zhLines[0].length <= 16 && !/[。！？.!?]$/.test(zhLines[0])));
+      if (hasNumberedHead) {
         let cur = null;
         zhLines.forEach((zl, idx) => {
           const hm = zl.match(/^(?:([1-9])\s*[.)]|([①②③]))\s*(.+)$/);
@@ -4135,6 +4142,12 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
             cur.examples.push({ zh: zl, py: pl, ko: kl });
           }
         });
+      } else if (looksLikePatternFirst) {
+        const cur = { num: 1, title: zhLines[0], py: pyLines[0] || "", desc: koLines[0] || "", examples: [] };
+        for (let idx = 1; idx < zhLines.length; idx++) {
+          cur.examples.push({ zh: zhLines[idx], py: pyLines[idx] || "", ko: koLines[idx] || "" });
+        }
+        blocks.push(cur);
       } else {
         const titles = String(n.zh || "").split(/\s*\/\s*/).map(s => s.replace(/^[①②③1-9][.)]?\s*/, "").trim()).filter(Boolean);
         const pys = String(n.pinyin || "").split(/\s*\/\s*/).map(s => s.trim());
