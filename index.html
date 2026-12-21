@@ -4389,11 +4389,22 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
     });
     const GH_AUDIO_TOKEN_KEY = "ebs_gh_audio_token_v1";
     const GH_AUDIO_REPO = "koo2853-hash/ebs-audio";
+    function extractGhToken(raw) {
+      let s = String(raw || "").trim();
+      if (!s) return "";
+      try { s = decodeURIComponent(s); } catch {}
+      const mParam = s.match(/mp3token=([^&#\s]+)/i);
+      if (mParam && mParam[1]) s = mParam[1].trim();
+      const mTok = s.match(/(?:github_pat|ghp|gho|ghu|ghs)_[A-Za-z0-9_]+/);
+      return mTok ? mTok[0] : s.replace(/\s+/g, "");
+    }
     (() => {
-      const m = String(location.hash || "").match(/mp3token=([^&]+)/);
+      const src = String(location.hash || "") + "&" + String(location.search || "");
+      const m = src.match(/mp3token=([^&#]+)/);
       if (m && m[1]) {
-        try { localStorage.setItem(GH_AUDIO_TOKEN_KEY, decodeURIComponent(m[1]).trim()); } catch {}
-        try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+        const tok = extractGhToken(m[1]);
+        if (tok) try { localStorage.setItem(GH_AUDIO_TOKEN_KEY, tok); } catch {}
+        try { history.replaceState(null, "", location.pathname); } catch {}
       }
     })();
     const mp3Registry = [];
@@ -4428,7 +4439,9 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
       return matchMp3List(mp3Registry, lesson) || matchMp3List(cloudMp3Registry, lesson);
     }
     async function syncCloudMp3List(silent = false) {
-      const token = (localStorage.getItem(GH_AUDIO_TOKEN_KEY) || "").trim();
+      const rawTok = localStorage.getItem(GH_AUDIO_TOKEN_KEY) || "";
+      const token = extractGhToken(rawTok);
+      if (token && token !== rawTok) { try { localStorage.setItem(GH_AUDIO_TOKEN_KEY, token); } catch {} }
       const btn = document.getElementById("btn-gh-mp3");
       const linkBtn = document.getElementById("btn-gh-mp3-link");
       if (linkBtn) linkBtn.hidden = !token;
@@ -4480,7 +4493,7 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
       const cur = localStorage.getItem(GH_AUDIO_TOKEN_KEY) || "";
       const next = prompt("GitHub 비공개 저장소(ebs-audio) 읽기 전용 토큰(github_pat_...)을 입력하세요.\n(내 브라우저에만 저장됩니다. 비우고 확인하면 연결 해제)", cur);
       if (next === null) return;
-      const trimmed = next.trim();
+      const trimmed = extractGhToken(next);
       if (!trimmed) {
         localStorage.removeItem(GH_AUDIO_TOKEN_KEY);
         cloudMp3Registry.length = 0;
