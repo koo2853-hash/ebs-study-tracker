@@ -3887,6 +3887,22 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
       }
       return pool.find(v => !v.localService) || pool[0];
     }
+    let activeSpeakText = "";
+    let activeDialogueNoteId = null;
+    function stopAllAudio(exceptAudio = null) {
+      document.querySelectorAll("audio").forEach(a => {
+        if (a !== exceptAudio && !a.paused) { try { a.pause(); } catch {} }
+      });
+    }
+    document.addEventListener("play", (e) => {
+      if (e.target && e.target.tagName === "AUDIO") {
+        stopAllAudio(e.target);
+        dialoguePlayToken++;
+        activeDialogueNoteId = null;
+        activeSpeakText = "";
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      }
+    }, true);
     window.speakZh = (text, lang = "zh-CN") => {
       if (!text || !("speechSynthesis" in window)) return;
       const cleaned = lang.startsWith("zh")
@@ -3895,11 +3911,21 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
           ? String(text).replace(/\([^)]*[가-힣][^)]*\)/g, "").replace(/^(?:Speech|Part\s*\d+|Mom\d*|[AB]):\s*/gim, "").replace(/[·/]+/g, ", ").replace(/\s+/g, " ").trim()
           : String(text).trim();
       if (!cleaned) return;
+      stopAllAudio();
+      if (window.speechSynthesis.speaking && activeSpeakText === cleaned) {
+        window.speechSynthesis.cancel();
+        activeSpeakText = "";
+        return;
+      }
+      dialoguePlayToken++;
+      activeDialogueNoteId = null;
       window.speechSynthesis.cancel();
+      activeSpeakText = cleaned;
       const u = new SpeechSynthesisUtterance(cleaned);
       const best = pickBestVoice(lang);
       if (best) { u.voice = best; u.lang = best.lang; } else { u.lang = lang; }
       u.rate = lang.startsWith("en") ? 0.96 : 0.92;
+      u.onend = u.onerror = () => { if (activeSpeakText === cleaned) activeSpeakText = ""; };
       window.speechSynthesis.speak(u);
     };
 
@@ -3911,21 +3937,34 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
     };
     window.playFullDialogue = (noteId, ttsLang = "zh-CN", rate = 0.94) => {
       if (!("speechSynthesis" in window)) return;
+      stopAllAudio();
+      if (window.speechSynthesis.speaking && String(activeDialogueNoteId) === String(noteId)) {
+        dialoguePlayToken++;
+        activeDialogueNoteId = null;
+        window.speechSynthesis.cancel();
+        return;
+      }
       const n = studyNotes.find(x => String(x.id) === String(noteId));
       if (!n) return;
       const rows = entryView(n).rows.map(r => String(r.zh || "").replace(/^(?:[AB珍杰]|Mom\d*|Wife|Husband|Guest|Hotel|Speech|Part\s*\d+|[A-Z][a-z]+)\s*[:：]\s*/i, "").trim()).filter(Boolean);
       if (!rows.length) return;
       const effRate = rate === 0.88 ? (ttsLang.startsWith("en") ? 0.96 : 0.92) : rate;
       const token = ++dialoguePlayToken;
+      activeDialogueNoteId = String(noteId);
+      activeSpeakText = "";
       window.speechSynthesis.cancel();
       let idx = 0;
       const next = () => {
-        if (token !== dialoguePlayToken || idx >= rows.length) return;
+        if (token !== dialoguePlayToken || idx >= rows.length) {
+          if (token === dialoguePlayToken) activeDialogueNoteId = null;
+          return;
+        }
         const u = new SpeechSynthesisUtterance(rows[idx++]);
         const best = pickBestVoice(ttsLang);
         if (best) { u.voice = best; u.lang = best.lang; } else { u.lang = ttsLang; }
         u.rate = effRate;
         u.onend = () => { if (token === dialoguePlayToken) setTimeout(next, effRate > 1 ? 220 : 320); };
+        u.onerror = () => { if (token === dialoguePlayToken) activeDialogueNoteId = null; };
         window.speechSynthesis.speak(u);
       };
       next();
