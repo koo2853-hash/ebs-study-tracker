@@ -1562,15 +1562,60 @@
     };
 
     const weeklySlotKey=(day,slot,index)=>`${day.dayIndex}:${index}${slot.revision?":"+slot.revision:""}`;
+    function getThisWeekDatesByDayIdx() {
+      const now = new Date();
+      const dow = now.getDay(); // 0=Sun, 1=Mon..6=Sat
+      const diffToMon = dow === 0 ? -6 : 1 - dow;
+      const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+      const map = {};
+      for (let i = 0; i < 7; i++) {
+        const dt = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+        const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+        map[dt.getDay()] = iso;
+      }
+      return map;
+    }
+    function slotMatchesStudiedCourse(slot, courseId) {
+      const t = String(slot.title || "");
+      if (t.includes("중급 중국어")) return courseId === "ch2" || courseId === "ch1_2612" || courseId === "ch1";
+      if (t.includes("초급 중국어") || t.includes("중국어")) return courseId === "ch1_2612" || courseId === "ch1" || courseId === "ch2";
+      if (t.includes("Easy Writing") && t.includes("입트영")) return ["ew", "spk", "pe", "pe_2612", "lc"].includes(courseId);
+      if (t.includes("Easy Writing")) return courseId === "ew";
+      if (t.includes("입트영")) return courseId === "spk";
+      if (slot.type === "en") return ["ew", "spk", "pe", "pe_2612", "lc"].includes(courseId);
+      if (slot.type === "zh") return ["ch1_2612", "ch1", "ch2"].includes(courseId);
+      return false;
+    }
+    function getEffectiveSlotStatus(day, slot, idx, studiedByDate, weekDates) {
+      const manual = slotStatus[weeklySlotKey(day, slot, idx)];
+      if (manual === "done" || manual === "missed") return manual;
+      const iso = weekDates[day.dayIndex];
+      const studiedCourses = studiedByDate[iso];
+      if (studiedCourses && [...studiedCourses].some(cid => slotMatchesStudiedCourse(slot, cid))) {
+        return "done";
+      }
+      return "todo";
+    }
     function renderSchedule() {
       const todayIdx = new Date().getDay();
+      const weekDates = getThisWeekDatesByDayIdx();
+      const weekIsoSet = new Set(Object.values(weekDates));
+      const studiedByDate = {};
+      let weekStudiedCount = 0;
+      for (const [k, v] of Object.entries(state || {})) {
+        if (!v || !v.studiedAt || !weekIsoSet.has(v.studiedAt) || v.missed || !(v.audio || v.pdf)) continue;
+        const cid = k.split(":")[0];
+        if (!studiedByDate[v.studiedAt]) studiedByDate[v.studiedAt] = new Set();
+        studiedByDate[v.studiedAt].add(cid);
+        weekStudiedCount++;
+      }
       let totalStudy = 0, doneStudy = 0, missedStudy = 0;
       const daySummaries = WEEKLY_SCHEDULE.map(d => {
         let dt = 0, dd = 0, dm = 0;
         d.slots.forEach((s, idx) => {
           if (s.type === "ballet") return;
           dt++; totalStudy++;
-          const st = slotStatus[weeklySlotKey(d,s,idx)] || "todo";
+          const st = getEffectiveSlotStatus(d, s, idx, studiedByDate, weekDates);
           if (st === "done") { dd++; doneStudy++; }
           else if (st === "missed") { dm++; missedStudy++; }
         });
@@ -1582,7 +1627,7 @@
         <div class="weekly-review-head">
           <div>
             <div style="font-size:1rem; font-weight:800;">📊 주간 점검표</div>
-            <div class="course-meta" id="gcal-sync-status">발레·일본어 보류 제외 · 총 ${totalStudy}개 학습 블록 기준</div>
+            <div class="course-meta" id="gcal-sync-status">발레·일본어 보류 제외 · 총 ${totalStudy}개 학습 블록 기준 · 이번 주 학습현황 완료 ${weekStudiedCount}강 자동 반영</div>
           </div>
           <div class="weekly-stats">
             <span class="badge en">달성률 ${rate}%</span>
@@ -1632,7 +1677,7 @@
 
       document.getElementById("schedule-grid").innerHTML = WEEKLY_SCHEDULE.map(d => {
         const syncedForDay = gcalEvents.filter(ev => ev.dayIndex === d.dayIndex);
-        const baseSlots=d.slots.map((s,idx)=>({...s,_sk:weeklySlotKey(d,s,idx),_isCal:s.type==="ballet"})).filter(slot=>!slot._isCal||slot.time);
+        const baseSlots=d.slots.map((s,idx)=>({...s,_sk:weeklySlotKey(d,s,idx),_isCal:s.type==="ballet",_effSt:getEffectiveSlotStatus(d,s,idx,studiedByDate,weekDates)})).filter(slot=>!slot._isCal||slot.time);
         const mergedSlots = [
           ...baseSlots.filter(s=>syncedForDay.length===0||!s._isCal),
           ...syncedForDay.map((ev, idx) => ({
@@ -1669,7 +1714,7 @@
             ${hourTicks.map(h => `<div class="tl-hour" style="top:${toPct(h*60)}%"><span class="tl-hour-lbl">${String(h).padStart(2,"0")}:00</span></div>`).join("")}
             ${showNow ? `<div class="tl-now" style="top:${toPct(nowMins)}%"><span class="tl-now-tag">지금 ${nowLabel}</span></div>` : ""}
             ${timed.map(s => {
-              const st = s._isCal ? "ballet" : (slotStatus[s._sk] || "todo");
+              const st = s._isCal ? "ballet" : (s._effSt || slotStatus[s._sk] || "todo");
               const cls = st === "missed" ? "missed-slot" : (st === "done" ? "done-slot" : "");
               const prefix = st === "done" ? "✓ " : (st === "missed" ? "⏸ " : "");
               const clickAttr = s._isCal ? "" : `onclick="cycleSlotStatus('${s._sk}')"`;
@@ -1687,7 +1732,7 @@
             <div class="tl-free-wrap">
               <div class="tl-free-label">✨ 빈 시간에 배치할 자유 복습</div>
               ${flex.map(s => {
-                const st = slotStatus[s._sk] || "todo";
+                const st = s._effSt || slotStatus[s._sk] || "todo";
                 const cls = st === "missed" ? "missed-slot" : (st === "done" ? "done-slot" : "");
                 const prefix = st === "done" ? "✓ " : (st === "missed" ? "⏸ [못함] " : "");
                 return `
