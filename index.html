@@ -1245,42 +1245,42 @@
     COURSES.sort((a,b)=>a.rank-b.rank);
     const WEEKLY_SCHEDULE = [
       { dayIndex: 1, title: "월요일 (초급 진도)", slots: [
-        { time: "07:20~08:00", type: "zh", title: "초급 중국어 · 신규 진도", desc: "🎯 목표: 단어 10개 + 문장 3개 확실하게 암기 · 본문·문형 변형", revision: "priority-1" },
+        { time: "07:20~08:00", type: "zh", title: "초급 중국어(07:20) · Power English(07:40)", desc: "🎯 초급 신규 진도(단어 10개 + 문장 3개) · Power English 본방", revision: "priority-1" },
         { time: "", type: "ballet", title: "", desc: "" },
-        { time: "16:40~17:40", type: "zh", title: "초급 중국어 (16:40 전일 / 17:20 당일)", desc: "오후 메인 진도 · 단어 10개 + 문장 3개 입으로 확인" },
-        { time: "자유 복습", type: "en", title: "Easy Writing · 문장 생성", desc: "정답 없이 영작 → 비교 → 구두 영작", revision: "priority-1" }
+        { time: "16:40~17:40", type: "zh", title: "초급 중국어 (16:40 전일 / 17:20 당일)", desc: "오후 본방·재방 메인 진도 · 단어 10개 + 문장 3개 입으로 확인" },
+        { time: "자유 복습", type: "en", title: "Easy Writing · 입트영 (반디 / 구독)", desc: "정답 없이 영작 → 비교 → 구두 영작", revision: "priority-1" }
       ]},
       { dayIndex: 2, title: "화요일 (초급 진도)", slots: [
-        { time: "07:20~08:00", type: "zh", title: "초급 중국어 · 신규 진도", desc: "🎯 목표: 단어 10개 + 문장 3개 확실하게 암기 · 전날 표현 인출", revision: "priority-1" },
+        { time: "07:20~08:00", type: "zh", title: "초급 중국어(07:20) · Power English(07:40)", desc: "🎯 초급 신규 진도(단어 10개 + 문장 3개) · 또는 10:40 반디", revision: "priority-1" },
         { time: "", type: "ballet", title: "", desc: "" },
-        { time: "16:40~17:40", type: "en", title: "입트영 · 내 경험 말하기", desc: "관심 주제 하나 · 원고 없이 말하기", revision: "priority-1" },
+        { time: "16:40~17:40", type: "zh", title: "초급 중국어(16:40/17:20) · 입트영", desc: "오후 중국어 진도 확인 + 입트영 내 경험 말하기", revision: "priority-1" },
         { time: "", type: "ballet", title: "", desc: "" }
       ]},
       { dayIndex: 3, title: "수요일 (초급 진도)", slots: [
-        { time: "07:20~08:00", type: "zh", title: "초급 중국어 · 신규 진도", desc: "🎯 목표: 단어 10개 + 문장 3개 확실하게 암기 · 주간 진도 마무리", revision: "priority-1" },
-        { time: "16:20~17:40", type: "zh", title: "초급 중국어 · 6월 교재 복습", desc: "오답 표현 인출 및 문장 변형", revision: "priority-1" },
-        { time: "19:00~20:00", type: "en", title: "Easy Writing · 영작 및 구두 영작", desc: "먼저 답변하고 정답 비교", revision: "priority-1" },
+        { time: "07:20~08:00", type: "zh", title: "초급 중국어(07:20) · Power English(07:40)", desc: "🎯 초급 신규 진도 마무리(단어 10개 + 문장 3개) · 또는 10:40 반디", revision: "priority-1" },
+        { time: "16:40~17:40", type: "zh", title: "초급 중국어 (16:40 전일 / 17:20 당일)", desc: "주간 신규 진도 총정리 및 6월 교재 복습", revision: "priority-1" },
+        { time: "19:00~20:00", type: "en", title: "Easy Writing · 귀트영 · 입트영 (반디 / 구독)", desc: "저녁 영작 및 구두 영작 · Power English(19:40 FM 재방)", revision: "priority-1" },
         { time: "", type: "ballet", title: "", desc: "" }
       ]},
-      { dayIndex: 4, title: "목요일 (초급 복습)", slots: [
-        { time: "07:20~08:00", type: "zh", title: "초급 중국어 · 월요일 진도 복습", desc: "🔁 월요일 단어 10개 + 문장 3개 가리고 말하기 · 누적 복습", revision: "priority-1" },
-        { time: "16:40~17:40", type: "zh", title: "중급 중국어 (16:40 / 17:20)", desc: "오후 중급 학습 또는 초급 복습 보완" },
+      { dayIndex: 4, title: "목요일 (초급 복습 · 중급)", slots: [
+        { time: "07:20~08:00", type: "zh", title: "중급 중국어(07:20) · Power English(07:40)", desc: "🔁 초급 월요일 진도 복습(단어 10 + 문장 3) + 목~토 중급 시작", revision: "priority-1" },
+        { time: "16:40~17:40", type: "zh", title: "중급 중국어 (16:40 전일 / 17:20 당일)", desc: "오후 중급 본방·재방 또는 초급 누적 복습 보완" },
         { time: "자유 복습", type: "en", title: "Easy Writing · 입트영 (구독)", desc: "여유롭게 복습" }
       ]},
-      { dayIndex: 5, title: "금요일 (초급 복습)", slots: [
-        { time: "07:20~08:00", type: "zh", title: "초급 중국어 · 화요일 진도 복습", desc: "🔁 화요일 단어 10개 + 문장 3개 가리고 말하기 · 누적 복습", revision: "priority-1" },
-        { time: "16:40~17:40", type: "zh", title: "중급 중국어 (16:40 / 17:20)", desc: "오후 중급 학습 또는 초급 복습 보완" },
-        { time: "자유 복습", type: "en", title: "입트영 · 주제별 자유 발화", desc: "관심 주제의 경험·의견 설명", revision: "priority-1" }
+      { dayIndex: 5, title: "금요일 (초급 복습 · 중급)", slots: [
+        { time: "07:20~08:00", type: "zh", title: "중급 중국어(07:20) · Power English(07:40)", desc: "🔁 초급 화요일 진도 복습(단어 10 + 문장 3) + 중급 중국어", revision: "priority-1" },
+        { time: "16:40~17:40", type: "zh", title: "중급 중국어 (16:40 전일 / 17:20 당일)", desc: "오후 중급 본방·재방 또는 초급 누적 복습 보완" },
+        { time: "자유 복습", type: "en", title: "귀트영 · 입트영 (구독)", desc: "평일 영어 마무리 · 주제별 자유 발화", revision: "priority-1" }
       ]},
-      { dayIndex: 6, title: "토요일 (초급 복습)", slots: [
-        { time: "07:20 / 10:40", type: "zh", title: "초급 중국어 · 수요일 진도 + 주간 총복습", desc: "🔁 이번 주 단어 30개 + 문장 9개 완벽 암기 확인 (중급 선택)" },
+      { dayIndex: 6, title: "토요일 (초급 복습 · 중급)", slots: [
+        { time: "07:20 / 10:40", type: "zh", title: "중급 중국어(07:20/10:40) · 초급 수요일 복습", desc: "🔁 이번 주 초급 단어 30개 + 문장 9개 완벽 암기 확인 + 중급 마무리" },
         { time: "", type: "ballet", title: "", desc: "" },
-        { time: "15:40~17:40", type: "en", title: "Easy Writing · 입트영 복습", desc: "중국어·영어 누적 표현 활용. Power English·귀트영은 여유가 있을 때 선택.", revision: "priority-1" }
+        { time: "15:40~17:40", type: "en", title: "Power English · Easy Writing · 입트영 복습", desc: "주간 누적 표현 활용 및 청취 복습", revision: "priority-1" }
       ]},
       { dayIndex: 0, title: "일요일 (주간 복습)", slots: [
         { time: "오전 자유", type: "zh", title: "중국어 12월 교재 + 6월 PDF 복습", desc: "EBS 구독으로 밀린 회차만 선택" },
         { time: "", type: "ballet", title: "", desc: "" },
-        { time: "오후 자유", type: "en", title: "영어 누적 복습 (Easy Writing · 입트영)", desc: "지난 표현을 가리고 말하기 · 새 상황에 활용", revision: "priority-1" }
+        { time: "오후 자유", type: "en", title: "영어 누적 복습 (Power English · Easy Writing · 입트영)", desc: "지난 표현을 가리고 말하기 · 새 상황에 활용", revision: "priority-1" }
       ]}
     ];
 
