@@ -4404,7 +4404,10 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
       if (m && m[1]) {
         const tok = extractGhToken(m[1]);
         if (tok) try { localStorage.setItem(GH_AUDIO_TOKEN_KEY, tok); } catch {}
-        try { history.replaceState(null, "", location.pathname); } catch {}
+        const isInApp = /KAKAOTALK|NAVER|Line|FBAN|FBAV|Instagram|; wv\)/i.test(navigator.userAgent || "");
+        if (!isInApp) {
+          try { history.replaceState(null, "", location.pathname); } catch {}
+        }
       }
     })();
     const mp3Registry = [];
@@ -4507,7 +4510,7 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
     document.getElementById("btn-gh-mp3-link").addEventListener("click", async () => {
       const token = (localStorage.getItem(GH_AUDIO_TOKEN_KEY) || "").trim();
       if (!token) return;
-      const magicUrl = `${location.origin}${location.pathname}#mp3token=${encodeURIComponent(token)}`;
+      const magicUrl = `${location.origin}${location.pathname}?mp3token=${encodeURIComponent(token)}`;
       try {
         await navigator.clipboard.writeText(magicUrl);
         alert("✅ 기기 연동 링크가 복사되었습니다!\n\n카톡 '나에게 보내기' 등에 붙여넣고 아이패드·핸드폰에서 열면 토큰이 자동 등록됩니다.\n(타인에게 공유하지 마세요!)");
