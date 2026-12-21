@@ -1161,6 +1161,9 @@
           <button class="pill active" data-rev-month="all">전체 월</button>
           <button class="pill" data-rev-month="12">12월호</button>
           <button class="pill" data-rev-month="6">6월호</button>
+          <select id="rev-lesson-filter" style="padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:0.82rem;max-width:210px;" title="특정 강 선택">
+            <option value="all">전체 회차</option>
+          </select>
           <button class="pill" id="rev-shuffle-btn" type="button" title="카드 순서를 무작위로 섞어서 출제">🔀 섞어서</button>
         </div>
       </div>
@@ -4702,6 +4705,7 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
       }));
     }
     let revMonthFilter = "all";
+    let revLessonFilter = "all";
     let revShuffle = false;
     let revShuffleSeed = 1;
     function getNoteMonth(n) {
@@ -4716,13 +4720,34 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
       if (mc) return String(Number(mc[1]));
       return "6";
     }
+    function populateRevLessonFilter() {
+      const sel = document.getElementById("rev-lesson-filter");
+      if (!sel) return;
+      const lessons = [...new Set(studyNotes.filter(n => {
+        if (!n.zh || !n.source) return false;
+        const lang = getNoteLang(n.lesson);
+        if (lang === "jp") return false;
+        if (revLangFilter !== "all" && lang !== revLangFilter) return false;
+        if (revMonthFilter !== "all" && getNoteMonth(n) !== revMonthFilter) return false;
+        return true;
+      }).map(n => n.lesson))].sort((a, b) => lessonSortKey(a).localeCompare(lessonSortKey(b)));
+      if (revLessonFilter !== "all" && !lessons.includes(revLessonFilter)) revLessonFilter = "all";
+      sel.innerHTML = `<option value="all">전체 회차 (${lessons.length}강)</option>` + lessons.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join("");
+      sel.value = revLessonFilter;
+    }
     document.querySelectorAll("#rev-month-filters button[data-rev-month]").forEach(btn => btn.addEventListener("click", () => {
       document.querySelectorAll("#rev-month-filters button[data-rev-month]").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       revMonthFilter = btn.dataset.revMonth || "all";
+      revLessonFilter = "all";
       revIndex = 0; revRevealed = false;
       renderReview();
     }));
+    document.getElementById("rev-lesson-filter")?.addEventListener("change", (e) => {
+      revLessonFilter = e.target.value || "all";
+      revIndex = 0; revRevealed = false;
+      renderReview();
+    });
     document.getElementById("rev-shuffle-btn")?.addEventListener("click", (e) => {
       revShuffle = !revShuffle;
       if (revShuffle) revShuffleSeed = Math.floor(Math.random() * 100000) + 1;
@@ -4738,6 +4763,7 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
         if (lang === "jp") return false;
         if (revLangFilter !== "all" && lang !== revLangFilter) return false;
         if (revMonthFilter !== "all" && getNoteMonth(n) !== revMonthFilter) return false;
+        if (revLessonFilter !== "all" && n.lesson !== revLessonFilter) return false;
         const m = getRevMeta(n.id);
         if (revModeFilter === "essential") return !!m.essential;
         if (revModeFilter === "again") return m.lastResult === "again" || m.lastResult === "hard";
@@ -4837,6 +4863,7 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
       renderReview();
     };
     function renderReview() {
+      populateRevLessonFilter();
       const statsEl = document.getElementById("rev-stats");
       const stageEl = document.getElementById("rev-stage");
       if (!statsEl || !stageEl) return;
