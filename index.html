@@ -1157,6 +1157,12 @@
           <button class="pill" data-rev-mode="again">✕ 모름 집중</button>
           <button class="pill" data-rev-mode="all">전체 카드</button>
         </div>
+        <div class="filter-group" id="rev-month-filters">
+          <button class="pill active" data-rev-month="all">전체 월</button>
+          <button class="pill" data-rev-month="12">12월호</button>
+          <button class="pill" data-rev-month="6">6월호</button>
+          <button class="pill" id="rev-shuffle-btn" type="button" title="카드 순서를 무작위로 섞어서 출제">🔀 섞어서</button>
+        </div>
       </div>
       <div id="rev-stage"></div>
     </section>
@@ -4695,13 +4701,43 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
         return getNoteLessonName(c, dayNum) === n.lesson && isComplete(`${c.id}:${f}`);
       }));
     }
+    let revMonthFilter = "all";
+    let revShuffle = false;
+    let revShuffleSeed = 1;
+    function getNoteMonth(n) {
+      const s = String(n.lesson || "");
+      const m = s.match(/(\d{1,2})월/);
+      if (m) return String(Number(m[1]));
+      const pdf = String(n.pdfFilename || "");
+      const mp = pdf.match(/20\d{2}(\d{2})_/);
+      if (mp) return String(Number(mp[1]));
+      const cr = String(n.createdAt || "");
+      const mc = cr.match(/^\d{4}-(\d{2})-/);
+      if (mc) return String(Number(mc[1]));
+      return "6";
+    }
+    document.querySelectorAll("#rev-month-filters button[data-rev-month]").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll("#rev-month-filters button[data-rev-month]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      revMonthFilter = btn.dataset.revMonth || "all";
+      revIndex = 0; revRevealed = false;
+      renderReview();
+    }));
+    document.getElementById("rev-shuffle-btn")?.addEventListener("click", (e) => {
+      revShuffle = !revShuffle;
+      if (revShuffle) revShuffleSeed = Math.floor(Math.random() * 100000) + 1;
+      e.currentTarget.classList.toggle("active", revShuffle);
+      revIndex = 0; revRevealed = false;
+      renderReview();
+    });
     function getReviewPool() {
       const today = todayStr();
-      return studyNotes.filter(n => {
+      const filtered = studyNotes.filter(n => {
         if (!n.zh || !n.source) return false;
         const lang = getNoteLang(n.lesson);
         if (lang === "jp") return false;
         if (revLangFilter !== "all" && lang !== revLangFilter) return false;
+        if (revMonthFilter !== "all" && getNoteMonth(n) !== revMonthFilter) return false;
         const m = getRevMeta(n.id);
         if (revModeFilter === "essential") return !!m.essential;
         if (revModeFilter === "again") return m.lastResult === "again" || m.lastResult === "hard";
@@ -4712,7 +4748,16 @@ vocabulary에는 예문 속 초급 학습자가 알아두면 좋은 핵심 단�
           return m.nextDue <= today;
         }
         return true;
-      }).sort((a, b) => {
+      });
+      if (revShuffle) {
+        const hash = (id) => {
+          let h = (Number(id) || 0) ^ revShuffleSeed;
+          h = Math.imul(h ^ (h >>> 16), 0x45d9f3b);
+          return (h ^ (h >>> 16)) >>> 0;
+        };
+        return filtered.sort((a, b) => hash(a.id) - hash(b.id));
+      }
+      return filtered.sort((a, b) => {
         const ma = getRevMeta(a.id), mb = getRevMeta(b.id);
         const sa = (ma.lastResult === "again" ? 0 : ma.lastResult === "hard" ? 1 : ma.essential ? 2 : 3);
         const sb = (mb.lastResult === "again" ? 0 : mb.lastResult === "hard" ? 1 : mb.essential ? 2 : 3);
