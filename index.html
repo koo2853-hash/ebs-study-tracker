@@ -979,6 +979,21 @@
                 <option value="초급 중국어 12월 13강">초급 중국어 12월 13강</option>
                 <option value="초급 중국어 12월 14강">초급 중국어 12월 14강</option>
               </optgroup>
+              <optgroup label="📘 초급 중국어 11월호 (보유 교재)">
+                <option value="초급 중국어 11월 01강">초급 중국어 11월 01강</option>
+                <option value="초급 중국어 11월 02강">초급 중국어 11월 02강</option>
+                <option value="초급 중국어 11월 03강">초급 중국어 11월 03강</option>
+                <option value="초급 중국어 11월 04강">초급 중국어 11월 04강</option>
+                <option value="초급 중국어 11월 05강">초급 중국어 11월 05강</option>
+                <option value="초급 중국어 11월 06강">초급 중국어 11월 06강</option>
+                <option value="초급 중국어 11월 07강">초급 중국어 11월 07강</option>
+                <option value="초급 중국어 11월 08강">초급 중국어 11월 08강</option>
+                <option value="초급 중국어 11월 09강">초급 중국어 11월 09강</option>
+                <option value="초급 중국어 11월 10강">초급 중국어 11월 10강</option>
+                <option value="초급 중국어 11월 11강">초급 중국어 11월 11강</option>
+                <option value="초급 중국어 11월 12강">초급 중국어 11월 12강</option>
+                <option value="초급 중국어 11월 13강">초급 중국어 11월 13강</option>
+              </optgroup>
               <optgroup label="📄 초급 중국어 6월호 (과월 · PDF)">
                 <option value="초급 중국어 6월 01강">초급 중국어 6월 01강</option>
                 <option value="초급 중국어 6월 02강">초급 중국어 6월 02강</option>
@@ -1160,6 +1175,7 @@
         <div class="filter-group" id="rev-month-filters">
           <button class="pill active" data-rev-month="all">전체 월</button>
           <button class="pill" data-rev-month="12">12월호</button>
+          <button class="pill" data-rev-month="11">11월호</button>
           <button class="pill" data-rev-month="6">6월호</button>
           <select id="rev-lesson-filter" style="padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:0.82rem;max-width:210px;" title="특정 강 선택">
             <option value="all">전체 회차</option>
@@ -1198,8 +1214,14 @@
       {
         id: "ch1_2612", issue: "2612", format: "book", formatLabel: "📖 12월 · 교재", secondBtn: "교재",
         lang: "zh", rank: 1, langLabel: "1순위 · 초급 중국어", name: "라디오 초급 중국어 (26년 12월 · 당월호)",
-        schedule: "월·화·수 · 반디 07:20 / 10:40 / 16:40 / 17:20 · 구독 자유복습",
+        schedule: "월·화·수 · 반디 07:20 / 10:40 / 16:40 / 17:20 / 23:20",
         files: Array.from({length: 14}, (_, i) => `12월_${String(i+1).padStart(2,'0')}강`)
+      },
+      {
+        id: "ch1_2611", issue: "2611", format: "book", formatLabel: "📘 11월 · 보유 교재", secondBtn: "교재",
+        lang: "zh", rank: 1, langLabel: "1순위 · 초급 중국어 (11월)", name: "라디오 초급 중국어 (26년 11월 · 보유 교재)",
+        schedule: "목·금·토·일 집중 진도 · 보유 교재 + MP3",
+        files: Array.from({length: 13}, (_, i) => `11월_${String(i+1).padStart(2,'0')}강`)
       },
       {
         id: "ch1", issue: "2606", format: "pdf", formatLabel: "📄 6월 · PDF", secondBtn: "PDF",
@@ -1277,31 +1299,26 @@
         { time: "19:00~20:00", type: "en", title: "Easy Writing(19:00) · 귀트영(19:20) · 입트영(19:40)", desc: "저녁 반디 당일 재방", revision: "priority-1" },
         { time: "23:20~23:40", type: "zh", title: "초급 중국어 (반디 당일 재방)", desc: "밤 마무리 복습 청취", revision: "priority-1" }
       ]},
-      { dayIndex: 4, title: "목요일 (초급 복습 · 중급)", slots: [
-        { time: "07:20~07:40", type: "zh", title: "중급 중국어 (반디 전일 재방)", desc: "🔁 초급 월요일 복습(단어 10 + 문장 3) + 중급 FM 본방 05:20", revision: "priority-1" },
+      { dayIndex: 4, title: "목요일 (초급 11월호 · 복습)", slots: [
+        { time: "07:20~07:40", type: "zh", title: "초급 중국어 11월호 (보유 교재 + MP3)", desc: "📘 11월호 진도 + 🔁 12월 월요일 복습(단어 10 + 문장 3)", revision: "priority-1" },
         { time: "09:00~10:00", type: "en", title: "Easy Writing(09:00) · 귀트영(09:20) · 입트영(09:40)", desc: "반디 당일 재방 (전일 08:00~09:00)", revision: "priority-1" },
-        { time: "10:40~11:00", type: "zh", title: "중급 중국어 (반디 당일 재방)", desc: "오전 중급 본편 청취", revision: "priority-1" },
-        { time: "16:40~17:40", type: "zh", title: "중급 중국어 (16:40 전일 / 17:20 당일 · 반디)", desc: "오후 중급 본방·재방 또는 초급 누적 복습 보완" },
-        { time: "19:00~20:00", type: "en", title: "Easy Writing(19:00) · 귀트영(19:20) · 입트영(19:40)", desc: "저녁 반디 당일 재방", revision: "priority-1" },
-        { time: "23:20~23:40", type: "zh", title: "중급 중국어 (반디 당일 재방)", desc: "밤 마무리 청취", revision: "priority-1" }
+        { time: "16:40~17:40", type: "zh", title: "초급 중국어 11월호 집중 학습 (MP3)", desc: "보유 11월 교재 본문·단어·어법 정리 + 12월 복습" },
+        { time: "19:00~20:00", type: "en", title: "Easy Writing(19:00) · 귀트영(19:20) · 입트영(19:40)", desc: "저녁 반디 당일 재방", revision: "priority-1" }
       ]},
-      { dayIndex: 5, title: "금요일 (초급 복습 · 중급)", slots: [
-        { time: "07:20~07:40", type: "zh", title: "중급 중국어 (반디 전일 재방)", desc: "🔁 초급 화요일 복습(단어 10 + 문장 3) + 중급 FM 본방 05:20", revision: "priority-1" },
+      { dayIndex: 5, title: "금요일 (초급 11월호 · 복습)", slots: [
+        { time: "07:20~07:40", type: "zh", title: "초급 중국어 11월호 (보유 교재 + MP3)", desc: "📘 11월호 진도 + 🔁 12월 화요일 복습(단어 10 + 문장 3)", revision: "priority-1" },
         { time: "09:00~10:00", type: "en", title: "Easy Writing(09:00) · 귀트영(09:20) · 입트영(09:40)", desc: "반디 당일 재방 (전일 08:00~09:00)", revision: "priority-1" },
-        { time: "10:40~11:00", type: "zh", title: "중급 중국어 (반디 당일 재방)", desc: "오전 중급 본편 청취", revision: "priority-1" },
-        { time: "16:40~17:40", type: "zh", title: "중급 중국어 (16:40 전일 / 17:20 당일 · 반디)", desc: "오후 중급 본방·재방 또는 초급 누적 복습 보완" },
-        { time: "19:00~20:00", type: "en", title: "Easy Writing(19:00) · 귀트영(19:20) · 입트영(19:40)", desc: "저녁 반디 당일 재방", revision: "priority-1" },
-        { time: "23:20~23:40", type: "zh", title: "중급 중국어 (반디 당일 재방)", desc: "밤 마무리 청취", revision: "priority-1" }
+        { time: "16:40~17:40", type: "zh", title: "초급 중국어 11월호 집중 학습 (MP3)", desc: "보유 11월 교재 본문·단어·어법 정리 + 12월 복습" },
+        { time: "19:00~20:00", type: "en", title: "Easy Writing(19:00) · 귀트영(19:20) · 입트영(19:40)", desc: "저녁 반디 당일 재방", revision: "priority-1" }
       ]},
-      { dayIndex: 6, title: "토요일 (초급 복습 · 중급)", slots: [
-        { time: "07:20~07:40", type: "zh", title: "중급 중국어 (반디 전일 재방)", desc: "🔁 초급 수요일+주간 총복습(단어 30 + 문장 9)", revision: "priority-1" },
-        { time: "10:40~11:00", type: "zh", title: "중급 중국어 (반디 당일 재방)", desc: "토요일 중급 오전 청취", revision: "priority-1" },
-        { time: "16:40~17:40", type: "zh", title: "중급 중국어 (16:40 전일 / 17:20 당일 · 반디)", desc: "토요일 중급 마무리" },
+      { dayIndex: 6, title: "토요일 (초급 11월호 · 총복습)", slots: [
+        { time: "07:20~07:40", type: "zh", title: "초급 중국어 11월호 + 12월 수요일 복습", desc: "🔁 이번 주 12월 단어 30 + 문장 9 암기 확인 · 11월호 진도", revision: "priority-1" },
+        { time: "16:40~17:40", type: "zh", title: "초급 중국어 11월호 마무리 (MP3)", desc: "보유 11월 교재 주간 분량 정리" },
         { time: "19:00~20:00", type: "en", title: "Easy Writing(19:00) · 귀트영(19:20) · 입트영(19:40)", desc: "저녁 반디 당일 재방", revision: "priority-1" },
-        { time: "23:00~24:00", type: "zh", title: "초급 중국어 (FM 종합 재방)", desc: "주간 초급 중국어 전체 복습 청취 · 반디 중급 23:20", revision: "priority-1" }
+        { time: "23:00~24:00", type: "zh", title: "초급 중국어 (FM 종합 재방)", desc: "이번 주 12월 초급 중국어 전체 복습 청취", revision: "priority-1" }
       ]},
-      { dayIndex: 0, title: "일요일 (종합 재방)", slots: [
-        { time: "06:00~07:00", type: "zh", title: "초급 중국어(FM) · 중급 중국어(반디) 종합 재방", desc: "반디 초급 종합 05:00~06:00 · FM 중급 종합 23:00~24:00" },
+      { dayIndex: 0, title: "일요일 (11월호 · 종합 재방)", slots: [
+        { time: "06:00~07:00", type: "zh", title: "초급 중국어 12월(FM 종합) · 11월호 복습", desc: "반디 초급 종합 05:00~06:00 · 보유 11월 교재 보완" },
         { time: "17:00~19:00", type: "en", title: "Easy Writing (반디 종합 재방)", desc: "주간 Easy Writing 영작 총복습", revision: "priority-1" },
         { time: "19:00~21:00", type: "en", title: "입이 트이는 영어 (반디 종합 재방)", desc: "주간 입트영 총복습", revision: "priority-1" },
         { time: "21:00~23:00", type: "en", title: "귀가 트이는 영어 (반디 종합 재방)", desc: "주간 귀트영 총복습", revision: "priority-1" }
@@ -1313,7 +1330,7 @@
     let state = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; } })();
     let activeLang = "all";
     let activeIssue = "all";
-    let openCourses = new Set(["ch1_2612", "ch1"]);
+    let openCourses = new Set(["ch1_2612", "ch1_2611", "ch1"]);
 
     if (localStorage.getItem(THEME_KEY) === "dark") {
       document.body.classList.add("dark");
@@ -1375,6 +1392,7 @@
 
     function getNoteLessonName(course, dayNum) {
       if (course.id === "ch1_2612") return `초급 중국어 12월 ${dayNum}강`;
+      if (course.id === "ch1_2611") return `초급 중국어 11월 ${dayNum}강`;
       if (course.id === "ch1") return `초급 중국어 6월 ${dayNum}강`;
       if (course.id === "ch2") return `중급 중국어 6월 ${dayNum}강`;
       return `${course.name} ${dayNum}강`;
@@ -1601,8 +1619,9 @@
     }
     function slotMatchesStudiedCourse(slot, courseId) {
       const t = String(slot.title || "");
-      if (t.includes("중급 중국어")) return courseId === "ch2" || courseId === "ch1_2612" || courseId === "ch1";
-      if (t.includes("초급 중국어") || t.includes("중국어")) return courseId === "ch1_2612" || courseId === "ch1" || courseId === "ch2";
+      if (t.includes("11월")) return courseId === "ch1_2611" || courseId === "ch1_2612";
+      if (t.includes("중급 중국어")) return courseId === "ch2" || courseId === "ch1_2612" || courseId === "ch1_2611" || courseId === "ch1";
+      if (t.includes("초급 중국어") || t.includes("중국어")) return courseId === "ch1_2612" || courseId === "ch1_2611" || courseId === "ch1" || courseId === "ch2";
       if (t.includes("Easy Writing") && t.includes("입트영")) return ["ew", "spk", "pe", "pe_2612", "lc"].includes(courseId);
       if (t.includes("Easy Writing")) return courseId === "ew";
       if (t.includes("입트영")) return courseId === "spk";
